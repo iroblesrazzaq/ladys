@@ -20,6 +20,9 @@ runs/
 *.mat
 *.bin
 .DS_Store
-# Extracted IBL / Allen inventory tables (see data/ibl/README.md, data/allen/README.md).
+# Extracted inventory tables (see data/<dataset>/README.md).
 /data/ibl/tables
 /data/allen/tables
+/data/stringer2019/tables
+/data/chen2024/tables
+/data/steinmetz2019/tables
