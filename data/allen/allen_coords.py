@@ -4,6 +4,10 @@ Downloads the public channels.csv (6.6 MB) from the ecephys cache and writes
 tables/unit_coords.parquet: one row per row of tables/units.parquet, with the Allen CCF
 coordinates (µm; +AP posterior, +DV ventral, +LR right) of the unit's peak channel.
 
+channels.csv mirrors LR: every recording is in the left hemisphere (the monitor faces the right
+eye), but its LR puts them right of the 5,700 µm midline. Allen staff confirm the fix,
+LR = 11,400 - LR (community.brain-map.org/t/4649), applied here.
+
 Coordinates are NaN when Allen gives none: AP / LR = -1000 marks an unregistered probe
 (6 BO sessions have no registered probe), and some units' peak channels are not in
 channels.csv. Channels above the brain keep their negative DV.
@@ -32,6 +36,7 @@ def main():
     ch = pd.read_csv(path).set_index('id')[list(CCF.values())].rename(columns={v: k for k, v in CCF.items()})
     ch = ch.astype(float)
     ch[(ch.ap_ccf_um < 0) | (ch.lr_ccf_um < 0)] = np.nan
+    ch['lr_ccf_um'] = 11400 - ch.lr_ccf_um  # un-mirror to the left hemisphere
 
     units = pd.read_parquet(tables / 'units.parquet')
     coords = units[['session_id', 'unit_id']].join(ch, on=units.peak_channel_id)

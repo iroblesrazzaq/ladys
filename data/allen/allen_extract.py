@@ -26,7 +26,7 @@ QC = {'isi_violations': 0.5, 'amplitude_cutoff': 0.1, 'presence_ratio': 0.9}
 UNIT_COLS = ['firing_rate', 'isi_violations', 'amplitude_cutoff', 'presence_ratio', 'snr',
              'amplitude', 'peak_channel_id']
 PARAMS = ['orientation', 'temporal_frequency', 'spatial_frequency', 'contrast', 'color',
-          'x_position', 'y_position', 'Dir', 'Speed', 'coherence', 'frame']
+          'x_position', 'y_position', 'phase', 'Dir', 'Speed', 'coherence', 'frame']
 
 
 def text(a):
