@@ -7,6 +7,8 @@
 NLB2 is a Python library for fitting and comparing
 models of neural population dynamics through a shared PyTorch API.
 
+See [Selective downloads](DATA.md) to plan, fetch and verify IBL BrainWideBench or Allen VCN recordings.
+
 ## Models
 
 | Model | Citation | Description |

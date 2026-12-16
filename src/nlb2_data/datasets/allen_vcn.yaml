@@ -1,0 +1,12 @@
+name: allen_vcn
+download:
+  product: session_nwb
+  directory: Allen_VCN
+
+# Counts select whole sessions from the frozen subject-disjoint manifest.
+subsets:
+  tiny: {train: 1}
+  small: {train: 8, val: 1, test: 1}
+  full: all
+  bo: {group: bo}
+  fc: {group: fc}

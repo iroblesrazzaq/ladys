@@ -1,0 +1,12 @@
+name: ibl_bwb
+download:
+  product: selected_units
+  directory: IBL_BWB
+
+# Keep BWB's published partitions and all within-session domains.
+subsets:
+  tiny: {pretrain: 1}
+  small: {pretrain: 10, eval: 2}
+  full: all
+  pretrain: {group: pretrain}
+  eval: {group: eval}

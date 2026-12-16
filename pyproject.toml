@@ -26,6 +26,7 @@ classifiers = [
 ]
 dependencies = [
   "gpytorch",
+  "filelock>=3.13",
   "dandi",
   "h5py>=3.8",
   "linear-operator",
@@ -63,9 +64,10 @@ Issues = "https://github.com/jonathanhuml/nlb2/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]
-include = ["nlb2", "nlb2.*"]
+include = ["nlb2", "nlb2.*", "nlb2_data"]
 
 [tool.setuptools.package-data]
+"nlb2_data" = ["catalog.csv", "sessions.csv", "datasets/*.yaml"]
 "nlb2._vendor.nlb_tools" = ["LICENSE"]
 
 [tool.pytest.ini_options]

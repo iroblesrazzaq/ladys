@@ -54,6 +54,10 @@ def build_parser() -> argparse.ArgumentParser:
     )
     subparsers = parser.add_subparsers(dest="command")
 
+    from nlb2_data.__main__ import add_arguments
+
+    add_arguments(subparsers.add_parser("data", help="plan, fetch or verify neural recordings"))
+
     run_parser = subparsers.add_parser(
         "run",
         help="run one or more experiments",
