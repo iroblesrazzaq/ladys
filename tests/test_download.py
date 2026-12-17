@@ -2,6 +2,8 @@
 
 import hashlib
 import io
+import json
+import os
 from dataclasses import replace
 from unittest.mock import Mock
 from urllib.error import HTTPError
@@ -9,6 +11,7 @@ from urllib.error import HTTPError
 import pytest
 from filelock import FileLock, Timeout
 
+import nlb2.data.transfer as transfer
 from nlb2.data import IntegrityError, S3File, download, verify
 
 DATA = b"abcdef"
@@ -41,16 +44,46 @@ def test_shared_cache_and_offline_verification(source):
     get.side_effect = [response(), response(tag=other.etag)]
     assert download([FILE]) == [path]
     assert download([other, FILE, FILE], max_bytes=12) == [path.with_name("b"), path]
-    hashes = verify([FILE])[path]
-    assert hashes["md5"] == md5(DATA).hexdigest()
-    assert hashes["sha256"] == hashlib.sha256(DATA).hexdigest()
+    assert verify([FILE, other]) == {
+        path: {"bytes": 6, "etag": TAG},
+        path.with_name("b"): {"bytes": 6, "etag": other.etag},
+    }
     assert get.call_count == 2
     assert set(path.parent.iterdir()) == {path, path.with_name("b")}
-    receipt = path.parents[1] / ".nlb2/folder/a.checksums.json"
-    assert receipt.is_file()
-    receipt.write_text("{}")
-    with pytest.raises(IntegrityError, match="receipt"):
+    receipt = json.loads((path.parents[1] / ".nlb2/folder/a.checksums.json").read_text())
+    assert receipt == {"bytes": 6, "etag": TAG, "mtime_ns": path.stat().st_mtime_ns}
+
+
+def test_unchanged_cache_hits_skip_hashing(source, monkeypatch):
+    path, get = source
+    get.side_effect = [response()]
+    download([FILE])
+    check = transfer._check
+    monkeypatch.setattr(transfer, "_check", Mock(side_effect=AssertionError("hashed")))
+    assert download([FILE]) == [path]
+    # An edit that keeps size and mtime is trusted until a full verify.
+    stat = path.stat()
+    path.write_bytes(b"abcxyz")
+    os.utime(path, ns=(stat.st_atime_ns, stat.st_mtime_ns))
+    assert download([FILE]) == [path]
+    monkeypatch.setattr(transfer, "_check", check)
+    with pytest.raises(IntegrityError, match="1 of 1 files failed"):
         verify([FILE])
+    path.touch()
+    with pytest.raises(IntegrityError, match="repair"):
+        download([FILE])
+    get.assert_called_once()
+
+
+def test_stale_receipt_triggers_full_check(source):
+    path, get = source
+    get.side_effect = [response()]
+    download([FILE])
+    receipt = path.parents[1] / ".nlb2/folder/a.checksums.json"
+    receipt.write_text('{"md5": "old format"}')
+    assert download([FILE]) == [path]
+    assert json.loads(receipt.read_text())["etag"] == TAG
+    get.assert_called_once()
 
 
 def test_preflight(source, tmp_path):
@@ -143,7 +176,8 @@ def test_existing_file_reused_without_moving_old_metadata(source):
     old.write_bytes(b"untouched")
     assert download([FILE]) == [path]
     assert old.read_bytes() == b"untouched"
-    assert (path.parents[1] / ".nlb2/folder/a.checksums.json").is_file()
+    receipt = json.loads((path.parents[1] / ".nlb2/folder/a.checksums.json").read_text())
+    assert set(receipt) == {"bytes", "etag", "mtime_ns"}
     get.assert_not_called()
 
 
