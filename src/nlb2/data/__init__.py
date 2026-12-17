@@ -8,6 +8,7 @@ from .loaders import (
     build_dataset_config,
     make_dataset_splits,
 )
+from .splits import session_splits
 from .transfer import IntegrityError, S3File, download, verify
 
 __all__ = [
@@ -22,5 +23,6 @@ __all__ = [
     "catalog",
     "download",
     "make_dataset_splits",
+    "session_splits",
     "verify",
 ]

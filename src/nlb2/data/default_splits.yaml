@@ -1,0 +1,21 @@
+allen_vcn:
+  split:
+    strategy: subject_disjoint
+    stratify_by: [session_type]
+    fractions: [0.8, 0.1, 0.1]  # train, validation, test
+    seed: 42
+    holdout_seed: 16  # Preserve training membership while balancing validation and test.
+  first: "757216464"
+  subsets: &train_val_test
+    tiny: {train: 1}
+    small: {train: 8, val: 1, test: 1}
+
+ibl_bwb:
+  split:
+    strategy: published
+    seed: 42  # Only ranks sessions inside the published groups.
+  first: "dcceebe5-4589-44df-a1c1-9fa33e779727"
+  subsets: *train_val_test
+  published_subsets:
+    tiny: {pretrain: 1}
+    small: {pretrain: 10, eval: 2}
