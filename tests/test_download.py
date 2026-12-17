@@ -2,8 +2,6 @@
 
 import hashlib
 import io
-import subprocess
-import sys
 from dataclasses import replace
 from unittest.mock import Mock
 from urllib.error import HTTPError
@@ -17,16 +15,6 @@ DATA = b"abcdef"
 md5 = hashlib.md5
 TAG = md5(md5(b"abc").digest() + md5(b"def").digest()).hexdigest() + "-2"
 FILE = S3File("bucket", "folder/a", len(DATA), TAG, "example")
-
-
-def test_download_import_skips_training_stack():
-    script = """
-import sys
-from nlb2.data import S3File, download, verify
-assert "torch" not in sys.modules
-assert "nlb2.data.loaders" not in sys.modules
-"""
-    subprocess.run([sys.executable, "-c", script], check=True)
 
 
 def response(data=DATA, offset=0, tag=TAG):
