@@ -46,16 +46,29 @@ Each selection uses one of quoted IDs, partition counts, a source group or `all`
 
 ## Split provenance
 
-The download MVP selects complete sessions. It does not assign trials or neurons or change the training loaders. Allen's **provisional** 46/6/6 split groups by specimen. BWB preserves its 423/29 published assignment with no subject overlap. The inventory uses Allen specimen IDs and IBL session subject names. The Allen validation set contains five Brain Observatory sessions and one Functional Connectivity session. Test has the reverse mix. This affects task coverage. Treat those assignments as download defaults pending benchmark review.
+The download MVP selects whole sessions. Trial and neuron splits and the training loaders are unchanged. BWB keeps its published 423/29 assignment with disjoint subjects.
 
-To reproduce ranks and partitions from the dataset, ID and subject columns, run the following from the repository root.
+[Allen v2](src/nlb2_data/splits/allen_vcn_v2.yaml) groups by specimen and stratifies by recording protocol. Each of the 58 sessions has a distinct specimen.
+
+| Protocol | Train | Validation | Test |
+|---|---:|---:|---:|
+| Brain Observatory | 26 | 3 | 3 |
+| Functional Connectivity | 20 | 3 | 3 |
+
+Within each protocol the generator orders specimens by seeded SHA-256, rounds the validation and test counts separately and assigns the remainder to training. Seed 42 preserves the original training set. A second seed orders only the held-out mice within each protocol. Session ranks use the first seed and keep the original pilot examples first.
+
+Compared with [v1](src/nlb2_data/splits/allen_vcn_v1.yaml), two BO sessions moved from validation to test and two FC sessions moved the other way. All training sessions and both `tiny` and `small` stayed fixed. Report the manifest hash with results. Earlier validation sessions now appear in test, so avoid evaluating models tuned on v1 validation against v2 test.
+
+For the default roster, we chose the first nonnegative holdout seed (16) that kept the small subset, made only four moves and kept each mouse line's validation and test counts within one of each other. Sex and genotype have no quotas. The 12 held-out mice include one female, in test. No neural measurements or model scores informed selection.
+
+Regenerate the frozen manifest offline from the catalog and the dataset, ID and subject columns of `sessions.csv`.
 
 ```bash
-PYTHONPATH=src python -m nlb2_data.build_manifest /tmp/sessions.csv --seed 42 --allen-fractions 0.8 0.1 0.1
+PYTHONPATH=src python -m nlb2_data.build_manifest /tmp/sessions.csv
 diff src/nlb2_data/sessions.csv /tmp/sessions.csv
 ```
 
-The generator orders subjects and sessions deterministically using SHA-256, keeping each original pilot session first in its partition. Fetch reads the committed assignments. Regeneration is a separate review step when changing the roster or proportions.
+Use `--allen-split src/nlb2_data/splits/allen_vcn_v1.yaml` to reproduce the previous manifest or supply your own recipe. Set `stratify_by: []` to pool protocols. The fractions are in train, validation, test order. Each stratum needs enough subjects for all three partitions. Review generated assignments before replacing `sessions.csv`. Download commands read that frozen file and never resplit data.
 
 [BWB's source](https://github.com/brainbench-org/ibl-bwb/blob/a60f41fbeb192dc17690fa475884bb4b40790d86/ibl_brain_wide_bench_2026/pipeline.py#L1525-L1625) records neural prediction intervals under `ts2_{train,val,test}_domain` in evaluation files. It repeats train → test → train → validation → test over five-minute blocks, adjusts edges around trials and skips to a trial start after a minimum 20-second gap. The 40/20/40 fractions describe the schedule. Exact trial counts can vary. The chronological TS1 domains are separate. Read the published intervals directly when preparing BWB tasks.
 

@@ -1,0 +1,5 @@
+# Original provisional roster. For reproducing earlier selections only.
+strategy: subject_disjoint
+stratify_by: []
+fractions: [0.8, 0.1, 0.1]
+seed: 42

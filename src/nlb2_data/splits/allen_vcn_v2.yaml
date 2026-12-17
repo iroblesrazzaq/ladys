@@ -1,0 +1,6 @@
+strategy: subject_disjoint
+stratify_by: [session_type]  # Brain Observatory and Functional Connectivity
+fractions: [0.8, 0.1, 0.1]  # train, validation, test
+seed: 42
+# Order only the held-out mice. See DATA.md for the metadata tie-break.
+holdout_seed: 16

@@ -272,3 +272,62 @@ for name in ("torch", "gpytorch", "nlb2.models", "nlb2.experiment"):
     )
     assert result.stderr == ""
     assert json.loads(result.stdout)["recordings"] == 1
+
+
+def test_allen_protocol_balance():
+    assets = plan("allen_vcn", "full")["assets"]
+    for part, bo, fc in [("train", 26, 20), ("val", 3, 3), ("test", 3, 3)]:
+        counts = Counter(r["group"] for r in assets if r["partition"] == part)
+        assert counts == {"bo": bo, "fc": fc}
+
+
+def test_allen_v1_compatibility(tmp_path):
+    from nlb2_data.build_manifest import build
+
+    original = tmp_path / "original.csv"
+    frozen = ROOT / "sessions.csv"
+    build(frozen, original, allen_split=ROOT / "splits/allen_vcn_v1.yaml")
+    # Exact provisional manifest at 9d5abd1, including all BWB ranks.
+    assert hashlib.sha256(original.read_bytes()).hexdigest() == (
+        "ee58a98c71ca61a1dd6d4d40f64efb36b4ad7901b9651cc7e9cfa84defa0be24"
+    )
+    with original.open() as f, frozen.open() as g:
+        old = {r["id"]: r for r in csv.DictReader(f)}
+        new = {r["id"]: r for r in csv.DictReader(g)}
+    assert old.keys() == new.keys()
+    for sid, row in old.items():
+        if (
+            row["dataset"] == "ibl_bwb"
+            or row["partition"] == "train"
+            or row["rank"] == "1"
+        ):
+            assert row == new[sid]
+    assert (
+        sum(row["partition"] != new[sid]["partition"] for sid, row in old.items()) == 4
+    )
+
+
+def test_allen_custom_split(tmp_path):
+    from nlb2_data.build_manifest import DEFAULT_SPLIT, build
+
+    spec = yaml.safe_load(DEFAULT_SPLIT.read_text())
+    spec.update(seed=7, fractions=[0.6, 0.2, 0.2])
+    cfg = tmp_path / "custom.yaml"
+    cfg.write_text(yaml.safe_dump(spec))
+    output = tmp_path / "custom.csv"
+    build(ROOT / "sessions.csv", output, allen_split=cfg)
+    with output.open() as f:
+        rows = list(csv.DictReader(f))
+    assert Counter(r["partition"] for r in rows if r["dataset"] == "allen_vcn") == {
+        "train": 36,
+        "val": 11,
+        "test": 11,
+    }
+    with (ROOT / "sessions.csv").open() as f:
+        assert [r for r in rows if r["dataset"] == "ibl_bwb"] == [
+            r for r in csv.DictReader(f) if r["dataset"] == "ibl_bwb"
+        ]
+    spec["stratify_by"] = ["sex"]
+    cfg.write_text(yaml.safe_dump(spec))
+    with pytest.raises(ValueError, match="stratify_by"):
+        build(ROOT / "sessions.csv", output, allen_split=cfg)
