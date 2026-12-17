@@ -115,11 +115,11 @@ run through the ordinary `Experiment` API or `nlb2 run` command.
 
 ## Download public recordings
 
-Preview the 236 MB BrainWideBench example, then download it.
+Preview one session from each dataset (about 3.1 GB), then download them.
 
 ```bash
-nlb2 data download -c configs/download/ibl_bwb.yaml --dry-run
-nlb2 data download -c configs/download/ibl_bwb.yaml
+nlb2 data download --dry-run
+nlb2 data download
 ```
 
 Set `NLB2_DATA_CACHE` to override `~/.cache/nlb2`. Rerun to resume or add `--repair` to replace corrupted files. See [recording selection](configs/download/README.md).

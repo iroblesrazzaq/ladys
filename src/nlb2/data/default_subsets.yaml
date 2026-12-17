@@ -1,7 +1,0 @@
-# Shared by every dataset. Presets take what the catalog has (small = min(10, N));
-# an explicit count such as `sessions: 12` must exist in full.
-seed: 42
-subsets:
-  tiny: 1
-  small: 10
-  full: all

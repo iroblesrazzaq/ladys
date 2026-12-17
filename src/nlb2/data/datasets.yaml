@@ -1,0 +1,12 @@
+# Default for `nlb2 data download`. Copy and edit, then pass with -c.
+# A count larger than a catalog returns the whole catalog.
+seed: 42
+
+presets:
+  tiny: &tiny 1
+  small: &small 10
+  full: &full all
+
+datasets:
+  allen_vcn: *tiny
+  ibl_bwb: *tiny
