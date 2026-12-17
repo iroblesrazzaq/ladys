@@ -35,17 +35,16 @@ def test_default_takes_one_session_per_dataset():
 @pytest.mark.parametrize("dataset,total", [("allen_vcn", 58), ("ibl_bwb", 452)])
 def test_preset_aliases_nest(tmp_path, dataset, total):
     previous = []
-    for alias, size in [("tiny", 1), ("small", 10), ("full", total)]:
-        path = write(tmp_path, f"{PRESETS}\ndatasets:\n  {dataset}: *{alias}\n")
+    for value, size in [("*tiny", 1), ("*small", 10), ("all", total)]:
+        path = write(tmp_path, f"{PRESETS}\ndatasets:\n  {dataset}: {value}\n")
         files, report = plan(path)
         sessions = report["datasets"][dataset]["sessions"]
         ids = list(sessions)
         assert len(files) == len(ids) == size
         assert ids[: len(previous)] == previous
-        if alias == "small":
+        if value == "*small":
             assert len({s["subject_id"] for s in sessions.values()}) == size
         previous = ids
-    assert plan(write(tmp_path, f"datasets: {{{dataset}: all}}"))[0] == files
 
 
 def test_counts_cap_at_catalog_size(tmp_path, monkeypatch):

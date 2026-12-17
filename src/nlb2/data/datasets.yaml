@@ -5,7 +5,6 @@ seed: 42
 presets:
   tiny: &tiny 1
   small: &small 10
-  full: &full all
 
 datasets:
   allen_vcn: *tiny
