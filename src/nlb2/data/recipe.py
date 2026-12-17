@@ -57,15 +57,18 @@ def plan(path: Path):
     else:
         defaults = Path(__file__).with_name("default_subsets.yaml")
         config = Defaults.model_validate(
-            yaml.load(defaults.read_text(), Loader=_Loader)[table.name]
+            yaml.load(defaults.read_text(), Loader=_Loader)
         )
         seed = config.seed if request.seed is None else request.seed
-        count = config.subsets.get(selection, selection)
         ids = table.ordered_ids(seed)
-        if count != "all":
-            if count > len(ids):
-                raise ValueError(f"Requested {count} sessions, {len(ids)} available")
-            ids = ids[:count]
+        if selection in config.subsets:
+            count = config.subsets[selection]
+            if count != "all":
+                ids = ids[:count]
+        elif selection != "all":
+            if selection > len(ids):
+                raise ValueError(f"Requested {selection} sessions, {len(ids)} available")
+            ids = ids[:selection]
 
     files = table.files(ids)
     return files, {

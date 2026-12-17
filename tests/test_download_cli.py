@@ -9,6 +9,7 @@ import yaml
 
 from nlb2.cli import main
 from nlb2.data import catalog
+from nlb2.data._catalog import Catalog
 from nlb2.data.recipe import plan
 
 EXAMPLES = Path(__file__).resolve().parents[1] / "configs/download"
@@ -19,7 +20,7 @@ def run(path, *args):
 
 
 @pytest.mark.parametrize(
-    "dataset,small,total", [("allen_vcn", 10, 58), ("ibl_bwb", 12, 452)]
+    "dataset,small,total", [("allen_vcn", 10, 58), ("ibl_bwb", 10, 452)]
 )
 def test_subsets(tmp_path, dataset, small, total):
     path = tmp_path / "config.yaml"
@@ -37,6 +38,19 @@ def test_subsets(tmp_path, dataset, small, total):
         previous = ids
     path.write_text(f"download: {{dataset: {dataset}, sessions: all}}")
     assert plan(path)[0] == files
+
+
+def test_presets_cap_at_catalog_size(tmp_path, monkeypatch):
+    full = catalog("allen_vcn")
+    ids = full.ordered_ids(42)[:3]
+    small = Catalog(full.name, {sid: full.sessions[sid] for sid in ids})
+    monkeypatch.setattr("nlb2.data.recipe.catalog", lambda name: small)
+    path = tmp_path / "config.yaml"
+    path.write_text("download: {dataset: allen_vcn, sessions: small}")
+    assert list(plan(path)[1]["sessions"]) == ids
+    path.write_text("download: {dataset: allen_vcn, sessions: 4}")
+    with pytest.raises(ValueError, match="Requested 4 sessions, 3 available"):
+        plan(path)
 
 
 def test_cli(tmp_path, monkeypatch, capsys):
