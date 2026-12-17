@@ -9,3 +9,9 @@ presets:
 datasets:
   allen_vcn: *tiny
   ibl_bwb: *tiny
+  nlb: *tiny
+  falcon_h1: *tiny
+  falcon_h2: *tiny
+  falcon_m1: *tiny
+  falcon_m2: *tiny
+  falcon_b1: *tiny

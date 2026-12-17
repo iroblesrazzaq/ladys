@@ -26,9 +26,17 @@ def write(tmp_path, body):
 
 def test_default_takes_one_session_per_dataset():
     files, report = plan()
-    assert list(report["datasets"]) == ["allen_vcn", "ibl_bwb"]
-    assert [len(d["sessions"]) for d in report["datasets"].values()] == [1, 1]
-    assert len(files) == 2
+    assert list(report["datasets"]) == [
+        "allen_vcn",
+        "ibl_bwb",
+        "nlb",
+        "falcon_h1",
+        "falcon_h2",
+        "falcon_m1",
+        "falcon_m2",
+        "falcon_b1",
+    ]
+    assert all(len(d["sessions"]) == 1 for d in report["datasets"].values())
     assert report["bytes"] == sum(f.size for f in files)
 
 
@@ -61,7 +69,7 @@ def test_cli(tmp_path, monkeypatch, capsys):
     get = Mock(return_value=[tmp_path / "file"])
     monkeypatch.setattr("nlb2.cli.download", get)
     assert run("--dry-run") == 0
-    assert json.loads(capsys.readouterr().out)["bytes"] == 2_864_276_308 + 235_794_449
+    assert json.loads(capsys.readouterr().out)["bytes"] == plan()[1]["bytes"]
     get.assert_not_called()
     path = write(tmp_path, "datasets: {ibl_bwb: 1}")
     assert run("-c", str(path), "--cache", str(tmp_path), "--repair") == 0
