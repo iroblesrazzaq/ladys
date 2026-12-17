@@ -134,6 +134,10 @@ hashes = verify(files)
 
 Files live at `<cache>/<directory>/<key>`. Set `NLB2_DATA_CACHE` (default `~/.cache/nlb2`) or pass `cache=` to both calls. Use a trusted directory and a distinct directory name per source. The cap includes cache hits. Repeated requests return one path per distinct file in input order.
 
+The cache mirrors each key under `<cache>/<directory>/.nlb2/` for locks, checksum receipts and partial downloads keyed by ETag. This reserves only the top-level `.nlb2` directory within each dataset. The cache root can be a symlink. Paths beneath it must not redirect through symlinks.
+
+When upgrading from the earlier draft, completed recordings are rechecked and reused. Old adjacent metadata and partial files are left alone. Interrupted transfers from that version restart from zero. Finish any active downloads before switching versions.
+
 Rerun after interruption to resume. Cache hits are checked offline against the expected ETag and any saved MD5 and SHA-256 checksums. Use `download(files, repair=True)` to replace corrupted files after verification. Supported objects have MD5-based ETags, with 8 MiB parts for multipart uploads.
 
 ## Learn more

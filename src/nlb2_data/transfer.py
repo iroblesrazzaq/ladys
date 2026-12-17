@@ -9,6 +9,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from http.client import IncompleteRead
 from pathlib import Path
+from typing import NamedTuple
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote
 from urllib.request import Request, urlopen
@@ -34,39 +35,63 @@ class S3File:
     directory: str
 
     def __post_init__(self):
-        if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", self.bucket):
-            raise ValueError("Expected an S3 bucket name without dots")
-        if not re.fullmatch(r"[A-Za-z0-9_-]+", self.directory):
-            raise ValueError("Invalid cache directory")
-        if any(
-            part in ("", ".", "..") or "\\" in part or ":" in part
-            for part in self.key.split("/")
-        ):
-            raise ValueError("Expected a relative S3 key")
-        if self.key.lower().endswith(
-            (".part", ".lock", ".checksums.json", ".checksums.json.tmp")
-        ):
-            raise ValueError("Key conflicts with cache metadata")
-        if self.size <= 0 or not re.fullmatch(
-            r"[0-9a-f]{32}(-[1-9][0-9]*)?", self.etag
-        ):
-            raise ValueError("Expected a positive size and an unquoted MD5-based ETag")
+        valid = (
+            self.size > 0
+            and re.fullmatch(r"[a-z0-9][a-z0-9-]*", self.bucket)
+            and re.fullmatch(r"[0-9a-f]{32}(-[1-9][0-9]*)?", self.etag)
+        )
+        if not valid:
+            raise ValueError(f"Invalid S3 file: {self}")
+
+
+class _Metadata(NamedTuple):
+    lock: Path
+    partial: Path
+    receipt: Path
+    temp: Path
 
 
 def _paths(files, cache):
+    """Check the whole request before creating directories or opening files."""
     root = Path(
         cache or os.environ.get("NLB2_DATA_CACHE") or "~/.cache/nlb2"
     ).expanduser()
+    resolved = root.resolve()
     paths = {}
+    targets = set()
     for file in files:
-        path = root / file.directory / file.key
-        if paths.setdefault(path, file) != file:
-            raise ValueError(f"Conflicting files for {path}")
+        if not re.fullmatch(r"[A-Za-z0-9_-]+", file.directory):
+            raise ValueError("Expected a single cache directory name")
+        parts = file.key.split("/")
+        if parts[0].casefold() == ".nlb2" or any(
+            part in ("", ".", "..") or "\\" in part or ":" in part for part in parts
+        ):
+            raise ValueError(f"Invalid cache key: {file.key}")
+
+        dataset = root / file.directory
+        path = dataset / file.key
+        if path in paths and paths[path][0] == file:
+            continue
+        base = dataset / ".nlb2" / file.key
+        meta = _Metadata(
+            base.with_name(f"{base.name}.lock"),
+            base.with_name(f"{base.name}.{file.etag}.part"),
+            base.with_name(f"{base.name}.checksums.json"),
+            base.with_name(f"{base.name}.checksums.json.tmp"),
+        )
+        for target in (path, *meta):
+            # Permit a symlink for the cache root, but no redirects beneath it.
+            if target.resolve() != resolved / target.relative_to(root):
+                raise ValueError(f"Redirected cache path: {target}")
+            if target in targets or target.is_dir():
+                raise ValueError(f"Conflicting files for {target}")
+            targets.add(target)
+        paths[path] = file, meta
+
+    parents = {p for target in targets for p in target.parents}
+    if targets & parents or any(p.is_file() for p in parents):
+        raise ValueError("Conflicting file and directory paths")
     return paths
-
-
-def _receipt(path):
-    return path.with_name(path.name + ".checksums.json")
 
 
 def _check(path, file):
@@ -91,9 +116,8 @@ def _check(path, file):
     }
 
 
-def _verify(path, file):
+def _verify(path, file, receipt):
     hashes = _check(path, file)
-    receipt = _receipt(path)
     if receipt.exists():
         try:
             saved = json.loads(receipt.read_bytes())
@@ -106,7 +130,10 @@ def _verify(path, file):
 
 def verify(files: Iterable[S3File], *, cache=None) -> dict:
     """Verify cached files offline and return checksums keyed by path."""
-    return {path: _verify(path, file) for path, file in _paths(files, cache).items()}
+    return {
+        path: _verify(path, file, meta.receipt)
+        for path, (file, meta) in _paths(files, cache).items()
+    }
 
 
 def _request(file, partial, offset):
@@ -149,20 +176,19 @@ def _transfer(file, partial, retries):
             time.sleep(min(2**attempt, 8))
 
 
-def _ensure(path, file, retries, repair):
-    receipt = _receipt(path)
+def _ensure(path, file, meta, retries, repair):
     if path.exists():
         try:
-            hashes = _verify(path, file)
+            hashes = _verify(path, file, meta.receipt)
         except IntegrityError as exc:
             if not repair:
                 raise IntegrityError(f"{exc}. Use repair=True to replace it.") from exc
         else:
-            if not receipt.exists():
-                _save(receipt, hashes)
+            if not meta.receipt.exists():
+                _save(meta, hashes)
             return
 
-    partial = path.with_name(f"{path.name}.{file.etag}.part")
+    partial = meta.partial
     if partial.exists() and partial.stat().st_size > file.size:
         partial.unlink()
     resumed = partial.exists() and partial.stat().st_size > 0
@@ -177,13 +203,12 @@ def _ensure(path, file, retries, repair):
                 raise
             resumed = False  # Retry a corrupt prefix once from scratch.
     partial.replace(path)
-    _save(receipt, hashes)
+    _save(meta, hashes)
 
 
-def _save(receipt, hashes):
-    temp = receipt.with_name(receipt.name + ".tmp")
-    temp.write_text(json.dumps(hashes, sort_keys=True) + "\n")
-    temp.replace(receipt)
+def _save(meta, hashes):
+    meta.temp.write_text(json.dumps(hashes, sort_keys=True) + "\n")
+    meta.temp.replace(meta.receipt)
 
 
 def download(
@@ -193,10 +218,11 @@ def download(
     paths = _paths(files, cache)
     if retries < 0:
         raise ValueError("Retries must be nonnegative")
-    if max_bytes is not None and sum(f.size for f in paths.values()) > max_bytes:
+    if max_bytes is not None and sum(f.size for f, _ in paths.values()) > max_bytes:
         raise ValueError("Requested files exceed max_bytes")
-    for path, file in paths.items():
+    for path, (file, meta) in paths.items():
         path.parent.mkdir(parents=True, exist_ok=True)
-        with FileLock(str(path) + ".lock", timeout=0):
-            _ensure(path, file, retries, repair)
+        meta.lock.parent.mkdir(parents=True, exist_ok=True)
+        with FileLock(str(meta.lock), timeout=0):
+            _ensure(path, file, meta, retries, repair)
     return list(paths)

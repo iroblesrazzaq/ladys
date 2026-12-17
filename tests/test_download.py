@@ -46,7 +46,10 @@ def test_shared_cache_and_offline_verification(source):
     assert hashes["md5"] == md5(DATA).hexdigest()
     assert hashes["sha256"] == hashlib.sha256(DATA).hexdigest()
     assert get.call_count == 2
-    path.with_name("a.checksums.json").write_text("{}")
+    assert set(path.parent.iterdir()) == {path, path.with_name("b")}
+    receipt = path.parents[1] / ".nlb2/folder/a.checksums.json"
+    assert receipt.is_file()
+    receipt.write_text("{}")
     with pytest.raises(IntegrityError, match="receipt"):
         verify([FILE])
 
@@ -63,12 +66,70 @@ def test_preflight(source, tmp_path):
     get.assert_not_called()
 
 
+@pytest.mark.parametrize("changes", [{"bucket": "a.b"}, {"size": 0}, {"etag": "bad"}])
+def test_invalid_descriptor(changes):
+    with pytest.raises(ValueError, match="Invalid S3 file"):
+        replace(FILE, **changes)
+
+
 @pytest.mark.parametrize(
-    "key", ["/abs", "../a", "a/../b", "a.lock", "a.checksums.json"]
+    "changes",
+    [
+        {"key": "/abs"},
+        {"key": "../a"},
+        {"key": r"a\b"},
+        {"key": "C:/a"},
+        {"key": ".NLB2/a"},
+        {"directory": ".."},
+        {"directory": "a/b"},
+        {"key": "folder/a/b"},
+        {"key": "folder/a.lock/b"},
+    ],
 )
-def test_invalid_key(key):
-    with pytest.raises(ValueError):
-        replace(FILE, key=key)
+def test_conflicts_rejected_before_io(source, tmp_path, changes):
+    _, get = source
+    files = [FILE, replace(FILE, **changes)]
+    for operation in (download, verify):
+        with pytest.raises(ValueError):
+            operation(files)
+    assert not list(tmp_path.iterdir())
+    get.assert_not_called()
+
+
+@pytest.mark.parametrize("link", ["folder", ".nlb2", ".nlb2/folder/a.lock"])
+def test_redirected_cache_path(source, tmp_path, link):
+    path, get = source
+    target = path.parents[1] / link
+    target.parent.mkdir(parents=True)
+    target.symlink_to(
+        tmp_path / "outside", target_is_directory=not link.endswith(".lock")
+    )
+    with pytest.raises(ValueError, match="Redirected"):
+        download([FILE])
+    get.assert_not_called()
+
+
+def test_metadata_suffixes_are_valid_recording_names(source):
+    path, get = source
+    files = [
+        replace(FILE, key=FILE.key + ext)
+        for ext in (".lock", ".part", ".checksums.json", ".checksums.json.tmp")
+    ]
+    get.side_effect = [response() for _ in files]
+    assert download(files) == list(verify(files))
+    assert len(list(path.parent.iterdir())) == len(files)
+
+
+def test_existing_file_reused_without_moving_old_metadata(source):
+    path, get = source
+    path.parent.mkdir(parents=True)
+    path.write_bytes(DATA)
+    old = path.with_name("a.checksums.json")
+    old.write_bytes(b"untouched")
+    assert download([FILE]) == [path]
+    assert old.read_bytes() == b"untouched"
+    assert (path.parents[1] / ".nlb2/folder/a.checksums.json").is_file()
+    get.assert_not_called()
 
 
 def test_interruption_and_resume(source):
@@ -97,7 +158,8 @@ def test_reject_invalid_resume(source, fault):
     with pytest.raises(IntegrityError, match="range"):
         download([FILE])
     assert not path.exists()
-    assert next(path.parent.glob("*.part")).read_bytes() == b"abc"
+    partial = path.parents[1] / f".nlb2/folder/a.{TAG}.part"
+    assert partial.read_bytes() == b"abc"
 
 
 def test_corrupt_prefix_restarts_from_zero(source):
@@ -135,7 +197,8 @@ def test_retry_budget(source, code, attempts):
 
 def test_concurrent_writer(source):
     path, get = source
-    path.parent.mkdir(parents=True)
-    with FileLock(str(path) + ".lock"), pytest.raises(Timeout):
+    lock = path.parents[1] / ".nlb2/folder/a.lock"
+    lock.parent.mkdir(parents=True)
+    with FileLock(str(lock)), pytest.raises(Timeout):
         download([FILE])
     get.assert_not_called()
