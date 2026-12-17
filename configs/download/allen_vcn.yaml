@@ -1,4 +1,3 @@
 download:
   dataset: allen_vcn
   sessions: tiny
-  max_bytes: 3040000000

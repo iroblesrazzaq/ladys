@@ -8,7 +8,7 @@ import yaml
 from pydantic import BaseModel, ConfigDict, Field
 
 from ._catalog import CATALOGS, catalog
-from .splits import Count, Counts, SplitConfig, defaults, session_splits
+from .splits import Counts, SplitConfig, defaults, session_splits
 
 
 class _Loader(yaml.SafeLoader):
@@ -27,7 +27,6 @@ class Download(BaseModel):
     model_config = ConfigDict(extra="forbid")
     dataset: str
     sessions: Selection
-    max_bytes: Optional[Count] = None  # noqa: FA100 (Pydantic on Python 3.9)
 
 
 class Recipe(BaseModel):
@@ -69,15 +68,10 @@ def plan(path: Path):
     if not ids:
         raise ValueError("Select at least one session")
     files = table.files(ids)
-    size = sum(file.size for file in files)
-    if request.max_bytes is not None and size > request.max_bytes:
-        raise ValueError(
-            f"Selected {size:,} bytes exceed max_bytes={request.max_bytes:,}"
-        )
     labels = {sid: group for group, pool in groups.items() for sid in pool}
     return files, {
         "dataset": table.name,
-        "bytes": size,
+        "bytes": sum(file.size for file in files),
         "catalog_sha256": hashlib.sha256(
             (CATALOGS / f"{table.name}.csv").read_bytes()
         ).hexdigest(),

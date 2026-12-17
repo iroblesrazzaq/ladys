@@ -65,11 +65,11 @@ def test_explicit_sessions_independent_of_split(tmp_path):
     [
         "download: {dataset: allen_vcn}",
         "download: {dataset: allen_vcn, sessions: tiny, sessions: all}",
-        "download: {dataset: allen_vcn, sessions: full, max_bytes: 20}",
+        "download: {dataset: allen_vcn, sessions: tiny, max_bytes: 4000000000}",
         "download: {dataset: allen_vcn, sessions: [unknown]}",
         "download: {dataset: allen_vcn, sessions: {train: true}}",
         "download: {dataset: allen_vcn, sessions: {test: 7}}",
-        "download: {dataset: ibl_bwb, sessions: all, max_byte: 1}",
+        "download: {dataset: ibl_bwb, sessions: all, typo: 1}",
         "download: {dataset: ibl_bwb, sessions: []}",
         "download: {dataset: ibl_bwb, sessions: all}\nsplit: {strategy: chronological, fractions: [1,1,1]}",
         "download: {dataset: ibl_bwb, sessions: all}\nsplit: {strategy: published, fractions: [0.8,0.1,0.1]}",

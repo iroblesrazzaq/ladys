@@ -6,7 +6,6 @@ Start with [Allen VCN](allen_vcn.yaml) or [IBL BrainWideBench](ibl_bwb.yaml). Ru
 download:
   dataset: allen_vcn
   sessions: {train: 2, val: 1, test: 1}
-  max_bytes: 15000000000
 ```
 
 | Dataset | tiny | small | full |
@@ -14,7 +13,7 @@ download:
 | Allen VCN, session NWBs | 1 train | 8 train, 1 val, 1 test | 58 sessions, 145 GB |
 | IBL BWB, 2026 selected units | 1 pretrain | 10 pretrain, 2 eval | 452 sessions, 142 GB |
 
-`sessions` accepts a preset, partition counts, or quoted IDs such as `["757216464", "771160300"]`. Both `full` and `all` select the frozen catalog. The optional byte cap includes cache hits. Adjust the example cap when enlarging a selection.
+`sessions` accepts a preset, partition counts, or quoted IDs such as `["757216464", "771160300"]`. Both `full` and `all` select the frozen catalog.
 
 ## Whole-session splits
 
