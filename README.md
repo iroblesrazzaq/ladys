@@ -115,7 +115,7 @@ run through the ordinary `Experiment` API or `nlb2 run` command.
 
 ## Download public recordings
 
-Preview one session from each dataset (about 3.1 GB), then download them.
+Preview one session from each dataset (about 5.6 GB), then download them.
 
 ```bash
 nlb2 data download --dry-run
