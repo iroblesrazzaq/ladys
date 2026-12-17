@@ -46,7 +46,9 @@ Each selection uses one of quoted IDs, partition counts, a source group or `all`
 
 ## Split provenance
 
-The download MVP selects complete sessions. It does not assign trials or neurons or change the training loaders. Allen's **provisional** 46/6/6 split groups by specimen. BWB preserves its 423/29 published assignment with no subject overlap. The inventory uses Allen specimen IDs and IBL session subject names. To reproduce ranks and partitions from the dataset, ID and subject columns, run the following from the repository root.
+The download MVP selects complete sessions. It does not assign trials or neurons or change the training loaders. Allen's **provisional** 46/6/6 split groups by specimen. BWB preserves its 423/29 published assignment with no subject overlap. The inventory uses Allen specimen IDs and IBL session subject names. The Allen validation set contains five Brain Observatory sessions and one Functional Connectivity session. Test has the reverse mix. This affects task coverage. Treat those assignments as download defaults pending benchmark review.
+
+To reproduce ranks and partitions from the dataset, ID and subject columns, run the following from the repository root.
 
 ```bash
 PYTHONPATH=src python -m nlb2_data.build_manifest /tmp/sessions.csv --seed 42 --allen-fractions 0.8 0.1 0.1
@@ -69,35 +71,16 @@ path, transferred = fetch("ibl_bwb", "tiny", max_bytes=20_000_000)[0]
 print(path, transferred, verify("ibl_bwb", "tiny")[path]["md5"])
 ```
 
-## Read an existing recording
+## Live S3 tests
 
-Pass a path returned by fetch or your own local file. The reader uses h5py and
-NumPy, opens the source read-only, and never downloads or copies a recording.
+Both checks are skipped by default. Run these commands separately from the repo root with pytest and h5py installed. Each creates a fresh temporary cache and cleans it up on exit. Set TMPDIR to a volume with sufficient free space. Neither test uses your regular download cache.
 
-```python
-from nlb2_data.recording import open_recording
-
-with open_recording(path) as rec:
-    print(rec.dataset, rec.id, len(rec.unit_ids), rec.event_types, rec.domains)
-    kind = "trials" if rec.dataset == "ibl_bwb" else "flashes_presentations"
-    ids, starts, stops = rec.events(kind)
-    window = rec.spikes(starts[0], starts[0] + 0.2)
-    counts = window.counts(10)  # 10 x units, 20 ms bins
-    for name in rec.domains:
-        lo, hi = rec.intervals(name)
-        print(name, len(lo))
+```bash
+NLB2_LIVE_BWB=1 PYTHONPATH=src python -m pytest -q -s tests/test_live_s3.py -k bwb
+NLB2_LIVE_ALLEN=1 PYTHONPATH=src python -m pytest -q -s tests/test_live_s3.py -k allen
 ```
 
-Windows use absolute recording seconds and exclude the right endpoint.
-Unit indices address window.unit_ids, including silent units. Event IDs and
-intervals follow the source data. This reader performs no trial filtering or
-behavior alignment. The IBL pretraining example exposes pretrain_train_domain
-and pretrain_val_domain. Allen stimulus presentations have no assigned split.
+- **BWB** downloads about 35 MB. It seeds a 1 MiB partial recording, checks the actual HTTP resume offset, corrupts one byte and verifies a repaired copy against the original hashes.
+- **Allen** downloads the complete 3.04 GB tiny NWB. It checks the session ID, unit and flash counts, independent MD5, offline verification and zero-byte cache reuse.
 
-Allen defaults to every source unit. To reproduce the pilot filter, use
-`open_recording(path, qc="allen_default")` (good quality, ISI violations < 0.5,
-amplitude cutoff < 0.1, presence ratio > 0.9). NWB spikes are stored per unit,
-so repeating disk searches for each trial is expensive. For nearby windows,
-read the block once and call `block.slice(start, stop)` in memory. Keep blocks
-bounded to fit RAM. With torch_brain installed, `window.to_torch_brain()`
-creates a spike-only Data object, preserving the original time axis.
+The downloader returns local paths. Spike-window reading and conversion remain experimental on the data compatibility branch.
