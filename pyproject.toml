@@ -67,6 +67,7 @@ where = ["src"]
 include = ["nlb2", "nlb2.*"]
 
 [tool.setuptools.package-data]
+"nlb2.data" = ["catalogs/*.csv"]
 "nlb2._vendor.nlb_tools" = ["LICENSE"]
 
 [tool.pytest.ini_options]
