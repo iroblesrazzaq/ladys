@@ -62,7 +62,7 @@ def build_parser() -> argparse.ArgumentParser:
     commands = data.add_subparsers(dest="action", required=True)
     fetch = commands.add_parser("download", help="download recordings from a YAML recipe")
     fetch.add_argument("-c", "--config", type=Path, required=True, help="download YAML")
-    fetch.add_argument("--dry-run", action="store_true", help="print session IDs, partitions and bytes offline")
+    fetch.add_argument("--dry-run", action="store_true", help="print sessions, subjects and bytes offline")
     fetch.add_argument("--cache", type=Path, help="override NLB2_DATA_CACHE")
     fetch.add_argument("--repair", action="store_true", help="replace corrupted files after verification")
     fetch.set_defaults(handler=download_command)

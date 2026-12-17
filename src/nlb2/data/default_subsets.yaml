@@ -1,0 +1,13 @@
+allen_vcn:
+  seed: 42
+  subsets:
+    tiny: 1
+    small: 10
+    full: all
+
+ibl_bwb:
+  seed: 42
+  subsets:
+    tiny: 1
+    small: 12
+    full: all

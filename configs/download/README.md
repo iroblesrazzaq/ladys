@@ -1,46 +1,29 @@
 # Recording selection
 
-Start with [Allen VCN](allen_vcn.yaml) or [IBL BrainWideBench](ibl_bwb.yaml). Run `nlb2 data download -c my.yaml --dry-run` to save or inspect the JSON plan offline. Omit `--dry-run` to fetch the files.
+Preview a recipe with `nlb2 data download -c my.yaml --dry-run`. Omit `--dry-run` to download and verify the selected files.
 
 ```yaml
 download:
   dataset: allen_vcn
-  sessions: {train: 2, val: 1, test: 1}
+  sessions: small
+  seed: 42  # optional
 ```
 
 | Dataset | tiny | small | full |
 |---|---|---|---|
-| Allen VCN, session NWBs | 1 train | 8 train, 1 val, 1 test | 58 sessions, 145 GB |
-| IBL BWB, 2026 selected units | 1 pretrain | 10 pretrain, 2 eval | 452 sessions, 142 GB |
+| [Allen VCN](allen_vcn.yaml) | 1 session, 2.86 GB | 10 sessions, 26.76 GB | 58 sessions, 145 GB |
+| [IBL BrainWideBench](ibl_bwb.yaml) | 1 session, 236 MB | 12 sessions, 4.32 GB | 452 sessions, 142 GB |
 
-`sessions` accepts a preset, partition counts, or quoted IDs such as `["757216464", "771160300"]`. Both `full` and `all` select the frozen catalog.
+Sizes use the [default seed and counts](../../src/nlb2/data/default_subsets.yaml). The seed orders subjects and each subject's sessions. Selection takes one session per subject per round until it reaches the requested count. With the same seed and catalog, `tiny` is a prefix of `small` and both are prefixes of `full`, regardless of local cache contents.
 
-## Whole-session splits
-
-The [defaults](../../src/nlb2/data/default_splits.yaml) apply to the entire catalog before selection. Counts take a prefix of each ranked partition. Allen groups by mouse and stratifies by protocol, with three BO and three FC sessions each in validation and test. BWB preserves its 423 pretraining and 29 evaluation sessions.
-
-An optional top-level `split` replaces the default recipe. For example, to hold out later sessions within each BWB mouse for a custom experiment, use
-
-```yaml
-download:
-  dataset: ibl_bwb
-  sessions: small
-split:
-  strategy: chronological
-  fractions: [0.6, 0.2, 0.2]
-```
-
-Chronological splits round the two boundaries per mouse and keep at least the first session in training. Some mice contribute no validation or test sessions. Allen has one session per mouse. For a new mouse-disjoint split, use `strategy: subject_disjoint` with a seed and optional Allen `stratify_by: [session_type]`. Custom train/val/test splits use the same subset counts as Allen. Subsets share the recording cache.
-
-## Python
+Use a positive count such as `sessions: 5` or specify exact IDs in order, e.g. `sessions: ["757216464", "771160300"]`. Both `full` and `all` select the frozen catalog. BWB's published `pretrain` and `eval` labels remain available as `source_group` metadata. Subset selection assigns no train, validation or test roles.
 
 ```python
-from nlb2.data import catalog, download, session_splits
+from nlb2.data import catalog, download
 
 table = catalog("allen_vcn")
-groups = session_splits(table)
-files = table.files(groups["train"][:1])
-paths = download(files)
+ids = table.ordered_ids(seed=42)[:5]
+paths = download(table.files(ids))
 ```
 
-To review an inventory refresh, run `python tools/build_catalogs.py /tmp/candidates` and compare the output to [the packaged CSVs](../../src/nlb2/data/catalogs). This reads only public metadata. Changing a roster can change split membership. Save the dry-run JSON with results to record the catalog digest and exact session IDs.
+To review an inventory refresh, run `python tools/build_catalogs.py /tmp/candidates` and compare the output to [the packaged CSVs](../../src/nlb2/data/catalogs). This reads only public metadata. Save the dry-run JSON to record the catalog digest, seed and selected IDs.

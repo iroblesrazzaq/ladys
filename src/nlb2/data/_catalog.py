@@ -1,9 +1,12 @@
 """Offline lookup of the public recordings included in an NLB2 release."""
 
 import csv
+import hashlib
+from collections import defaultdict
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from datetime import date
+from itertools import zip_longest
 from pathlib import Path
 from types import MappingProxyType
 
@@ -25,6 +28,19 @@ class Session:
 class Catalog:
     name: str
     sessions: Mapping[str, Session]
+
+    def ordered_ids(self, seed: int) -> list[str]:
+        """Take one session per subject each round, skipping exhausted subjects."""
+
+        def rank(key):
+            digest = hashlib.sha256(f"{self.name}:{seed}:{key}".encode()).digest()
+            return digest, key
+
+        by_subject = defaultdict(list)
+        for sid, session in self.sessions.items():
+            by_subject[session.subject_id].append(sid)
+        queues = [sorted(by_subject[s], key=rank) for s in sorted(by_subject, key=rank)]
+        return [sid for row in zip_longest(*queues) for sid in row if sid is not None]
 
     def files(self, session_ids: Iterable[str]) -> list[S3File]:
         """Return files in the requested order, without accessing a cache or S3."""
