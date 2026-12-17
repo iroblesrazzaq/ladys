@@ -26,6 +26,7 @@ classifiers = [
 ]
 dependencies = [
   "gpytorch",
+  "filelock>=3.13",
   "dandi",
   "h5py>=3.8",
   "linear-operator",
