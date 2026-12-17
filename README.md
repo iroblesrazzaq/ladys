@@ -113,6 +113,29 @@ them automatically. MINT on prepared NLB, Allen VCN and synthetic data uses
 It runs trials through Ray Tune and exports `best_config.yaml`, which can be
 run through the ordinary `Experiment` API or `nlb2 run` command.
 
+## Download public recordings
+
+Pass explicit files to the shared cache. This example downloads one 17.5 MB BrainWideBench recording.
+
+```python
+from nlb2_data import S3File, download, verify
+
+files = [S3File(
+    bucket="brain-wide-bench",
+    key="brainsets/selected_units/ibl_brain_wide_bench_2026/pretrain/"
+        "dcceebe5-4589-44df-a1c1-9fa33e779727.h5",
+    size=17_483_520,
+    etag="e606a53401056e8761bb9724223e74b6-3",
+    directory="IBL_BWB",
+)]
+paths = download(files, max_bytes=20_000_000)
+hashes = verify(files)
+```
+
+Files live at `<cache>/<directory>/<key>`. Set `NLB2_DATA_CACHE` (default `~/.cache/nlb2`) or pass `cache=` to both calls. Use a trusted directory and a distinct directory name per source. The cap includes cache hits. Repeated requests return one path per distinct file in input order.
+
+Rerun after interruption to resume. Cache hits are checked offline against the expected ETag and any saved MD5 and SHA-256 checksums. Use `download(files, repair=True)` to replace corrupted files after verification. Supported objects have MD5-based ETags, with 8 MiB parts for multipart uploads.
+
 ## Learn more
 
 - [Lorenz tutorial](tutorials/lorenz.ipynb): configure an experiment, train a model,
