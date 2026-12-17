@@ -199,7 +199,7 @@ def _transfer(file, partial, retries):
 
 def _ensure(path, file, meta, retries, repair):
     if path.exists():
-        if _unchanged(path, file, meta.receipt):
+        if not repair and _unchanged(path, file, meta.receipt):
             return
         try:
             hashes = _check(path, file)
@@ -240,7 +240,7 @@ def download(
     """Return unique paths in request order. The size cap includes cache hits.
 
     Cache hits whose size and mtime are unchanged since their last full check are
-    reused without hashing; verify() re-hashes everything.
+    reused without hashing unless repair=True; verify() re-hashes everything.
     """
     paths = _paths(files, cache)
     if retries < 0:

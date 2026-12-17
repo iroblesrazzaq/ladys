@@ -64,7 +64,7 @@ def build_parser() -> argparse.ArgumentParser:
     fetch.add_argument("-c", "--config", type=Path, help="download YAML (default: one session per dataset)")
     fetch.add_argument("--dry-run", action="store_true", help="print sessions, subjects and bytes offline")
     fetch.add_argument("--cache", type=Path, help="override NLB2_DATA_CACHE")
-    fetch.add_argument("--repair", action="store_true", help="replace corrupted files after verification")
+    fetch.add_argument("--repair", action="store_true", help="re-hash cached files and replace corrupted ones")
     fetch.set_defaults(handler=download_command)
     check = commands.add_parser("verify", help="re-hash downloaded recordings selected in a YAML file")
     check.add_argument("-c", "--config", type=Path, help="download YAML (default: one session per dataset)")

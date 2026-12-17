@@ -75,6 +75,18 @@ def test_unchanged_cache_hits_skip_hashing(source, monkeypatch):
     get.assert_called_once()
 
 
+def test_repair_ignores_fast_path(source):
+    path, get = source
+    get.side_effect = [response(), response()]
+    download([FILE])
+    stat = path.stat()
+    path.write_bytes(b"abcxyz")
+    os.utime(path, ns=(stat.st_atime_ns, stat.st_mtime_ns))
+    assert download([FILE], repair=True) == [path]
+    assert path.read_bytes() == DATA
+    assert get.call_count == 2
+
+
 def test_stale_receipt_triggers_full_check(source):
     path, get = source
     get.side_effect = [response()]
