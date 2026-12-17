@@ -2,6 +2,8 @@
 
 import hashlib
 import io
+import subprocess
+import sys
 from dataclasses import replace
 from unittest.mock import Mock
 from urllib.error import HTTPError
@@ -9,12 +11,22 @@ from urllib.error import HTTPError
 import pytest
 from filelock import FileLock, Timeout
 
-from nlb2_data import IntegrityError, S3File, download, verify
+from nlb2.data import IntegrityError, S3File, download, verify
 
 DATA = b"abcdef"
 md5 = hashlib.md5
 TAG = md5(md5(b"abc").digest() + md5(b"def").digest()).hexdigest() + "-2"
 FILE = S3File("bucket", "folder/a", len(DATA), TAG, "example")
+
+
+def test_download_import_skips_training_stack():
+    script = """
+import sys
+from nlb2.data import S3File, download, verify
+assert "torch" not in sys.modules
+assert "nlb2.data.loaders" not in sys.modules
+"""
+    subprocess.run([sys.executable, "-c", script], check=True)
 
 
 def response(data=DATA, offset=0, tag=TAG):
@@ -29,10 +41,10 @@ def response(data=DATA, offset=0, tag=TAG):
 @pytest.fixture
 def source(tmp_path, monkeypatch):
     monkeypatch.setenv("NLB2_DATA_CACHE", str(tmp_path))
-    monkeypatch.setattr("nlb2_data.transfer.PART_SIZE", 3)
-    monkeypatch.setattr("nlb2_data.transfer.time.sleep", Mock())
+    monkeypatch.setattr("nlb2.data.transfer.PART_SIZE", 3)
+    monkeypatch.setattr("nlb2.data.transfer.time.sleep", Mock())
     get = Mock()
-    monkeypatch.setattr("nlb2_data.transfer.urlopen", get)
+    monkeypatch.setattr("nlb2.data.transfer.urlopen", get)
     return tmp_path / FILE.directory / FILE.key, get
 
 

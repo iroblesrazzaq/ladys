@@ -64,7 +64,7 @@ Issues = "https://github.com/jonathanhuml/nlb2/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]
-include = ["nlb2", "nlb2.*", "nlb2_data"]
+include = ["nlb2", "nlb2.*"]
 
 [tool.setuptools.package-data]
 "nlb2._vendor.nlb_tools" = ["LICENSE"]

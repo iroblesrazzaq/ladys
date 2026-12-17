@@ -244,3 +244,18 @@ def test_cli_defaults_without_recipe_use_model_and_dataset_configs(tmp_path: Pat
 def test_cli_requires_one_config_when_resuming():
     with pytest.raises(ValueError, match="single experiment configuration"):
         main(["run", "-c", "first.yaml", "second.yaml", "--resume-from", "training_state.pt"])
+
+
+def test_public_exports_resolve_and_cache():
+    import nlb2
+
+    for module in (nlb2, nlb2.data):
+        assert set(module.__all__) <= set(dir(module))
+        for name in module.__all__:
+            value = getattr(module, name)
+            assert value is vars(module)[name]
+        with pytest.raises(AttributeError):
+            getattr(module, "missing_public_export")
+    assert nlb2.DataModule is nlb2.data.DataModule
+    assert nlb2.Experiment is Experiment
+    assert nlb2.data.build_dataset_config is build_dataset_config
