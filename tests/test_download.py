@@ -14,7 +14,7 @@ from nlb2.data import IntegrityError, S3File, download, verify
 DATA = b"abcdef"
 md5 = hashlib.md5
 TAG = md5(md5(b"abc").digest() + md5(b"def").digest()).hexdigest() + "-2"
-FILE = S3File("bucket", "folder/a", len(DATA), TAG, "example")
+FILE = S3File("bucket", "folder/a", len(DATA), TAG, "example", part_size=3)
 
 
 def response(data=DATA, offset=0, tag=TAG):
@@ -29,7 +29,6 @@ def response(data=DATA, offset=0, tag=TAG):
 @pytest.fixture
 def source(tmp_path, monkeypatch):
     monkeypatch.setenv("NLB2_DATA_CACHE", str(tmp_path))
-    monkeypatch.setattr("nlb2.data.transfer.PART_SIZE", 3)
     monkeypatch.setattr("nlb2.data.transfer.time.sleep", Mock())
     get = Mock()
     monkeypatch.setattr("nlb2.data.transfer.urlopen", get)
@@ -66,7 +65,10 @@ def test_preflight(source, tmp_path):
     get.assert_not_called()
 
 
-@pytest.mark.parametrize("changes", [{"bucket": "a.b"}, {"size": 0}, {"etag": "bad"}])
+@pytest.mark.parametrize(
+    "changes",
+    [{"bucket": "a.b"}, {"size": 0}, {"etag": "bad"}, {"part_size": 0}, {"part_size": 2}],
+)
 def test_invalid_descriptor(changes):
     with pytest.raises(ValueError, match="Invalid S3 file"):
         replace(FILE, **changes)
@@ -84,6 +86,8 @@ def test_invalid_descriptor(changes):
         {"directory": "a/b"},
         {"key": "folder/a/b"},
         {"key": "folder/a.lock/b"},
+        {"key": "other", "path": "../a"},
+        {"key": "other", "path": "folder/a/b"},
     ],
 )
 def test_conflicts_rejected_before_io(source, tmp_path, changes):
@@ -107,6 +111,17 @@ def test_redirected_cache_path(source, tmp_path, link):
     with pytest.raises(ValueError, match="Redirected"):
         download([FILE])
     get.assert_not_called()
+
+
+def test_path_names_cached_file_and_key_names_source(source):
+    path, get = source
+    named = replace(FILE, key="blobs/123", path="000140/sub-x/a.nwb")
+    get.side_effect = [response()]
+    target = path.parents[1] / "000140/sub-x/a.nwb"
+    assert download([named]) == [target]
+    assert get.call_args[0][0].full_url.endswith("/blobs/123")
+    assert (path.parents[1] / ".nlb2/000140/sub-x/a.nwb.checksums.json").is_file()
+    assert list(verify([named])) == [target]
 
 
 def test_metadata_suffixes_are_valid_recording_names(source):

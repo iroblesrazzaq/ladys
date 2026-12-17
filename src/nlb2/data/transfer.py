@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import math
 import os
 import re
 import time
@@ -9,14 +10,14 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from http.client import IncompleteRead
 from pathlib import Path
-from typing import NamedTuple
+from typing import NamedTuple, Optional
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote
 from urllib.request import Request, urlopen
 
 from filelock import FileLock
 
-PART_SIZE = 8 * 1024 * 1024  # Multipart upload size for Allen VCN and IBL BWB.
+PART_SIZE = 8 * 1024 * 1024  # Default multipart size (Allen VCN, IBL BWB). DANDI uses 64 MiB.
 TRANSIENT = {408, 429, 500, 502, 503, 504}
 
 
@@ -26,19 +27,24 @@ class IntegrityError(ValueError):
 
 @dataclass(frozen=True)
 class S3File:
-    """One public object, stored under <cache>/<directory>/<key>."""
+    """One public object, stored under <cache>/<directory>/<path>, where path defaults to key."""
 
     bucket: str
     key: str
     size: int
     etag: str
     directory: str
+    path: Optional[str] = None  # noqa: FA100 (Python 3.9)
+    part_size: int = PART_SIZE  # Upload part size behind a multipart ETag.
 
     def __post_init__(self):
+        match = re.fullmatch(r"[0-9a-f]{32}(?:-([1-9][0-9]*))?", self.etag)
         valid = (
             self.size > 0
+            and self.part_size > 0
             and re.fullmatch(r"[a-z0-9][a-z0-9-]*", self.bucket)
-            and re.fullmatch(r"[0-9a-f]{32}(-[1-9][0-9]*)?", self.etag)
+            and match
+            and (not match[1] or int(match[1]) == math.ceil(self.size / self.part_size))
         )
         if not valid:
             raise ValueError(f"Invalid S3 file: {self}")
@@ -62,17 +68,18 @@ def _paths(files, cache):
     for file in files:
         if not re.fullmatch(r"[A-Za-z0-9_-]+", file.directory):
             raise ValueError("Expected a single cache directory name")
-        parts = file.key.split("/")
+        relative = file.path or file.key
+        parts = relative.split("/")
         if parts[0].casefold() == ".nlb2" or any(
             part in ("", ".", "..") or "\\" in part or ":" in part for part in parts
         ):
-            raise ValueError(f"Invalid cache key: {file.key}")
+            raise ValueError(f"Invalid cache path: {relative}")
 
         dataset = root / file.directory
-        path = dataset / file.key
+        path = dataset / relative
         if path in paths and paths[path][0] == file:
             continue
-        base = dataset / ".nlb2" / file.key
+        base = dataset / ".nlb2" / relative
         meta = _Metadata(
             base.with_name(f"{base.name}.lock"),
             base.with_name(f"{base.name}.{file.etag}.part"),
@@ -100,7 +107,7 @@ def _check(path, file):
     md5, sha, parts = hashlib.md5(), hashlib.sha256(), hashlib.md5()
     count = 0
     with path.open("rb") as stream:
-        while block := stream.read(PART_SIZE):
+        while block := stream.read(file.part_size):
             md5.update(block)
             sha.update(block)
             parts.update(hashlib.md5(block).digest())
