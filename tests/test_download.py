@@ -239,3 +239,36 @@ def test_config_rejects_non_nested(tmp_path):
     custom.write_text(yaml.safe_dump(cfg))
     with pytest.raises(ValueError, match="nested"):
         plan("allen_vcn", "tiny", config=custom)
+
+
+def test_data_cli_starts_without_training_stack(tmp_path):
+    """Exercise the installed entry point in a fresh interpreter with no cached imports."""
+    import subprocess
+    import sys
+
+    script = """
+import sys
+from nlb2.cli import main
+
+assert main(sys.argv[1:]) == 0
+for name in ("torch", "gpytorch", "nlb2.models", "nlb2.experiment"):
+    assert name not in sys.modules, name
+"""
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            script,
+            "data",
+            "plan",
+            "ibl_bwb",
+            "tiny",
+            "--cache",
+            str(tmp_path),
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert result.stderr == ""
+    assert json.loads(result.stdout)["recordings"] == 1

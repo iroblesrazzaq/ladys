@@ -18,6 +18,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from torch import Tensor
 from torch.utils.data import Dataset
 
+from nlb2._nlb_constants import NLB_BIN_SIZES_MS, NLB_DATASETS
 from nlb2.datasets._nlb_resample import resample_nwb_dataset
 
 
@@ -40,16 +41,6 @@ NLBInputMode = Literal[
     "lfads_torch",
 ]
 
-NLB_DATASETS: tuple[str, ...] = (
-    "area2_bump",
-    "mc_maze",
-    "mc_maze_large",
-    "mc_maze_medium",
-    "mc_maze_small",
-    "mc_rtt",
-    "dmfc_rsg",
-)
-NLB_BIN_SIZES_MS: tuple[int, ...] = (5, 20)
 NLB_TARGET_H5_URL = (
     "https://media.githubusercontent.com/media/neurallatents/nlb_tools/main/data/eval_data_test.h5"
 )

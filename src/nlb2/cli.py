@@ -3,28 +3,18 @@
 from __future__ import annotations
 
 import argparse
-from dataclasses import replace
 import math
-from pathlib import Path
 import sys
+from dataclasses import replace
+from pathlib import Path
+from typing import TYPE_CHECKING
 
-from nlb2.config import ExperimentConfig, load_experiment_config
-from nlb2.data import available_datasets, build_dataset_config
-from nlb2.datasets.nlb import NLB_BIN_SIZES_MS, NLB_DATASETS, prepare_nlb_data
-from nlb2.experiment import Experiment
-from nlb2.mint_nlb import run_mint_nlb
-from nlb2.models.mint import MINTConfig
-from nlb2.models.base import BaseModelConfig, load_model_config
-from nlb2.nlb_eval import (
-    evaluate_nlb_submission,
-    read_submission_co_bps,
-    score_nlb2_predictions,
-    score_run_dir,
-    score_to_json,
-)
-from nlb2.preprocessing import PreprocessingConfig
-from nlb2.training import TrainerConfig
+from nlb2._nlb_constants import NLB_BIN_SIZES_MS, NLB_DATASETS
 from nlb2.utils.yaml import load_yaml
+
+if TYPE_CHECKING:
+    from nlb2.config import ExperimentConfig
+    from nlb2.models.base import BaseModelConfig
 
 # Repository configs, found from the package location so `-d/-m` resolves the
 # same files from any working directory. Wheel installs have none, so built-in
@@ -180,6 +170,10 @@ def run_command(args: argparse.Namespace) -> int:
 
 
 def _run_experiment(config: ExperimentConfig, *, resume_from: str | None = None) -> None:
+    from nlb2.experiment import Experiment
+    from nlb2.mint_nlb import run_mint_nlb
+    from nlb2.models.mint import MINTConfig
+
     if isinstance(config.model, MINTConfig) and config.model.train_source in {"mat", "nwb"}:
         print(
             f"MINT train_source={config.model.train_source!r} runs through the dedicated "
@@ -227,11 +221,13 @@ def tune_command(args: argparse.Namespace) -> int:
 
 def list_command(args: argparse.Namespace) -> int:
     if args.kind == "datasets":
+        from nlb2.data import available_datasets
+
         for name in available_datasets():
             print(name)
         return 0
 
-    from nlb2 import models as _models  # noqa: F401
+    from nlb2.models.base import BaseModelConfig
 
     for name in sorted(BaseModelConfig.registry):
         print(name)
@@ -239,6 +235,8 @@ def list_command(args: argparse.Namespace) -> int:
 
 
 def prepare_nlb_command(args: argparse.Namespace) -> int:
+    from nlb2.datasets.nlb import prepare_nlb_data
+
     prepared = prepare_nlb_data(
         datasets=args.datasets,
         splits=args.splits,
@@ -260,6 +258,14 @@ def prepare_nlb_command(args: argparse.Namespace) -> int:
 
 
 def score_nlb_command(args: argparse.Namespace) -> int:
+    from nlb2.nlb_eval import (
+        evaluate_nlb_submission,
+        read_submission_co_bps,
+        score_nlb2_predictions,
+        score_run_dir,
+        score_to_json,
+    )
+
     if args.run_dir:
         score = score_run_dir(Path(args.run_dir))
     elif args.predictions:
@@ -291,6 +297,8 @@ def build_experiment_config(args: argparse.Namespace) -> ExperimentConfig:
             raise ValueError("build_experiment_config requires a single configuration.")
         config_path = config_path[0]
     if config_path:
+        from nlb2.config import load_experiment_config
+
         config = load_experiment_config(config_path)
     else:
         config = _default_experiment_config(args)
@@ -323,6 +331,10 @@ def _default_experiment_config(args: argparse.Namespace) -> ExperimentConfig:
     replace the matching block either way.
     """
 
+    from nlb2.config import ExperimentConfig, load_experiment_config
+    from nlb2.preprocessing import PreprocessingConfig
+    from nlb2.training import TrainerConfig
+
     recipe = _default_experiment_config_path(args.dataset, args.model)
     if recipe is not None:
         print(f"Using recipe {recipe.relative_to(CONFIG_ROOT.parent)}", flush=True)
@@ -342,6 +354,8 @@ def _default_experiment_config(args: argparse.Namespace) -> ExperimentConfig:
 
 
 def _load_dataset_config(name: str, path: str | None) -> object:
+    from nlb2.data import build_dataset_config
+
     if path is None:
         default = CONFIG_ROOT / "dataset" / f"{name}.yaml"
         if not default.is_file():
@@ -353,7 +367,7 @@ def _load_dataset_config(name: str, path: str | None) -> object:
 
 
 def _load_model_config(name: str, path: str | None) -> BaseModelConfig:
-    from nlb2 import models as _models  # noqa: F401
+    from nlb2.models.base import BaseModelConfig, load_model_config
 
     if path is not None:
         return load_model_config(path)
