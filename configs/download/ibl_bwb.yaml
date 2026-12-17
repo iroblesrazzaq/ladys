@@ -1,0 +1,4 @@
+download:
+  dataset: ibl_bwb
+  sessions: tiny
+  max_bytes: 20000000

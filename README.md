@@ -115,24 +115,14 @@ run through the ordinary `Experiment` API or `nlb2 run` command.
 
 ## Download public recordings
 
-Download and verify one 17.5 MB BrainWideBench recording.
+Preview the 17.5 MB BrainWideBench example, then download it.
 
-```python
-from nlb2.data import S3File, download, verify
-
-files = [S3File(
-    bucket="brain-wide-bench",
-    key="brainsets/selected_units/ibl_brain_wide_bench_2026/pretrain/"
-        "dcceebe5-4589-44df-a1c1-9fa33e779727.h5",
-    size=17_483_520,
-    etag="e606a53401056e8761bb9724223e74b6-3",
-    directory="IBL_BWB",
-)]
-paths = download(files)
-hashes = verify(files)
+```bash
+nlb2 data download -c configs/download/ibl_bwb.yaml --dry-run
+nlb2 data download -c configs/download/ibl_bwb.yaml
 ```
 
-Set `NLB2_DATA_CACHE` to override `~/.cache/nlb2`. Rerun to resume, or use `download(files, repair=True)` to replace corrupted files.
+Set `NLB2_DATA_CACHE` to override `~/.cache/nlb2`. Rerun to resume or add `--repair` to replace corrupted files. See [recording selection and splits](configs/download/README.md).
 
 ## Learn more
 
