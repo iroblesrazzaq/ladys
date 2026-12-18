@@ -140,7 +140,9 @@ def _unchanged(path, file, receipt):
         stat = path.stat()
     except (OSError, ValueError):
         return False
-    return saved == {"bytes": file.size, "etag": file.etag, "mtime_ns": stat.st_mtime_ns}
+    return stat.st_size == file.size and saved == {
+        "bytes": file.size, "etag": file.etag, "mtime_ns": stat.st_mtime_ns
+    }
 
 
 def verify(files: Iterable[S3File], *, cache=None) -> dict:

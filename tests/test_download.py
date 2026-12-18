@@ -75,13 +75,19 @@ def test_unchanged_cache_hits_skip_hashing(source, monkeypatch):
     get.assert_called_once()
 
 
-def test_repair_ignores_fast_path(source):
+@pytest.mark.parametrize("corrupt", [b"abc", b"abcxyz"], ids=["truncated", "same-size"])
+def test_corruption_with_preserved_mtime(source, corrupt):
     path, get = source
     get.side_effect = [response(), response()]
     download([FILE])
     stat = path.stat()
-    path.write_bytes(b"abcxyz")
+    path.write_bytes(corrupt)
     os.utime(path, ns=(stat.st_atime_ns, stat.st_mtime_ns))
+    if len(corrupt) != FILE.size:
+        with pytest.raises(IntegrityError, match="wrong size"):
+            download([FILE])
+    with pytest.raises(IntegrityError):
+        verify([FILE])
     assert download([FILE], repair=True) == [path]
     assert path.read_bytes() == DATA
     assert get.call_count == 2
