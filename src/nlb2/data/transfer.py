@@ -7,7 +7,6 @@ import os
 import re
 import time
 from collections.abc import Iterable
-from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from http.client import IncompleteRead
 from pathlib import Path
@@ -20,8 +19,6 @@ from filelock import FileLock
 
 PART_SIZE = 8 * 1024 * 1024  # Default multipart size (Allen VCN, IBL BWB). DANDI uses 64 MiB.
 TRANSIENT = {408, 429, 500, 502, 503, 504}
-CHUNK = 8 * 1024 * 1024
-WORKERS = min(16, os.cpu_count() or 1)  # hashlib releases the GIL, so parts hash in parallel
 
 
 class IntegrityError(ValueError):
@@ -104,30 +101,18 @@ def _paths(files, cache):
     return paths
 
 
-def _md5(path, start, length):
-    digest = hashlib.md5()
-    with path.open("rb") as stream:
-        stream.seek(start)
-        while length > 0 and (block := stream.read(min(CHUNK, length))):
-            digest.update(block)
-            length -= len(block)
-    return digest
-
-
 def _check(path, file):
-    """Recompute the S3 ETag from disk, hashing multipart parts in parallel."""
+    """Recompute the S3 ETag in one sequential pass."""
     if not path.is_file() or path.stat().st_size != file.size:
         raise IntegrityError(f"Missing file or wrong size: {path}")
-    if "-" in file.etag:
-        count = math.ceil(file.size / file.part_size)
-        with ThreadPoolExecutor(min(WORKERS, count)) as pool:
-            parts = pool.map(
-                lambda i: _md5(path, i * file.part_size, file.part_size).digest(),
-                range(count),
-            )
-            tag = f"{hashlib.md5(b''.join(parts)).hexdigest()}-{count}"
-    else:
-        tag = _md5(path, 0, file.size).hexdigest()
+    multipart = "-" in file.etag
+    digest = hashlib.md5()
+    count = 0
+    with path.open("rb") as stream:
+        while block := stream.read(file.part_size):
+            digest.update(hashlib.md5(block).digest() if multipart else block)
+            count += 1
+    tag = f"{digest.hexdigest()}-{count}" if multipart else digest.hexdigest()
     if tag != file.etag:
         raise IntegrityError(f"Checksum mismatch: {path}")
     return {"bytes": file.size, "etag": tag}
