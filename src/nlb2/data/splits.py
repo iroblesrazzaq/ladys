@@ -103,6 +103,14 @@ def blockwise(blocks, fractions=(0.4, 0.2, 0.4), gap=20.0):
     return _checked({k: np.array(v).reshape(-1, 2) for k, v in splits.items()})
 
 
+def published(intervals, names):
+    """Use the split that the authors gave to each interval. It has no gap."""
+    intervals, names = _intervals(intervals), np.asarray(names)
+    if unknown := set(names) - set(SPLITS):
+        raise ValueError(f"Unknown splits: {sorted(unknown)}")
+    return _checked({k: intervals[names == k] for k in SPLITS})
+
+
 def heldout_mask(unit_ids, fraction=0.2, salt="ts2_co_smoothing_test"):
     """Hold out the units that rank first by a hash of their ID.
 

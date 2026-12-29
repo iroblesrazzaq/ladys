@@ -14,6 +14,10 @@ from nlb2.data.recipe import _Loader
 from nlb2.data.splits import PATTERN
 
 STANDARDS = Path(__file__).with_name("standards")
+# Settings that each split rule uses, next to ``by`` and ``gap_s``.
+USED = {
+    "chronological": {"fractions"}, "interleaved": {"pattern", "chunk_s"}, "blockwise": {"fractions"}, "published": set(),
+}
 FILTER = re.compile(r"^(\w+) (==|>=|<=|>|<) (\S+)$")
 
 
@@ -36,8 +40,8 @@ class Units(_Strict):
 
 
 class Split(_Strict):
-    rule: Literal["chronological", "interleaved", "blockwise"]
-    by: str  # Name of the intervals that the rule counts or cuts.
+    rule: Literal["chronological", "interleaved", "blockwise", "published"]
+    by: str  # Name of the intervals that the rule counts, cuts, or reads the published split from.
     fractions: tuple[float, float, float] = (0.4, 0.2, 0.4)
     pattern: tuple[Literal["train", "val", "test"], ...] = PATTERN
     chunk_s: float = 300.0
@@ -45,10 +49,12 @@ class Split(_Strict):
 
     @model_validator(mode="after")
     def _used_settings(self):
-        unused = {"fractions"} if self.rule == "interleaved" else {"pattern", "chunk_s"}
+        unused = {"fractions", "pattern", "chunk_s"} - USED[self.rule]
         for name in sorted(unused):
             if getattr(self, name) != type(self).model_fields[name].default:
                 raise ValueError(f"The {self.rule} rule does not use {name}")
+        if self.rule == "published" and self.gap_s:
+            raise ValueError("Set gap_s to 0 for the published rule, because it keeps the split as it is")
         return self
 
 
@@ -107,12 +113,14 @@ class Standard(_Strict):
     split: Split
     windows: Windows
     heldout_fraction: Optional[float] = Field(None, gt=0, lt=1)
+    heldout_field: Optional[str] = None  # Boolean unit field with a published mask.
     targets: dict[str, Target] = {}
 
     @model_validator(mode="after")
     def _task_fields(self):
-        if (self.task == "co_smoothing") != (self.heldout_fraction is not None):
-            raise ValueError("Set heldout_fraction for co_smoothing, and only for co_smoothing")
+        masks = (self.heldout_fraction is not None) + (self.heldout_field is not None)
+        if masks != (self.task == "co_smoothing"):
+            raise ValueError("Set heldout_fraction or heldout_field for co_smoothing, and only for co_smoothing")
         if (self.task == "decoding") != bool(self.targets):
             raise ValueError("Set targets for decoding, and only for decoding")
         if not self.sessions:

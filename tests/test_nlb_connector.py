@@ -1,0 +1,85 @@
+"""The NLB connector, on small files with the layout of the published NWB files."""
+
+import hashlib
+
+import h5py
+import numpy as np
+import pytest
+
+pytest.importorskip("torch_brain")
+from nlb2.bench import Standard, prepare
+from nlb2.bench.connectors import nlb
+from nlb2.bench.contract import check
+
+BINS = 140
+STANDARD = dict(
+    name="nlb", task="co_smoothing", dataset="nlb", heldout_field="heldout",
+    split=dict(rule="published", by="windows", gap_s=0), windows=dict(within="windows", length_s=0.7, bin_ms=5),
+)
+
+
+def write(path, ids, spikes, trials, **units):
+    text = h5py.string_dtype()
+    with h5py.File(path, "w") as f:
+        f["general/subject/subject_id"] = "Jenkins"
+        f["units/id"], f["units/electrodes"] = ids, np.zeros(len(ids), dtype=int)
+        f["units/spike_times"] = np.concatenate(spikes)
+        f["units/spike_times_index"] = np.cumsum([len(s) for s in spikes])
+        f["units/obs_intervals"] = [[0.0, trials[1][-1]]]
+        for key, value in units.items():
+            f[f"units/{key}"] = value
+        f.create_dataset("general/extracellular_ephys/electrodes/group_name", data=["M1"], dtype=text)
+        for key, value in zip(("start_time", "stop_time", "move_onset_time"), trials):
+            f[f"intervals/trials/{key}"] = value
+        f.create_dataset("intervals/trials/split", data=trials[3], dtype=text)
+
+
+@pytest.fixture
+def files(tmp_path, monkeypatch):
+    rng = np.random.default_rng(0)
+    folder = tmp_path / "000140" / "sub-Jenkins"
+    folder.mkdir(parents=True)
+    train, test = (folder / f"sub-Jenkins_ses-small_desc-{k}.nwb" for k in ("train_behavior+ecephys", "test_ecephys"))
+    start = np.arange(8) * 2.0
+    onset = start + 0.5031  # Not on the 5 ms grid. The window then starts at the next edge.
+    onset[2] = np.nan
+    spikes = [np.sort(np.r_[2.255, rng.uniform(0, 16, 300)]) for _ in range(4)]
+    write(train, [11, 12, 21, 22], spikes, (start, start + 2, onset, ["train", "val", "none"] + ["train"] * 5),
+          heldout=[False, True, False, True])
+    start = np.arange(3) * 0.8
+    write(test, [11, 21], [np.sort(rng.uniform(0, 2.3, 60)) for _ in range(2)], (start, start + 0.7, start + 0.25, ["test"] * 3))
+    counts = rng.poisson(0.1, (3, BINS, 2))
+    with h5py.File(tmp_path / "eval_data_test.h5", "w") as f:
+        f["mc_maze_small/eval_spikes_heldout"] = counts.astype("f2")
+    digest = hashlib.sha256((tmp_path / "eval_data_test.h5").read_bytes()).hexdigest()
+    monkeypatch.setattr(nlb, "TARGETS_SHA256", digest)
+    return [train, test], spikes, counts
+
+
+def test_published_split_mask_and_counts(files):
+    paths, spikes, counts = files
+    data = check(nlb.load(paths))
+    session = prepare(Standard(**STANDARD), data=data)
+    assert session.heldout.tolist() == [False, True, False, True]
+    assert {k: len(starts) for k, (starts, _) in session.windows.items()} == {"train": 6, "val": 1, "test": 3}
+    assert all(scored.all() for _, scored in session.windows.values())
+
+    # Validation window of the trial that starts at 2 s: onset 2.5031 - 0.25, then the next edge.
+    edges = 2.255 + np.arange(BINS + 1) * 0.005
+    expected = np.stack([np.histogram(s, edges)[0] for s in spikes], axis=1)
+    found = session.counts(session.windows["val"][0])[0]
+    np.testing.assert_array_equal(found, expected)
+    assert found[0].min() >= 1  # The spike at 2.255 s is on the edge and belongs to this bin.
+
+    # The published counts of the held-out units come back without a change.
+    np.testing.assert_array_equal(session.counts(session.windows["test"][0])[..., session.heldout], counts)
+
+
+def test_wrong_targets_and_settings(files, monkeypatch):
+    monkeypatch.setattr(nlb, "TARGETS_SHA256", "0")
+    with pytest.raises(ValueError, match="checksum"):
+        nlb.load(files[0])
+    with pytest.raises(ValueError, match="gap_s to 0"):
+        Standard(**{**STANDARD, "split": dict(rule="published", by="windows")})
+    with pytest.raises(ValueError, match="only for co_smoothing"):
+        Standard(**{**STANDARD, "heldout_fraction": 0.2})

@@ -1,0 +1,17 @@
+# NLB 2021 with its published trial split, held-out units, windows and 5 ms bins.
+name: nlb-maze-cosmooth-v1-draft
+task: co_smoothing
+dataset: nlb
+sessions: [mc_maze, mc_maze_large, mc_maze_medium, mc_maze_small]
+
+split:
+  rule: published
+  by: windows  # -250 to 450 ms from movement onset.
+  gap_s: 0  # The published split mixes trials, so it has no gap.
+
+windows:
+  within: windows
+  length_s: 0.7
+  bin_ms: 5
+
+heldout_field: heldout  # The published mask.
