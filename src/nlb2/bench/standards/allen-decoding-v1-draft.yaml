@@ -1,4 +1,4 @@
-# Decode running speed and pupil area from a frozen representation.
+# Decode running speed and pupil area.
 name: allen-decoding-v1-draft
 task: decoding
 dataset: allen_vcn
@@ -20,5 +20,5 @@ windows:
   bin_ms: 20
 
 targets:
-  running_speed: {signal: running_speed, metric: r2}
-  pupil_area: {signal: pupil_area, metric: r2, required: false}  # Eight sessions have no eye tracking.
+  running_speed: {signal: running_speed}
+  pupil_area: {signal: pupil_area, required: false}  # Eight sessions have no eye tracking.

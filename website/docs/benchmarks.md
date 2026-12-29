@@ -4,52 +4,36 @@ A **standard** is a YAML file that fixes one benchmark: the sessions, units, spl
 windows, held-out neurons and targets. All shipped standards are drafts (`v1-draft`)
 and can still change.
 
-## Run a baseline
-
 ```bash
 nlb2 bench list
 nlb2 bench check ibl-cosmooth-v1-draft --jobs 8
-nlb2 bench run ibl-cosmooth-v1-draft --baseline smoothing -o runs/ibl_smoothing --device cuda
 ```
 
-`run` downloads each recording if it is not in the cache. It writes:
-
-- `run.json`: the standard with all its settings and hash, the baseline, and the code version.
-- One JSON file for each session. These files are the main result.
-- `summary.json`: the mean, median and range over sessions.
-
-Start the same command again to continue an interrupted run.
-
-| Task | Representation gets | Readout |
-| --- | --- | --- |
-| Co-smoothing | Spike counts of the held-in units | Poisson regression to the held-out units |
-| Decoding | Spike counts of all kept units | Ridge regression (signals), Poisson regression (event counts), or ridge on one-hot labels with equal class weight (labels) |
-
-The representation stays frozen. The readout fits on the train split. The validation split
-chooses the settings. The test split only gives the score.
-
-## Use a standard with your own model
+`check` downloads each recording if it is not in the cache. It then compares the splits
+with the lock file.
 
 ```python
 from nlb2.bench import load_standard, prepare
-from nlb2.bench.evaluate import evaluate
 
 standard = load_standard("ibl-cosmooth-v1-draft")
 session = prepare(standard, standard.session_ids()[0])
-
 starts, scored = session.windows["train"]
-counts = session.counts(starts)[..., ~session.heldout]  # (window, bin, unit)
-
-# encode(counts, starts) returns (window, bin, feature). It never sees held-out units.
-scores = evaluate(session, {"my model": encode})
+counts = session.counts(starts)  # (window, bin, unit)
 ```
-
-Train your model only on time in `session.splits["train"]`.
 
 ## Change a standard
 
-Copy the YAML file, edit it, and give its path to `nlb2 bench run`. A changed standard is
+Copy the YAML file, edit it, and give its path to `nlb2 bench check`. A changed standard is
 reported as `custom (name)`, so its scores cannot pass as official scores.
+
+A target says what to decode and when. It does not say how to score it:
+
+| Setting | Meaning |
+| --- | --- |
+| `signal` or `label` | A continuous signal, or one value per trial such as `trials.choice` |
+| `align`, `offset_s` | Start a window at this event, plus an offset. Without `align`, the standard windows are used |
+| `events: true` | The signal holds events per second. Return the number of events per bin |
+| `required: false` | Skip a session that does not have the signal |
 
 Split rules:
 

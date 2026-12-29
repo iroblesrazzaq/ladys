@@ -79,10 +79,13 @@ class Windows(_Strict):
 
 
 class Target(_Strict):
-    """A signal or a label. With ``align`` it uses event windows, else the standard windows."""
+    """A signal or a label. With ``align`` it uses event windows, else the standard windows.
 
-    metric: Literal["r2", "poisson_d2", "balanced_accuracy"]
+    A target says what to decode and when. It does not say how to score it.
+    """
+
     signal: Optional[str] = None
+    events: bool = False  # The signal holds events per second. Give the number of events per bin.
     label: Optional[str] = None  # intervals.field, for example trials.choice
     align: Optional[str] = None  # intervals.field, for example trials.feedback_time
     offset_s: float = 0.0  # Window start relative to the event.
@@ -92,8 +95,8 @@ class Target(_Strict):
     def _consistent(self):
         if (self.signal is None) == (self.label is None):
             raise ValueError("A target needs either a signal or a label")
-        if (self.metric == "balanced_accuracy") != (self.label is not None):
-            raise ValueError("Use balanced_accuracy for labels, and only for labels")
+        if self.events and self.signal is None:
+            raise ValueError("events needs a signal")
         if self.label and (not self.align or self.label.split(".")[0] != self.align.split(".")[0]):
             raise ValueError("A label and its event must come from the same intervals")
         if self.align is None and self.offset_s:

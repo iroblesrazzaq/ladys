@@ -1,4 +1,4 @@
-"""``nlb2 bench``: list, check, lock and run benchmark standards."""
+"""``nlb2 bench``: list, check and lock benchmark standards."""
 
 import json
 from concurrent.futures import ProcessPoolExecutor
@@ -13,14 +13,6 @@ def add_commands(subparsers):
     bench = subparsers.add_parser("bench", help="work with benchmark standards")
     commands = bench.add_subparsers(dest="action", required=True)
     commands.add_parser("list", help="list the shipped standards").set_defaults(handler=_list)
-    run = commands.add_parser("run", help="run a baseline and save its scores")
-    run.add_argument("standard", help="name of a shipped standard, or a YAML file")
-    run.add_argument("--baseline", required=True, choices=["smoothing", "stimulus"])
-    run.add_argument("-o", "--output", required=True, help="directory for the scores; an interrupted run continues")
-    run.add_argument("--sessions", nargs="+", help="session IDs (default: all sessions of the standard)")
-    run.add_argument("--device", default="cpu", help="PyTorch device")
-    run.add_argument("--cache", help="override NLB2_DATA_CACHE")
-    run.set_defaults(handler=_run)
     for name, handler, text in (
         ("check", _check, "load sessions, check the contract and compare the splits with the lock file"),
         ("lock", _lock, "write the lock file of a shipped standard (maintainers only)"),
@@ -38,14 +30,6 @@ def _list(args):
     for name in available_standards():
         standard = load_standard(name)
         print(f"{name}: {standard.task}, {standard.dataset}, {len(standard.session_ids())} sessions")
-    return 0
-
-
-def _run(args):
-    from .run import run
-
-    summary = run(load_standard(args.standard), args.baseline, args.output, args.sessions, args.device, args.cache)
-    print(json.dumps(summary, indent=1))
     return 0
 
 

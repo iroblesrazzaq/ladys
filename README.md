@@ -78,7 +78,7 @@ benchmarks, and prepared Allen VCN or CTD datasets.
 | Search hyperparameters with Ray Tune | `nlb2 tune -c study.yaml` |
 | Continue an interrupted tuning study | `nlb2 tune --resume-from studies/my_study` |
 | Download and prepare NLB validation data | `nlb2 prepare-nlb --datasets mc_maze --splits val --bin-sizes-ms 5 --download` |
-| Run a baseline on an NLB2 benchmark standard | `nlb2 bench run ibl-cosmooth-v1-draft --baseline smoothing -o runs/ibl` |
+| Check the splits of an NLB2 benchmark standard | `nlb2 bench check ibl-cosmooth-v1-draft` |
 | Score saved NLB predictions | `nlb2 score-nlb --run-dir runs/my_nlb_run` |
 
 Use `nlb2 --help` or `nlb2 <command> --help` for options. Tuning supports random

@@ -66,7 +66,7 @@ class Session:
         if target.label:
             labels = _field(table, target.label.split(".")[1])[use]
             return TargetData(starts, labels, np.isfinite(labels))
-        read = _events if target.metric == "poisson_d2" else _sample
+        read = _events if target.events else _sample
         info = self.data.signal_info
         stamp = str(info.timestamp[list(info.name).index(target.signal)])
         values, good = read(getattr(self.data.signals, target.signal), stamp, starts, w.bins, w.dt)
