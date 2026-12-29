@@ -82,6 +82,12 @@ def test_contract_passes_and_names_every_broken_rule():
         check(data)
 
 
+def test_contract_accepts_a_wrong_source_rate_for_a_few_units():
+    data = recording()
+    data.units.firing_rate[:2] *= 100
+    check(data)
+
+
 def test_contract_finds_a_wrong_clock_or_time_unit():
     def scaled(x, factor, shift=0):
         x.start, x.end = x.start * factor + shift, x.end * factor + shift

@@ -89,7 +89,10 @@ def check(data):
         if known and "firing_rate" in data.units.keys():
             seconds = (data.recording.end - data.recording.start).sum()
             ratio = np.bincount(index, minlength=len(units)) / seconds / data.units.firing_rate
-            need(((ratio > 0.5) & (ratio < 2)).all(), "spikes: do not agree with units.firing_rate. Check unit_index")
+            # Not all units: a source can give a wrong rate to a few units, or use only the valid time of a probe.
+            # A shifted or permuted unit_index agrees for about half of the units.
+            share = ((ratio > 0.5) & (ratio < 2)).mean()
+            need(share > 0.75, "spikes: do not agree with units.firing_rate. Check unit_index")
 
     for name in data.intervals.keys():
         x = getattr(data.intervals, name)
