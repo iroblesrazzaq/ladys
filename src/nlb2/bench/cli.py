@@ -42,7 +42,7 @@ def _list(args):
 
 
 def _run(args):
-    from .run import run
+    from .scoring.run import run
 
     summary = run(load_standard(args.standard), args.baseline, args.output, args.sessions, args.device, args.cache)
     print(json.dumps(summary, indent=1))

@@ -66,7 +66,7 @@ class Session:
         if target.label:
             labels = _field(table, target.label.split(".")[1])[use]
             return TargetData(starts, labels, np.isfinite(labels))
-        read = _events if target.metric == "poisson_d2" else _sample
+        read = _events if target.events else _sample
         info = self.data.signal_info
         stamp = str(info.timestamp[list(info.name).index(target.signal)])
         values, good = read(getattr(self.data.signals, target.signal), stamp, starts, w.bins, w.dt)
@@ -88,8 +88,11 @@ def prepare(standard, session_id=None, *, data=None, cache=None):
         splits = rules.chronological(span, by, rule.fractions, rule.gap_s)
     elif rule.rule == "interleaved":
         splits = rules.interleaved(span, by, rule.chunk_s, rule.gap_s, rule.pattern)
-    else:
+    elif rule.rule == "blockwise":
         splits = rules.blockwise(by, rule.fractions, rule.gap_s)
+    else:
+        table = _intervals(data, rule.by)
+        splits = rules.published(by, _field(table, "split")[table.valid])
     recording = np.column_stack([data.recording.start, data.recording.end])
     splits = {k: rules.intersect(v, recording) for k, v in splits.items()}
 
@@ -102,6 +105,10 @@ def prepare(standard, session_id=None, *, data=None, cache=None):
     heldout = np.zeros(len(data.units), dtype=bool)
     if standard.heldout_fraction:
         heldout = rules.heldout_mask(data.units.id, standard.heldout_fraction)
+    elif standard.heldout_field:
+        heldout = _field(data.units, standard.heldout_field).astype(bool)
+        if heldout.all() or not heldout.any():
+            raise ValueError(f"units.{standard.heldout_field} must hold out some units, but not all")
     return Session(data, standard, splits, windows, heldout)
 
 

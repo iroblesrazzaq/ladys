@@ -4,11 +4,29 @@ A **standard** is a YAML file that fixes one benchmark: the sessions, units, spl
 windows, held-out neurons and targets. All shipped standards are drafts (`v1-draft`)
 and can still change.
 
-## Run a baseline
-
 ```bash
 nlb2 bench list
 nlb2 bench check ibl-cosmooth-v1-draft --jobs 8
+```
+
+`check` downloads each recording if it is not in the cache. It then compares the splits
+with the lock file.
+
+```python
+from nlb2.bench import load_standard, prepare
+
+standard = load_standard("ibl-cosmooth-v1-draft")
+session = prepare(standard, standard.session_ids()[0])
+starts, scored = session.windows["train"]
+counts = session.counts(starts)  # (window, bin, unit)
+```
+
+## Run a baseline
+
+The scores and decoders are in `nlb2.bench.scoring`. They read the standards, but the
+standards do not depend on them. The scoring rules are not final.
+
+```bash
 nlb2 bench run ibl-cosmooth-v1-draft --baseline smoothing -o runs/ibl_smoothing --device cuda
 ```
 
@@ -20,36 +38,41 @@ nlb2 bench run ibl-cosmooth-v1-draft --baseline smoothing -o runs/ibl_smoothing 
 
 Start the same command again to continue an interrupted run.
 
-| Task | Representation gets | Readout |
+| Task | Readout | Score |
 | --- | --- | --- |
-| Co-smoothing | Spike counts of the held-in units | Poisson regression to the held-out units |
-| Decoding | Spike counts of all kept units | Ridge regression (signals), Poisson regression (event counts), or ridge on one-hot labels with equal class weight (labels) |
+| Co-smoothing | None for a model that gives its own rates; else Poisson regression to the held-out units | Bits per spike |
+| Decoding, signal | Ridge regression | R² |
+| Decoding, event counts | Poisson regression | Poisson D² |
+| Decoding, label | Ridge on one-hot labels with equal class weight | Balanced accuracy |
 
-The representation stays frozen. The readout fits on the train split. The validation split
-chooses the settings. The test split only gives the score.
+The readout fits on the train split. The validation split chooses the settings. The test
+split only gives the score.
 
-## Use a standard with your own model
+## Score your own model
 
 ```python
-from nlb2.bench import load_standard, prepare
-from nlb2.bench.evaluate import evaluate
+from nlb2.bench.scoring.evaluate import evaluate
 
-standard = load_standard("ibl-cosmooth-v1-draft")
-session = prepare(standard, standard.session_ids()[0])
-
-starts, scored = session.windows["train"]
-counts = session.counts(starts)[..., ~session.heldout]  # (window, bin, unit)
-
-# encode(counts, starts) returns (window, bin, feature). It never sees held-out units.
 scores = evaluate(session, {"my model": encode})
 ```
 
-Train your model only on time in `session.splits["train"]`.
+`nlb2.bench.scoring.evaluate` describes what `encode` gets and returns. A model trains on all
+units of the train split. In co-smoothing it then gets only the held-in units. Train your
+model only on time in `session.splits["train"]`.
 
 ## Change a standard
 
-Copy the YAML file, edit it, and give its path to `nlb2 bench run`. A changed standard is
+Copy the YAML file, edit it, and give its path to `nlb2 bench check` or `run`. A changed standard is
 reported as `custom (name)`, so its scores cannot pass as official scores.
+
+A target says what to decode and when. It does not say how to score it:
+
+| Setting | Meaning |
+| --- | --- |
+| `signal` or `label` | A continuous signal, or one value per trial such as `trials.choice` |
+| `align`, `offset_s` | Start a window at this event, plus an offset. Without `align`, the standard windows are used |
+| `events: true` | The signal holds events per second. Return the number of events per bin |
+| `required: false` | Skip a session that does not have the signal |
 
 Split rules:
 
@@ -58,8 +81,12 @@ Split rules:
 | `chronological` | One train, validation and test period. Fractions count task time, not clock time. |
 | `interleaved` | Fixed-length chunks that repeat a pattern. |
 | `blockwise` | A chronological split inside every block, such as a stimulus block. |
+| `published` | The split that the authors gave to each trial (NLB 2021). It has no gap. |
 
-Each rule keeps `gap_s` seconds between data of different splits.
+The other rules keep `gap_s` seconds between data of different splits.
+
+For co-smoothing, set `heldout_fraction` for a hashed mask, or `heldout_field` for a
+published mask.
 
 ## Add a dataset
 

@@ -7,8 +7,8 @@ from sklearn.linear_model import PoissonRegressor, Ridge
 from sklearn.metrics import balanced_accuracy_score, d2_tweedie_score, r2_score
 
 pytest.importorskip("torch_brain")
-from nlb2.bench import metrics
-from nlb2.bench.readout import TOLERANCE, _newton, fit_classes, fit_poisson, fit_ridge
+from nlb2.bench.scoring import metrics
+from nlb2.bench.scoring.readout import TOLERANCE, _newton, fit_classes, fit_poisson, fit_ridge
 
 
 def features(n, d, seed=0):

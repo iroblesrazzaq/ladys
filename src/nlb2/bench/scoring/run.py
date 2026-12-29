@@ -12,10 +12,10 @@ import torch
 
 from nlb2.data._catalog import catalog
 
-from . import lock
+from .. import lock
+from ..session import prepare
 from .baselines import BASELINES
 from .evaluate import evaluate
-from .session import prepare
 
 
 def run(standard, baseline, output, sessions=None, device="cpu", cache=None):
@@ -100,7 +100,7 @@ def _code_version():
 
     The hash separates two edits of the same commit, so a resumed run cannot mix them.
     """
-    package = Path(__file__).resolve().parents[1]
+    package = Path(__file__).resolve().parents[2]
     name = ""
     if (package.parents[1] / ".git").exists():
         command = ["git", "-C", str(package), "describe", "--always", "--dirty", "--abbrev=12"]

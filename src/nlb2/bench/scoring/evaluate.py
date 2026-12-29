@@ -69,8 +69,15 @@ def _co_smoothing(session, encoders, device):
     )
 
 
+def metric_of(target):
+    """The score of a target. The standards do not set it, so a new score never changes the data."""
+    if target.label:
+        return "balanced_accuracy"
+    return "poisson_d2" if target.events else "r2"
+
+
 def _decoding(session, name, encoders, device):
-    metric = session.standard.targets[name].metric
+    metric = metric_of(session.standard.targets[name])
     data = {k: session.target(name, k) for k in ("train", "val", "test")}
     parts = {k: (d.starts, session.counts(d.starts)) for k, d in data.items()}
     if metric == "balanced_accuracy":

@@ -1,0 +1,83 @@
+{
+ "standard": "nlb-maze-cosmooth-v1-draft",
+ "standard_sha256": "2bad041904fe6207c0064bd2c74311fd3b126313747cc795a425a7cadbfa2fc2",
+ "connector_version": 1,
+ "sessions": {
+  "mc_maze": {
+   "units": 182,
+   "heldout_units": 45,
+   "seconds": {
+    "train": 1204.7,
+    "val": 401.8,
+    "test": 401.8
+   },
+   "windows": {
+    "train": 1721,
+    "val": 574,
+    "test": 574
+   },
+   "units_sha256": "e941645e541ae127cb960e35242e081f9cb2f58236266484d5b146d0a274e7e1",
+   "spikes_sha256": "e691ed250d31cb186301d640ec87080f320c71b1b8a8c2377473b5a6f5a8ad5a",
+   "heldout_sha256": "a4fd6ad5a54d1246ee65ecda8efe93a271753e058d5b6f4591edc4d8cc270aed",
+   "splits_sha256": "1b48800ad9bd28a8e14b0eb215c367f12b6263164ffc7cb4b19aae4986cac05b",
+   "windows_sha256": "24bc7020e149c610dafc6b3a43ad9065433b97c3be2ab00297c62738e84b59fa"
+  },
+  "mc_maze_large": {
+   "units": 162,
+   "heldout_units": 40,
+   "seconds": {
+    "train": 262.5,
+    "val": 87.5,
+    "test": 70.0
+   },
+   "windows": {
+    "train": 375,
+    "val": 125,
+    "test": 100
+   },
+   "units_sha256": "98ed1cffdb08900c63864be4e6988a5bad234ba4b48b4a72f2daf00a2628b106",
+   "spikes_sha256": "424642b3d4e16eeba8eb39cd2a8f752a8e752fb70da25d8a38522e275457c515",
+   "heldout_sha256": "fd8564661baeafd4ef5889cdecb7b01f9057d2f95b4cfb9bfa236fa762f57ce7",
+   "splits_sha256": "a3a70dff8991bff77defae6b770736c7072aeeef0ba31ce3f9ce0eb57594dfaa",
+   "windows_sha256": "938a826cff892a91c44252f1a882df1715496b5f66e77b35bfc48ef74513154b"
+  },
+  "mc_maze_medium": {
+   "units": 152,
+   "heldout_units": 38,
+   "seconds": {
+    "train": 131.6,
+    "val": 43.4,
+    "test": 70.0
+   },
+   "windows": {
+    "train": 188,
+    "val": 62,
+    "test": 100
+   },
+   "units_sha256": "45d747c60f69f2eac5ef180c6331a135e473e5068572eec6680e00cce9dac219",
+   "spikes_sha256": "0ff7b602d363896ffb87e9ba4f9b104fb8b397720ebbb950869276d0705f25f2",
+   "heldout_sha256": "9891eb0f7105e9e80d26a9d5c4649c9f21a0109ebfcc853cca48c893728d8e5e",
+   "splits_sha256": "e3f6d9bfde70760c987d23977a7d9c98cfeff9a7347d6872f38964d81df1aa97",
+   "windows_sha256": "c01ae9dc6442d67718de6af74c6cc7a52a43d0abac1c0383db4f0dd37de945b2"
+  },
+  "mc_maze_small": {
+   "units": 142,
+   "heldout_units": 35,
+   "seconds": {
+    "train": 52.5,
+    "val": 17.5,
+    "test": 70.0
+   },
+   "windows": {
+    "train": 75,
+    "val": 25,
+    "test": 100
+   },
+   "units_sha256": "d17530c793a0a12f1cc5f3c9ae395001a809b6371e9dbbe26a6f73b323956495",
+   "spikes_sha256": "e2443a8a908e62bb63b7aea954ca61ac160a123ae028ba76e82f2e383fa96ffd",
+   "heldout_sha256": "f32bc23d2cf04b8c78e388c3f136503cea10037a93823f625342c59e3d0f47fd",
+   "splits_sha256": "3111f2b2caf0b212456d514489e152489433420189f207474b300e74847cbb0d",
+   "windows_sha256": "b55e1b416ef6d9f51eac1937926ced7d74266d1995a5b49ab341199fcd8e790e"
+  }
+ }
+}

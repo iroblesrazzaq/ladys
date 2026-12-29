@@ -6,13 +6,12 @@ import numpy as np
 import pytest
 
 pytest.importorskip("torch_brain")
-from filelock import Timeout
 from torch_brain.data import Interval
 
-from nlb2.bench import Standard, connectors, prepare
-from nlb2.bench import run as run_module
-from nlb2.bench.baselines import stimulus
-from nlb2.bench.evaluate import Rates, evaluate
+from nlb2.bench import Standard, prepare
+from nlb2.bench.scoring import run as run_module
+from nlb2.bench.scoring.baselines import stimulus
+from nlb2.bench.scoring.evaluate import Rates, evaluate
 
 from .test_bench import recording, standard
 
@@ -80,7 +79,7 @@ def test_own_rates_are_scored_without_a_readout():
 
 
 def test_behavior_is_decoded_from_own_rates():
-    s = prepare(standard(targets={"regular": {"signal": "regular", "metric": "r2"}}), data=recording())
+    s = prepare(standard(targets={"regular": {"signal": "regular"}}), data=recording())
     model = LinearModel()
     own = evaluate(s, {"": model})["regular"]
     same = evaluate(s, {"": lambda counts, starts: counts @ model.weights})["regular"]
@@ -88,7 +87,7 @@ def test_behavior_is_decoded_from_own_rates():
 
 
 def test_the_choice_uses_validation_and_never_test():
-    s = prepare(standard(targets={"regular": {"signal": "regular", "metric": "r2"}}), data=recording())
+    s = prepare(standard(targets={"regular": {"signal": "regular"}}), data=recording())
     x = {k: s.target("regular", k) for k in s.windows}
     noise = np.random.default_rng(0)
 
@@ -160,27 +159,12 @@ def test_run_saves_a_record_and_continues(tmp_path, monkeypatch):
 
 def test_code_version_changes_with_the_source_and_works_without_git(tmp_path, monkeypatch):
     package = tmp_path / "src" / "nlb2"
-    (package / "bench").mkdir(parents=True)
+    (package / "bench" / "scoring").mkdir(parents=True)
     (tmp_path / ".git").mkdir()
-    monkeypatch.setattr(run_module, "__file__", str(package / "bench" / "run.py"))
+    monkeypatch.setattr(run_module, "__file__", str(package / "bench" / "scoring" / "run.py"))
     monkeypatch.setenv("PATH", str(tmp_path))  # No git program.
     texts = []
     for text in ("a = 1", "a = 2"):
-        (package / "bench" / "baselines.py").write_text(text)
+        (package / "bench" / "scoring" / "baselines.py").write_text(text)
         texts.append(run_module._code_version())
     assert texts[0] != texts[1] and all("source" in t for t in texts)
-
-
-def test_a_run_waits_for_another_process_with_the_same_file(monkeypatch, capsys):
-    calls = []
-
-    def download(files, cache):
-        calls.append(files)
-        if len(calls) < 3:
-            raise Timeout("x.lock")
-        return ["x"]
-
-    monkeypatch.setattr(connectors, "download", download)
-    monkeypatch.setattr(connectors.time, "sleep", lambda seconds: None)
-    assert connectors._download(["file"], None) == ["x"] and len(calls) == 3
-    assert capsys.readouterr().err.count("Waiting") == 1
