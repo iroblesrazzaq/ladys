@@ -103,3 +103,16 @@ def test_run_saves_a_record_and_continues(tmp_path, monkeypatch):
     with pytest.raises(ValueError, match="different run"):
         run_module.run(s, "smoothing", tmp_path / "x", sessions=["a"])
     assert run_module.run(s, "smoothing", tmp_path / "y")["scores"] == summary["scores"]
+
+
+def test_code_version_changes_with_the_source_and_works_without_git(tmp_path, monkeypatch):
+    package = tmp_path / "src" / "nlb2"
+    (package / "bench").mkdir(parents=True)
+    (tmp_path / ".git").mkdir()
+    monkeypatch.setattr(run_module, "__file__", str(package / "bench" / "run.py"))
+    monkeypatch.setenv("PATH", str(tmp_path))  # No git program.
+    texts = []
+    for text in ("a = 1", "a = 2"):
+        (package / "bench" / "baselines.py").write_text(text)
+        texts.append(run_module._code_version())
+    assert texts[0] != texts[1] and all("source" in t for t in texts)
