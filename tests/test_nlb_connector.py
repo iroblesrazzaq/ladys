@@ -83,3 +83,9 @@ def test_wrong_targets_and_settings(files, monkeypatch):
         Standard(**{**STANDARD, "split": dict(rule="published", by="windows")})
     with pytest.raises(ValueError, match="only for co_smoothing"):
         Standard(**{**STANDARD, "heldout_fraction": 0.2})
+
+
+def test_only_a_rounding_overlap_is_closed():
+    start = np.array([0.0, 0.6, 1.2])
+    end = np.array([0.6 + 1e-13, 1.3, 1.8])
+    assert nlb._close(start, end).tolist() == [0.6, 1.3, 1.8]

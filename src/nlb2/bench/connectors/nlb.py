@@ -60,9 +60,9 @@ def load(paths, keep=None):
     start, end, split, onset = map(np.concatenate, (start, end, split, onset))
     extra, unit = _heldout_test_spikes(name, train.parents[2], onset[split == "test"], np.flatnonzero(units.heldout))
 
-    # A spike on a bin edge belongs to the later bin. The small shift protects this from rounding.
+    # A spike on a bin edge belongs to the later bin. nlb_tools rounds times to 1 ns for this.
     used = split != "none"  # Unused trials can have no event time.
-    first = onset[used] - 5e-7
+    first = onset[used] - 5e-10
     recording = Interval(np.array([-1e-6, shift - 1e-6]), np.array([length, shift + test_length]))
     domain = Interval(recording.start[0], recording.end[-1])
     data = Data(
@@ -77,8 +77,8 @@ def load(paths, keep=None):
         units=units,
         intervals=Data(
             domain=domain,
-            trials=Interval(start, end, valid=used, split=split),
-            windows=Interval(first, first + (after - before), valid=np.isfinite(first), split=split[used]),
+            trials=Interval(start, _close(start, end), valid=used, split=split),
+            windows=Interval(first, _close(first, first + (after - before)), valid=np.isfinite(first), split=split[used]),
         ),
         signals=Data(domain=domain),
         signal_info=ArrayDict(name=np.empty(0, dtype=str), unit=np.empty(0, dtype=str), timestamp=np.empty(0, dtype=str)),
@@ -110,6 +110,14 @@ def _end(f):
 def _grid(times):
     """nlb_tools bins the whole file first, so a window starts at the next 5 ms edge."""
     return np.ceil(np.round(times / BIN_S, 6)) * BIN_S
+
+
+def _close(start, end):
+    """Adjacent trials in mc_rtt overlap by a rounding error. Remove only that error."""
+    end = end.copy()
+    rounding = (end[:-1] > start[1:]) & (end[:-1] - start[1:] < 1e-6)
+    end[:-1][rounding] = start[1:][rounding]
+    return end
 
 
 def _spikes(f):
