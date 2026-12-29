@@ -101,8 +101,8 @@ def test_failed_probe_and_missing_eye_tracking(path):
         "units": {"filters": ["quality == good"], "drop_failed_probes": True},
         "split": {"rule": "blockwise", "by": "blocks"}, "windows": {"within": "blocks"},
         "targets": {
-            "running_speed": {"signal": "running_speed", "metric": "r2"},
-            "pupil_area": {"signal": "pupil_area", "metric": "r2", "required": False},
+            "running_speed": {"signal": "running_speed"},
+            "pupil_area": {"signal": "pupil_area", "required": False},
         },
     }
     standard = Standard.model_validate(settings)

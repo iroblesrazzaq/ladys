@@ -6,9 +6,10 @@ import numpy as np
 import pytest
 
 pytest.importorskip("torch_brain")
+from filelock import Timeout
 from torch_brain.data import ArrayDict, Data, Interval, IrregularTimeSeries, RegularTimeSeries
 
-from nlb2.bench import ContractError, Standard, available_standards, check, load_standard, lock, prepare
+from nlb2.bench import ContractError, Standard, available_standards, check, connectors, load_standard, lock, prepare
 from nlb2.bench.session import keep_units
 from nlb2.data.splits import SPLITS
 
@@ -56,9 +57,9 @@ def standard(**changes):
         "name": "test", "task": "decoding", "dataset": "ibl_bwb",
         "split": {"rule": "chronological", "by": "trials"}, "windows": {"within": "trials"},
         "targets": {
-            "regular": {"signal": "regular", "align": "trials.event", "metric": "r2"},
-            "irregular": {"signal": "irregular", "metric": "r2"},
-            "label": {"label": "trials.label", "align": "trials.event", "metric": "balanced_accuracy"},
+            "regular": {"signal": "regular", "align": "trials.event"},
+            "irregular": {"signal": "irregular"},
+            "label": {"label": "trials.label", "align": "trials.event"},
         },
     }
     return Standard.model_validate({**settings, **changes})
@@ -114,7 +115,7 @@ def test_bin_labels_move_the_signal():
     def values(stamp, bin_ms):
         data = recording()
         data.signal_info.timestamp = np.array([stamp, "instant"])
-        targets = {"x": {"signal": "regular", "metric": "r2"}}
+        targets = {"x": {"signal": "regular"}}
         x = prepare(standard(targets=targets, windows={"within": "trials", "bin_ms": bin_ms}), data=data).target("x", "train")
         centers = x.starts[:, None] + (np.arange(x.values.shape[1]) + 0.5) * bin_ms / 1000
         return (x.values - centers)[x.valid]
@@ -170,7 +171,7 @@ def test_events_are_summed_over_the_source_samples():
     data.signals.regular.value = events * 50.0
     data.signals.regular.valid[5000] = False
     for bin_ms in (20, 100):
-        targets = {"x": {"signal": "regular", "metric": "poisson_d2"}}
+        targets = {"x": {"signal": "regular", "events": True}}
         s = prepare(standard(targets=targets, windows={"within": "trials", "bin_ms": bin_ms}), data=data)
         x = s.target("x", "train")
         first = np.round(x.starts[:, None] * 50 + np.arange(s.standard.windows.bins) * bin_ms / 20).astype(int)
@@ -250,8 +251,24 @@ def test_shipped_standards_are_locked_and_changes_are_custom():
     {"units": {"filters": ["rate"]}}, {"sessions": []},
     {"split": {"rule": "interleaved", "by": "trials", "fractions": [0.6, 0.2, 0.2]}},
     {"split": {"rule": "blockwise", "by": "trials", "chunk_s": 60}},
-    {"targets": {"x": {"signal": "regular", "metric": "r2", "offset_s": 1}}}, {"targets": {"x": {"label": "trials.label", "metric": "balanced_accuracy"}}},
+    {"targets": {"x": {"signal": "regular", "offset_s": 1}}}, {"targets": {"x": {"label": "trials.label"}}},
+    {"targets": {"x": {"label": "trials.label", "align": "trials.event", "events": True}}},
 ])
 def test_bad_settings_fail(changes):
     with pytest.raises(ValueError):
         standard(**changes)
+
+
+def test_a_run_waits_for_another_process_with_the_same_file(monkeypatch, capsys):
+    calls = []
+
+    def download(files, cache):
+        calls.append(files)
+        if len(calls) < 3:
+            raise Timeout("x.lock")
+        return ["x"]
+
+    monkeypatch.setattr(connectors, "download", download)
+    monkeypatch.setattr(connectors.time, "sleep", lambda seconds: None)
+    assert connectors._download(["file"], None) == ["x"] and len(calls) == 3
+    assert capsys.readouterr().err.count("Waiting") == 1
