@@ -12,7 +12,7 @@ from torch_brain.data import Interval
 from nlb2.bench import Standard, connectors, prepare
 from nlb2.bench import run as run_module
 from nlb2.bench.baselines import stimulus
-from nlb2.bench.evaluate import evaluate
+from nlb2.bench.evaluate import Rates, evaluate
 
 from .test_bench import recording, standard
 
@@ -33,6 +33,58 @@ def test_encoders_never_see_heldout_units():
     assert score["metric"] == "bits_per_spike" and set(score["also"]) == {"poisson_d2"}
     assert score["samples"] == {k: int(mask.sum()) for k, (_, mask) in s.windows.items()}
     assert score["test"] < 0.01  # The spikes are random.
+
+
+class LinearModel:
+    """Learns all units from the held-in units with least squares."""
+
+    def __init__(self, scale=1.0):
+        self.scale, self.fits, self.seen = scale, 0, []
+
+    def fit(self, counts, starts, heldout):
+        self.fits += 1
+        self.trained_on = counts
+        x = counts[..., ~heldout].reshape(-1, (~heldout).sum())
+        self.weights = np.linalg.lstsq(x, counts.reshape(len(x), -1), rcond=None)[0]
+
+    def __call__(self, counts, starts):
+        self.seen.append(counts.shape[-1])
+        return Rates(self.scale * counts @ self.weights)
+
+
+def copied_units():
+    """A session in which each held-out unit fires together with one held-in unit."""
+    s = prepare(standard(**CO_SMOOTHING), data=recording())
+    source = np.arange(len(s.heldout))
+    source[s.heldout] = np.flatnonzero(~s.heldout)[: s.heldout.sum()]
+    counts = type(s).counts
+    object.__setattr__(s, "counts", lambda starts: counts(s, starts)[..., source])
+    return s
+
+
+def test_a_model_trains_on_all_units_and_then_infers_the_heldout_units():
+    s, model = copied_units(), LinearModel()
+    score = evaluate(s, {"linear": model})["heldout_units"]
+    np.testing.assert_array_equal(model.trained_on, s.counts(s.windows["train"][0]))
+    assert model.fits == 1 and set(model.seen) == {(~s.heldout).sum()}
+    assert score["penalty"] is None and score["test"] > 0.5
+
+
+def test_own_rates_are_scored_without_a_readout():
+    s = copied_units()
+    good = evaluate(s, {"": LinearModel()})["heldout_units"]
+    wrong_scale = evaluate(s, {"": LinearModel(3.0)})["heldout_units"]  # A fitted readout would repair this.
+    assert wrong_scale["test"] < good["test"] - 0.5
+    with pytest.raises(ValueError, match="all 20 units"):
+        evaluate(s, {"": lambda counts, starts: Rates(counts)})
+
+
+def test_behavior_is_decoded_from_own_rates():
+    s = prepare(standard(targets={"regular": {"signal": "regular", "metric": "r2"}}), data=recording())
+    model = LinearModel()
+    own = evaluate(s, {"": model})["regular"]
+    same = evaluate(s, {"": lambda counts, starts: counts @ model.weights})["regular"]
+    assert own == same and model.fits == 1 and set(model.seen) == {len(s.heldout)}
 
 
 def test_the_choice_uses_validation_and_never_test():
