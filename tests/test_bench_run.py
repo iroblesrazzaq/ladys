@@ -6,9 +6,10 @@ import numpy as np
 import pytest
 
 pytest.importorskip("torch_brain")
+from filelock import Timeout
 from torch_brain.data import Interval
 
-from nlb2.bench import Standard, prepare
+from nlb2.bench import Standard, connectors, prepare
 from nlb2.bench import run as run_module
 from nlb2.bench.baselines import stimulus
 from nlb2.bench.evaluate import evaluate
@@ -116,3 +117,18 @@ def test_code_version_changes_with_the_source_and_works_without_git(tmp_path, mo
         (package / "bench" / "baselines.py").write_text(text)
         texts.append(run_module._code_version())
     assert texts[0] != texts[1] and all("source" in t for t in texts)
+
+
+def test_a_run_waits_for_another_process_with_the_same_file(monkeypatch, capsys):
+    calls = []
+
+    def download(files, cache):
+        calls.append(files)
+        if len(calls) < 3:
+            raise Timeout("x.lock")
+        return ["x"]
+
+    monkeypatch.setattr(connectors, "download", download)
+    monkeypatch.setattr(connectors.time, "sleep", lambda seconds: None)
+    assert connectors._download(["file"], None) == ["x"] and len(calls) == 3
+    assert capsys.readouterr().err.count("Waiting") == 1

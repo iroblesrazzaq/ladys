@@ -5,6 +5,11 @@ To add a dataset, write a module with ``VERSION`` and ``load(paths, keep)`` and 
 only the needed spikes are read. Increase ``VERSION`` when the output changes.
 """
 
+import sys
+import time
+
+from filelock import Timeout
+
 from nlb2.data._catalog import catalog
 from nlb2.data.transfer import download
 
@@ -18,8 +23,21 @@ def load_session(dataset, session_id, keep=None, cache=None):
     """Download if needed, verify the source checksums, load and check one session."""
     if dataset not in CONNECTORS:
         raise ValueError(f"No connector for {dataset!r}. Choose from {sorted(CONNECTORS)}")
-    paths = download(catalog(dataset).files([session_id]), cache=cache)
+    paths = _download(catalog(dataset).files([session_id]), cache)
     data = check(CONNECTORS[dataset].load(paths, keep))
     if data.source.session_id != session_id:
         raise ValueError(f"The file for {session_id} contains session {data.source.session_id}")
     return data
+
+
+def _download(files, cache):
+    """``download`` stops if another process has a lock. Parallel runs on one cache must wait."""
+    waits = 0
+    while True:
+        try:
+            return download(files, cache=cache)
+        except Timeout as error:
+            if waits == 0:
+                print(f"Waiting for another process: {error}", file=sys.stderr, flush=True)
+            waits += 1
+            time.sleep(1)
