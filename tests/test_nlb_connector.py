@@ -18,17 +18,17 @@ STANDARD = dict(
 )
 
 
-def write(path, ids, spikes, trials, **units):
+def write(path, ids, spikes, trials, observed, **units):
     text = h5py.string_dtype()
     with h5py.File(path, "w") as f:
         f["general/subject/subject_id"] = "Jenkins"
-        f["units/id"], f["units/electrodes"] = ids, np.zeros(len(ids), dtype=int)
+        f["units/id"], f["units/electrodes"] = ids, np.array(ids) % 1000 // 10 - 1
         f["units/spike_times"] = np.concatenate(spikes)
         f["units/spike_times_index"] = np.cumsum([len(s) for s in spikes])
-        f["units/obs_intervals"] = [[0.0, trials[1][-1]]]
+        f["units/obs_intervals"] = np.tile(observed, (len(ids), 1))
         for key, value in units.items():
             f[f"units/{key}"] = value
-        f.create_dataset("general/extracellular_ephys/electrodes/group_name", data=["M1"], dtype=text)
+        f.create_dataset("general/extracellular_ephys/electrodes/group_name", data=["PMd"] * 96 + ["M1"] * 96, dtype=text)
         for key, value in zip(("start_time", "stop_time", "move_onset_time"), trials):
             f[f"intervals/trials/{key}"] = value
         f.create_dataset("intervals/trials/split", data=trials[3], dtype=text)
@@ -44,10 +44,11 @@ def files(tmp_path, monkeypatch):
     onset = start + 0.5031  # Not on the 5 ms grid. The window then starts at the next edge.
     onset[2] = np.nan
     spikes = [np.sort(np.r_[2.255, rng.uniform(0, 16, 300)]) for _ in range(4)]
-    write(train, [11, 12, 21, 22], spikes, (start, start + 2, onset, ["train", "val", "none"] + ["train"] * 5),
+    write(train, [1011, 1012, 2011, 2022], spikes, (start, start + 2, onset, ["train", "val", "none"] + ["train"] * 5), [[0, 16]],
           heldout=[False, True, False, True])
     start = np.arange(3) * 0.8
-    write(test, [11, 21], [np.sort(rng.uniform(0, 2.3, 60)) for _ in range(2)], (start, start + 0.7, start + 0.25, ["test"] * 3))
+    write(test, [1011, 2011], [np.sort(rng.uniform(0, 2.3, 60)) for _ in range(2)], (start, start + 0.7, start + 0.25, ["test"] * 3),
+          np.c_[start, start + 0.7])
     counts = rng.poisson(0.1, (3, BINS, 2))
     with h5py.File(tmp_path / "eval_data_test.h5", "w") as f:
         f["mc_maze_small/eval_spikes_heldout"] = counts.astype("f2")
@@ -61,6 +62,8 @@ def test_published_split_mask_and_counts(files):
     data = check(nlb.load(paths))
     session = prepare(Standard(**STANDARD), data=data)
     assert session.heldout.tolist() == [False, True, False, True]
+    assert data.units.probe_id.tolist() == ["PMd", "PMd", "M1", "M1"]
+    assert len(data.recording) == 1 + 3  # The test file has a pause after each trial.
     assert {k: len(starts) for k, (starts, _) in session.windows.items()} == {"train": 6, "val": 1, "test": 3}
     assert all(scored.all() for _, scored in session.windows.values())
 
@@ -89,3 +92,17 @@ def test_only_a_rounding_overlap_is_closed():
     start = np.array([0.0, 0.6, 1.2])
     end = np.array([0.6 + 1e-13, 1.3, 1.8])
     assert nlb._close(start, end).tolist() == [0.6, 1.3, 1.8]
+
+
+def test_a_bad_download_does_not_stay(files, tmp_path, monkeypatch):
+    target = tmp_path / "eval_data_test.h5"
+    good = target.read_bytes()
+    target.unlink()
+    for body, ok in ((b"<html>", False), (good, True)):
+        monkeypatch.setattr(nlb, "urlretrieve", lambda url, path, body=body: path.write_bytes(body))
+        if ok:
+            assert nlb._targets(tmp_path) == target
+        else:
+            with pytest.raises(ValueError, match="checksum"):
+                nlb._targets(tmp_path)
+            assert not list(tmp_path.glob("eval_data*"))

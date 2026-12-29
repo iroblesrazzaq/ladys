@@ -7,7 +7,6 @@ as counts in 5 ms bins, so each of those spikes is placed at the center of its b
 
 import hashlib
 import os
-import tempfile
 from pathlib import Path
 from urllib.request import urlretrieve
 
@@ -39,12 +38,16 @@ def load(paths, keep=None):
     with h5py.File(train) as a, h5py.File(test) as b:
         x = a["units"]
         rows = a["general/extracellular_ephys/electrodes/group_name"].asstr()[:]
+        row = x["electrodes"][:]
+        if name.startswith("mc_maze"):
+            # The files point every unit to the first array. The unit ID is 1xxx or 2xxx, and the
+            # electrode table lists PMd, then M1, with 96 rows each. We read 1 as PMd and 2 as M1.
+            row = row + 96 * (x["id"][:] // 1000 - 1)
         units = ArrayDict(
-            id=x["id"][:].astype(str), probe_id=rows[x["electrodes"][:]].astype(str),
+            id=x["id"][:].astype(str), probe_id=rows[row].astype(str),
             heldout=x["heldout"][:].astype(bool),
         )
-        length, test_length = (_end(f) for f in (a, b))
-        shift = np.ceil(length + PAUSE_S)
+        shift = np.ceil(_end(a) + PAUSE_S)
         subject = a["general/subject/subject_id"].asstr()[()]
         start, end, split, onset = [], [], [], []
         for f, offset in ((a, 0.0), (b, shift)):
@@ -53,6 +56,7 @@ def load(paths, keep=None):
             end.append(trials["stop_time"][:] + offset)
             split.append(trials["split"].asstr()[:].astype(str))
             onset.append(_grid(trials[event][:] + before) + offset)
+        observed = np.concatenate([_observed(a), _observed(b) + shift])
         (times, index), (more, row) = _spikes(a), _spikes(b)
         heldin = np.flatnonzero(~units.heldout)
         if not np.array_equal(b["units/id"][:].astype(str), units.id[heldin]):
@@ -63,7 +67,7 @@ def load(paths, keep=None):
     # A spike on a bin edge belongs to the later bin. nlb_tools rounds times to 1 ns for this.
     used = split != "none"  # Unused trials can have no event time.
     first = onset[used] - 5e-10
-    recording = Interval(np.array([-1e-6, shift - 1e-6]), np.array([length, shift + test_length]))
+    recording = Interval(observed[:, 0] - 1e-6, observed[:, 1] + 1e-6)
     domain = Interval(recording.start[0], recording.end[-1])
     data = Data(
         domain=domain,
@@ -107,6 +111,11 @@ def _end(f):
     return float(max(f["intervals/trials/stop_time"][-1], f["units/obs_intervals"][:, 1].max()))
 
 
+def _observed(f):
+    """The time in which spikes were recorded. All units of a file have the same intervals."""
+    return np.unique(f["units/obs_intervals"][:], axis=0)
+
+
 def _grid(times):
     """nlb_tools bins the whole file first, so a window starts at the next 5 ms edge."""
     return np.ceil(np.round(times / BIN_S, 6)) * BIN_S
@@ -140,14 +149,17 @@ def _targets(folder):
     """Download the published test counts once, and verify them at each load."""
     path = Path(folder) / "eval_data_test.h5"
     if not path.is_file():
-        handle, part = tempfile.mkstemp(dir=folder, suffix=".part")
-        os.close(handle)
+        part = path.with_name(f"{path.name}.{os.getpid()}.part")
         try:
             urlretrieve(TARGETS_URL, part)
+            _verify(part, f"The download from {TARGETS_URL}")
             os.replace(part, path)
         finally:
-            Path(part).unlink(missing_ok=True)
-    found = hashlib.sha256(path.read_bytes()).hexdigest()
-    if found != TARGETS_SHA256:
-        raise ValueError(f"{path} does not have the published checksum")
+            part.unlink(missing_ok=True)
+    _verify(path, f"{path} is damaged. Delete it and run again. It")
     return path
+
+
+def _verify(path, text):
+    if hashlib.sha256(path.read_bytes()).hexdigest() != TARGETS_SHA256:
+        raise ValueError(f"{text} does not have the published checksum")
