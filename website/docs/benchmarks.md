@@ -26,6 +26,15 @@ counts = session.counts(starts)  # (window, bin, unit)
 Copy the YAML file, edit it, and give its path to `nlb2 bench check`. A changed standard is
 reported as `custom (name)`, so its scores cannot pass as official scores.
 
+A target says what to decode and when. It does not say how to score it:
+
+| Setting | Meaning |
+| --- | --- |
+| `signal` or `label` | A continuous signal, or one value per trial such as `trials.choice` |
+| `align`, `offset_s` | Start a window at this event, plus an offset. Without `align`, the standard windows are used |
+| `events: true` | The signal holds events per second. Return the number of events per bin |
+| `required: false` | Skip a session that does not have the signal |
+
 Split rules:
 
 | Rule | Behavior |
