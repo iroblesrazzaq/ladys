@@ -23,7 +23,7 @@ Start the same command again to continue an interrupted run.
 | Task | Representation gets | Readout |
 | --- | --- | --- |
 | Co-smoothing | Spike counts of the held-in units | Poisson regression to the held-out units |
-| Decoding | Spike counts of all kept units | Ridge, Poisson or logistic regression to each target |
+| Decoding | Spike counts of all kept units | Ridge regression (signals), Poisson regression (event counts), or ridge on one-hot labels with equal class weight (labels) |
 
 The representation stays frozen. The readout fits on the train split. The validation split
 chooses the settings. The test split only gives the score.

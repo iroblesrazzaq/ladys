@@ -96,17 +96,25 @@ def summarize(scores):
 
 
 def _code_version():
-    """The git commit when the code runs from a checkout, else the package version and a source hash."""
+    """The git commit, or the package version without git, and a hash of the source.
+
+    The hash separates two edits of the same commit, so a resumed run cannot mix them.
+    """
     package = Path(__file__).resolve().parents[1]
+    name = ""
     if (package.parents[1] / ".git").exists():
         command = ["git", "-C", str(package), "describe", "--always", "--dirty", "--abbrev=12"]
-        text = subprocess.run(command, capture_output=True, text=True, check=False).stdout.strip()
-        if text:
-            return f"git {text}"
-    try:
-        name = version("nlb2")
-    except PackageNotFoundError:
-        name = "not installed"
+        try:
+            name = subprocess.run(command, capture_output=True, text=True, check=False).stdout.strip()
+        except OSError:  # Git is not installed.
+            pass
+    if name:
+        name = f"git {name}"
+    else:
+        try:
+            name = version("nlb2")
+        except PackageNotFoundError:
+            name = "not installed"
     digest = hashlib.sha256()
     for path in sorted([*package.glob("bench/**/*.py"), *package.glob("data/*.py")]):
         digest.update(path.read_bytes())

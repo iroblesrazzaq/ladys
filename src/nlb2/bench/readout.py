@@ -8,6 +8,7 @@ import torch
 
 PENALTIES = tuple(10.0**k for k in range(2, -6, -1))  # Strongest first, so that a tie takes the simplest.
 TOLERANCE = 1e-6  # Poisson fit: remaining loss, in nats per spike.
+FAST_TOLERANCE = 1e-9  # The fast stage estimates that loss from the feature covariance, which can be far too low.
 FAST_STEPS, NEWTON_STEPS = 100, 100
 
 
@@ -86,7 +87,7 @@ def fit_poisson(x, y, penalties=PENALTIES):
             share = torch.exp(linear - torch.logsumexp(linear, 0))  # torch.softmax is slow along the first axis.
             grad = (z.T @ share.float()).double() - slope + penalty * u
             decrease = (grad**2 * inverse).sum(0)
-            todo = active & (decrease / 2 > TOLERANCE)
+            todo = active & (decrease / 2 > FAST_TOLERANCE)
             if not todo.any():
                 break
             if before is not None:  # Barzilai-Borwein step in the metric of the Hessian approximation.

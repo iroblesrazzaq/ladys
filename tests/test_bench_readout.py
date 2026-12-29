@@ -8,7 +8,7 @@ from sklearn.metrics import balanced_accuracy_score, d2_tweedie_score, r2_score
 
 pytest.importorskip("torch_brain")
 from nlb2.bench import metrics
-from nlb2.bench.readout import fit_classes, fit_poisson, fit_ridge
+from nlb2.bench.readout import TOLERANCE, _newton, fit_classes, fit_poisson, fit_ridge
 
 
 def features(n, d, seed=0):
@@ -47,6 +47,24 @@ def test_poisson_converges_for_rare_events():
         rate = predict(torch.tensor(x)).exp().numpy()
         np.testing.assert_allclose(rate.sum(0), y.sum(0), rtol=1e-4)
     assert rate[:3, 0].min() > 0.9
+
+
+def test_poisson_reaches_its_optimum_when_a_direction_has_few_events():
+    """Here the covariance is far from the Hessian: a feature is large where no event occurs."""
+    rng, x, _ = features(2000, 12)
+    quiet = rng.random(len(x)) < 0.3
+    x[quiet] *= 6
+    y = rng.poisson(np.where(quiet, 0.002, np.exp(0.3 * x[:, 0] - 3)))[:, None].astype(float)
+    z = (x - x.mean(0)) / np.sqrt(x.var(0).mean())
+
+    def loss(w, penalty):
+        return np.logaddexp.reduce(z @ w) - (y[:, 0] / y.sum()) @ z @ w + penalty / 2 * w @ w
+
+    for penalty, predict in fit_poisson(torch.tensor(x), torch.tensor(y)):
+        w = np.linalg.lstsq(np.c_[z, np.ones(len(z))], predict(torch.tensor(x)).numpy()[:, 0], rcond=None)[0][:-1]
+        slope = torch.tensor(z.T @ y[:, 0] / y.sum())
+        best = _newton(torch.tensor(z), slope, torch.zeros(12, dtype=torch.double), penalty)[0].numpy()
+        assert loss(w, penalty) - loss(best, penalty) < TOLERANCE
 
 
 def test_readouts_do_not_change_when_the_features_rotate():
