@@ -88,8 +88,11 @@ def prepare(standard, session_id=None, *, data=None, cache=None):
         splits = rules.chronological(span, by, rule.fractions, rule.gap_s)
     elif rule.rule == "interleaved":
         splits = rules.interleaved(span, by, rule.chunk_s, rule.gap_s, rule.pattern)
-    else:
+    elif rule.rule == "blockwise":
         splits = rules.blockwise(by, rule.fractions, rule.gap_s)
+    else:
+        table = _intervals(data, rule.by)
+        splits = rules.published(by, _field(table, "split")[table.valid])
     recording = np.column_stack([data.recording.start, data.recording.end])
     splits = {k: rules.intersect(v, recording) for k, v in splits.items()}
 
@@ -102,6 +105,10 @@ def prepare(standard, session_id=None, *, data=None, cache=None):
     heldout = np.zeros(len(data.units), dtype=bool)
     if standard.heldout_fraction:
         heldout = rules.heldout_mask(data.units.id, standard.heldout_fraction)
+    elif standard.heldout_field:
+        heldout = _field(data.units, standard.heldout_field).astype(bool)
+        if heldout.all() or not heldout.any():
+            raise ValueError(f"units.{standard.heldout_field} must hold out some units, but not all")
     return Session(data, standard, splits, windows, heldout)
 
 

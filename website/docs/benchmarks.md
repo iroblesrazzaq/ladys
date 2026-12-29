@@ -42,8 +42,12 @@ Split rules:
 | `chronological` | One train, validation and test period. Fractions count task time, not clock time. |
 | `interleaved` | Fixed-length chunks that repeat a pattern. |
 | `blockwise` | A chronological split inside every block, such as a stimulus block. |
+| `published` | The split that the authors gave to each trial (NLB 2021). It has no gap. |
 
-Each rule keeps `gap_s` seconds between data of different splits.
+The other rules keep `gap_s` seconds between data of different splits.
+
+For co-smoothing, set `heldout_fraction` for a hashed mask, or `heldout_field` for a
+published mask.
 
 ## Add a dataset
 
