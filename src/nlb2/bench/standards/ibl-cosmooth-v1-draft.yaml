@@ -1,0 +1,22 @@
+# Predict held-out neurons from held-in neurons. Splits follow BrainWideBench TS2.
+name: ibl-cosmooth-v1-draft
+task: co_smoothing
+dataset: ibl_bwb
+sessions: eval
+
+units:
+  filters: [label == 1, firing_rate > 1]  # The published files already contain only these units.
+
+split:
+  rule: interleaved
+  by: task  # Union of the target windows of valid trials.
+  pattern: [train, test, train, val, test]
+  chunk_s: 300
+  gap_s: 20
+
+windows:
+  within: task
+  length_s: 1.0
+  bin_ms: 20
+
+heldout_fraction: 0.2  # Contains the 10% test mask of BrainWideBench.
