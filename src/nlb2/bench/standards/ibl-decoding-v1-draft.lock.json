@@ -1,0 +1,2472 @@
+{
+ "standard": "ibl-decoding-v1-draft",
+ "standard_sha256": "5468543161dde941045a8f916b2f56b5bf588fc100287a97b4b7f3cc0cf97e70",
+ "connector_version": 1,
+ "sessions": {
+  "0802ced5-33a3-405e-8336-b65ebc5cb07c": {
+   "units": 358,
+   "heldout_units": 0,
+   "seconds": {
+    "train": 1204.761,
+    "val": 487.245,
+    "test": 2144.531
+   },
+   "windows": {
+    "train": 738,
+    "val": 313,
+    "test": 633
+   },
+   "units_sha256": "7d519caaf120dbb53d9f87bc4c4fa75b805120099cb87b8689e61b576721793a",
+   "spikes_sha256": "82be415fad1bdc6cf7b308f53cec98a03224b780c696d1b6d6e64584c1f06fd1",
+   "heldout_sha256": "91d6039a01f57163ec02db197e5481ffc170187e262006fa833b26f0cc064633",
+   "splits_sha256": "5b825880ea9fce3d60becd5fd9e7ef13be29f4b8c1dc0339b4f648c3524a23ed",
+   "windows_sha256": "c8881df6d99181909312e7dab107133140b7b8b2fc0d3d5ab731f45d73f4b90e",
+   "targets": {
+    "wheel_speed": {
+     "windows": {
+      "train": 211,
+      "val": 60,
+      "test": 93
+     },
+     "sha256": "90b445f700890b8f41c75e5417b782684e1d482fd0d97d4ae08c8ed49fa020a7"
+    },
+    "whisker_motion_energy": {
+     "windows": {
+      "train": 211,
+      "val": 60,
+      "test": 93
+     },
+     "sha256": "9aec9a48002481524fde1e4ebcab7686a2e54e181460e0b8e3158d83ab13879b"
+    },
+    "left_paw_speed": {
+     "windows": {
+      "train": 211,
+      "val": 60,
+      "test": 93
+     },
+     "sha256": "48e0cb433e478ff647a072f08ec90444c726b8ee926682842a41ccd882e4a532"
+    },
+    "right_paw_speed": {
+     "windows": {
+      "train": 211,
+      "val": 60,
+      "test": 93
+     },
+     "sha256": "dcef45a3bcdb2ec4fdee954e13a9b390070b49ba4a4dcc876844bcade966d226"
+    },
+    "licking_rate": {
+     "windows": {
+      "train": 211,
+      "val": 60,
+      "test": 93
+     },
+     "sha256": "c9987a072b93b58f9e61ed4846214477e39e7b337fd8e94eae15fc2a9200543a"
+    },
+    "choice": {
+     "windows": {
+      "train": 211,
+      "val": 60,
+      "test": 93
+     },
+     "sha256": "5701fc1f523776182d14b176e66f524ad1e4661b63843c13485abcff8b51edcf"
+    },
+    "stimulus_contrast": {
+     "windows": {
+      "train": 211,
+      "val": 60,
+      "test": 93
+     },
+     "sha256": "ab6e54525807f104d39eb6508dc4b2bf361981ae6df6591d73ab76e74b1c5159"
+    },
+    "reward": {
+     "windows": {
+      "train": 211,
+      "val": 60,
+      "test": 93
+     },
+     "sha256": "6578e3ea457efb95b46e6adbfd6e37f3c9cd93236b9f1eeac70c9dc2fb104b35"
+    }
+   }
+  },
+  "09394481-8dd2-4d5c-9327-f2753ede92d7": {
+   "units": 93,
+   "heldout_units": 0,
+   "seconds": {
+    "train": 1425.389,
+    "val": 735.26,
+    "test": 3438.042
+   },
+   "windows": {
+    "train": 831,
+    "val": 421,
+    "test": 832
+   },
+   "units_sha256": "68dcb64323658a90e36da068db213f95e7ecf892ea729f94998102cb73b747ff",
+   "spikes_sha256": "15675765b0a855c4339bb0b1dca60899ddb18d8552edf7e558ee9cd7304625b2",
+   "heldout_sha256": "91d6039a01f57163ec02db197e5481ffc170187e262006fa833b26f0cc064633",
+   "splits_sha256": "96224ca5fc083fdfbe160562acc9bf89adc0ebeae21b9aad89b962d9df996b38",
+   "windows_sha256": "69a6d7b8762b5dfce688da2885988289bb1c0b7d043efa6c2a6f724bc77cb0c0",
+   "targets": {
+    "wheel_speed": {
+     "windows": {
+      "train": 253,
+      "val": 140,
+      "test": 256
+     },
+     "sha256": "ef73bc39092e83f23ddc2129315287ff02fd899b37ef0856b28350c6de8b486a"
+    },
+    "whisker_motion_energy": {
+     "windows": {
+      "train": 253,
+      "val": 140,
+      "test": 256
+     },
+     "sha256": "92fc854a60f082b0a1bb314125cbcd56c988c0cb3a72a140d88bb1cf18dde792"
+    },
+    "left_paw_speed": {
+     "windows": {
+      "train": 253,
+      "val": 140,
+      "test": 256
+     },
+     "sha256": "20a4c5c6ae18fc2a75229a68f34b374e8aa48cb32b0dce382437374a1a3b4178"
+    },
+    "right_paw_speed": {
+     "windows": {
+      "train": 253,
+      "val": 140,
+      "test": 256
+     },
+     "sha256": "6ef98b7186cc09b92d152c42b51f4f0a13bbd546b25eea75a9e98846a927ee92"
+    },
+    "licking_rate": {
+     "windows": {
+      "train": 253,
+      "val": 140,
+      "test": 256
+     },
+     "sha256": "4e5f7c273c65f90c100b31e1f2a5ee7dffc0b0eca914cc0ed2e11027b6e2fbc6"
+    },
+    "choice": {
+     "windows": {
+      "train": 253,
+      "val": 140,
+      "test": 256
+     },
+     "sha256": "b57e488331d51b8f6aa540600e78e578e88cd7965f7585c89995894931e9e413"
+    },
+    "stimulus_contrast": {
+     "windows": {
+      "train": 253,
+      "val": 140,
+      "test": 256
+     },
+     "sha256": "13fb0916e7823eca79657e341df04d2fea72c17fe6b4b7031f334d864e4dcaed"
+    },
+    "reward": {
+     "windows": {
+      "train": 253,
+      "val": 140,
+      "test": 256
+     },
+     "sha256": "fc4df863eb03211ffc52d71c149b1a6aa286dbf65258e3205704ee9285a70230"
+    }
+   }
+  },
+  "0cbeae00-e229-4b7d-bdcc-1b0569d7e0c3": {
+   "units": 160,
+   "heldout_units": 0,
+   "seconds": {
+    "train": 1161.024,
+    "val": 545.503,
+    "test": 3859.5
+   },
+   "windows": {
+    "train": 974,
+    "val": 454,
+    "test": 915
+   },
+   "units_sha256": "e0e2fbbe488e0e597d8fba0938ba49dc174a4a1b07d39deb97030b311e08f03d",
+   "spikes_sha256": "65228adff54885c233445a697bf393b02d984a6e961dc48d142d9fb319928172",
+   "heldout_sha256": "91d6039a01f57163ec02db197e5481ffc170187e262006fa833b26f0cc064633",
+   "splits_sha256": "a7587fe6c2654225097e552111019dccd7fd455c7dc5c9875ab7bb81c076dc52",
+   "windows_sha256": "f51b42b0afd6956ab41d6e632259503ef939676afe49fd1058b0f0d67b06dac2",
+   "targets": {
+    "wheel_speed": {
+     "windows": {
+      "train": 288,
+      "val": 132,
+      "test": 260
+     },
+     "sha256": "4fb489f1dcbc0490bf766b997523a7b3868c9a6bccb15bda855b6ef4a7d0a776"
+    },
+    "whisker_motion_energy": {
+     "windows": {
+      "train": 288,
+      "val": 132,
+      "test": 260
+     },
+     "sha256": "7465be08879c7c15728d6213f95baeafe3d75515330daac10d52cd12663dd145"
+    },
+    "left_paw_speed": {
+     "windows": {
+      "train": 288,
+      "val": 132,
+      "test": 260
+     },
+     "sha256": "f728b11805498b0a0bbcb294701642ddb95a097ee189c2eaf760427e7d446c53"
+    },
+    "right_paw_speed": {
+     "windows": {
+      "train": 288,
+      "val": 132,
+      "test": 260
+     },
+     "sha256": "e8abba5bbc7e92004b7f4d5059dea418cdd10638dd25f5f3b9968bb773cb501d"
+    },
+    "licking_rate": {
+     "windows": {
+      "train": 288,
+      "val": 132,
+      "test": 260
+     },
+     "sha256": "cd9df22fc21fb33dffb36b13fb6c7889ed326a6963ab38e91e52a0c0a9da164e"
+    },
+    "choice": {
+     "windows": {
+      "train": 288,
+      "val": 132,
+      "test": 260
+     },
+     "sha256": "8a6b0470458179557d89cea2d69fb62be706aa5cbcf2d89e71307d824501138b"
+    },
+    "stimulus_contrast": {
+     "windows": {
+      "train": 288,
+      "val": 132,
+      "test": 260
+     },
+     "sha256": "3ce3e5772e44755db791d816331550767869d0a172ba4e1dd087395deeff2b94"
+    },
+    "reward": {
+     "windows": {
+      "train": 288,
+      "val": 132,
+      "test": 260
+     },
+     "sha256": "9087f1ff3f765b0a04efa1ed1fc75c4fd19f06d6178d836b7d9ea5634578fe8a"
+    }
+   }
+  },
+  "12dc8b34-b18e-4cdd-90a9-da134a9be79c": {
+   "units": 31,
+   "heldout_units": 0,
+   "seconds": {
+    "train": 2169.057,
+    "val": 968.04,
+    "test": 3042.925
+   },
+   "windows": {
+    "train": 701,
+    "val": 343,
+    "test": 677
+   },
+   "units_sha256": "8331df545373cb8798fced72b4bd5671f51b33c3dd619785c1e456bbd5df727b",
+   "spikes_sha256": "40ef6246017de655597b60b1e9262253582d626f3a3a0b678bb38c01f131683d",
+   "heldout_sha256": "91d6039a01f57163ec02db197e5481ffc170187e262006fa833b26f0cc064633",
+   "splits_sha256": "0f4add51d2f8e677f0bcb768e5fdf3138e34b5658372d7863de5f48265a72aad",
+   "windows_sha256": "0356fa7c52578b0ce094b18982424c44fbc278c4c9289c5c5863edae3a389895",
+   "targets": {
+    "wheel_speed": {
+     "windows": {
+      "train": 227,
+      "val": 111,
+      "test": 215
+     },
+     "sha256": "620e1663ca6051c0c8a7e5d5710f8afdd792f45164490ca671cc48229e45513f"
+    },
+    "whisker_motion_energy": {
+     "windows": {
+      "train": 227,
+      "val": 111,
+      "test": 215
+     },
+     "sha256": "3586982416cc0718180d793be2fdad3b332dcbc421ddb04f5ccf622f5deeb508"
+    },
+    "left_paw_speed": {
+     "windows": {
+      "train": 227,
+      "val": 111,
+      "test": 215
+     },
+     "sha256": "70d7e9e7721ba256930fd09427867fa9215393f294727fce938ed14f1aea4f1f"
+    },
+    "right_paw_speed": {
+     "windows": {
+      "train": 227,
+      "val": 111,
+      "test": 215
+     },
+     "sha256": "e98f7065b912cca7f261b6b2b6ca7eabcf2d843111f441502fc19bb497eee916"
+    },
+    "licking_rate": {
+     "windows": {
+      "train": 227,
+      "val": 111,
+      "test": 215
+     },
+     "sha256": "421317bfb06a8efbce223a730d5a9289180cad96429648fe68346d3d43f88fad"
+    },
+    "choice": {
+     "windows": {
+      "train": 227,
+      "val": 111,
+      "test": 215
+     },
+     "sha256": "c3b91c53a551fb0e6676755f89317708ffa5ddbded92aaa10583002776a8991e"
+    },
+    "stimulus_contrast": {
+     "windows": {
+      "train": 227,
+      "val": 111,
+      "test": 215
+     },
+     "sha256": "6c5fcdc5c2003e439a77146ae6ba05759a0931275af5e78558306151e6ac4922"
+    },
+    "reward": {
+     "windows": {
+      "train": 227,
+      "val": 111,
+      "test": 215
+     },
+     "sha256": "82034d40452d6e285d63f375f83bc8d8be2f20d4479c9e52073f1658bcebd721"
+    }
+   }
+  },
+  "16693458-0801-4d35-a3f1-9115c7e5acfd": {
+   "units": 184,
+   "heldout_units": 0,
+   "seconds": {
+    "train": 1139.135,
+    "val": 494.768,
+    "test": 1242.093
+   },
+   "windows": {
+    "train": 862,
+    "val": 397,
+    "test": 789
+   },
+   "units_sha256": "176b72395bf83f78aa3baf56e9de044f336cc0adf4e37712fb7e51f878022534",
+   "spikes_sha256": "99df469e9f3c9d9892b61e29bbabd15c49a2be749490a360762cb97b8c987728",
+   "heldout_sha256": "91d6039a01f57163ec02db197e5481ffc170187e262006fa833b26f0cc064633",
+   "splits_sha256": "a12a792be80a8603e632379b47e8446bb0c0293bebde41b6c9ec49d20fe0319a",
+   "windows_sha256": "d3b55602ef8f986e0fe405ff8fe317c826826d5eb3e1809b069f76f054233690",
+   "targets": {
+    "wheel_speed": {
+     "windows": {
+      "train": 230,
+      "val": 96,
+      "test": 148
+     },
+     "sha256": "ff979063d3bc362f9f4f6bbaa59606be895098299287f5f9a2de4403543acd30"
+    },
+    "whisker_motion_energy": {
+     "windows": {
+      "train": 230,
+      "val": 96,
+      "test": 148
+     },
+     "sha256": "cfc43d0ccce9e9c77fab76a75ad867c584087e100515a0974cdc469f14ed3070"
+    },
+    "left_paw_speed": {
+     "windows": {
+      "train": 230,
+      "val": 96,
+      "test": 148
+     },
+     "sha256": "cd63c4bef313cb61263307f9603af10d3e44485ede64a49d72aee8e4f31ad6e6"
+    },
+    "right_paw_speed": {
+     "windows": {
+      "train": 230,
+      "val": 96,
+      "test": 148
+     },
+     "sha256": "bd0f952181b8dae70c92f338e81eab82271150885413e5fafa849b69b73a6f9a"
+    },
+    "licking_rate": {
+     "windows": {
+      "train": 230,
+      "val": 96,
+      "test": 148
+     },
+     "sha256": "f6c89e34f8c4b20ef78d806074c65449dca2b551625c6f0788311b93c6547b8c"
+    },
+    "choice": {
+     "windows": {
+      "train": 230,
+      "val": 96,
+      "test": 148
+     },
+     "sha256": "3dbd92402c4e98250988a206c97130ce665af8bb9f2bccf07f1befd12542d6fa"
+    },
+    "stimulus_contrast": {
+     "windows": {
+      "train": 230,
+      "val": 96,
+      "test": 148
+     },
+     "sha256": "ae5da4a9a4478e9bb183bffdee8877695c2836bcc7a7e84384c065a50d8a599a"
+    },
+    "reward": {
+     "windows": {
+      "train": 230,
+      "val": 96,
+      "test": 148
+     },
+     "sha256": "aa09086fdfd2fb0d94effe6a48e7eaace1beafbec29256dfbca62e3a5d19e457"
+    }
+   }
+  },
+  "19e66dc9-bf9f-430b-9d6a-acfa85de6fb7": {
+   "units": 297,
+   "heldout_units": 0,
+   "seconds": {
+    "train": 1829.438,
+    "val": 705.596,
+    "test": 2478.661
+   },
+   "windows": {
+    "train": 839,
+    "val": 404,
+    "test": 764
+   },
+   "units_sha256": "e0528019b6f892dbb64c5bc527d504e7a838f8e5c67ca9657ed737e12f476c44",
+   "spikes_sha256": "99709cbd10990471b06dbe5c664f2df644af20bf9817d77df7129e4b0dc98b1f",
+   "heldout_sha256": "91d6039a01f57163ec02db197e5481ffc170187e262006fa833b26f0cc064633",
+   "splits_sha256": "afa182631bb00fcfa4b770d9a1c3cb85e40f50f7e7f0bb0acb9ef20680ac571c",
+   "windows_sha256": "dcad8461f19427d784a3ae048739cde0bb4797d1cdaf0af08377c91da1c03b37",
+   "targets": {
+    "wheel_speed": {
+     "windows": {
+      "train": 253,
+      "val": 123,
+      "test": 177
+     },
+     "sha256": "99e351e59037a3b9c119f18108cbfa926ff51473ed0e381cc1e8fcbd0845eff3"
+    },
+    "whisker_motion_energy": {
+     "windows": {
+      "train": 253,
+      "val": 123,
+      "test": 177
+     },
+     "sha256": "63a5b06fa703e2276573a2ab3da699659441faf789d0a8c7e0166caac6e93bfd"
+    },
+    "left_paw_speed": {
+     "windows": {
+      "train": 253,
+      "val": 123,
+      "test": 177
+     },
+     "sha256": "1a16ffd7653566d25c1c55b2ca7456ea57c36730abf4806163af8b976e1f7fcd"
+    },
+    "right_paw_speed": {
+     "windows": {
+      "train": 253,
+      "val": 123,
+      "test": 177
+     },
+     "sha256": "388482d060ccf79df52c13aeccc53462f46632cdf0653f89cba9c80e9465b90b"
+    },
+    "licking_rate": {
+     "windows": {
+      "train": 253,
+      "val": 123,
+      "test": 177
+     },
+     "sha256": "338d604f716a1ee5e4b6364287018128a4d74a9713d130cf407937ec2d39146c"
+    },
+    "choice": {
+     "windows": {
+      "train": 253,
+      "val": 123,
+      "test": 177
+     },
+     "sha256": "a3ff3709cd1d8effeb44122d1935fa6866c2bf8fa0093f2f28049d5e41d5603a"
+    },
+    "stimulus_contrast": {
+     "windows": {
+      "train": 253,
+      "val": 123,
+      "test": 177
+     },
+     "sha256": "40a1c2885adea81f4fbbb8eaec8c3833be58c917b40dda0ba788b084a2c085f8"
+    },
+    "reward": {
+     "windows": {
+      "train": 253,
+      "val": 123,
+      "test": 177
+     },
+     "sha256": "b53a5ea2dd1e38470d7112e0e9f6a577e1f1f45891d125630b3b9d8f21e7fc19"
+    }
+   }
+  },
+  "28338153-4113-485b-835b-91cb96d984f2": {
+   "units": 93,
+   "heldout_units": 0,
+   "seconds": {
+    "train": 1745.989,
+    "val": 769.887,
+    "test": 2887.444
+   },
+   "windows": {
+    "train": 1060,
+    "val": 511,
+    "test": 1001
+   },
+   "units_sha256": "6295da5012109a203ad54f320d363610a9b1dda4cda268aa11ddafbd4af611df",
+   "spikes_sha256": "780431e636b65285fb7060bd47f2eaeb0254e4a47f2415ed5e0ff9b165a7ae28",
+   "heldout_sha256": "91d6039a01f57163ec02db197e5481ffc170187e262006fa833b26f0cc064633",
+   "splits_sha256": "6666ae0cac3f00af8ad803eaf4543d9a127910a27cf5e424939416c328575ecc",
+   "windows_sha256": "59733ce1ed0ca55a421d665125fc229b2ef1ac3ab84e5650a3537b559e604eaf",
+   "targets": {
+    "wheel_speed": {
+     "windows": {
+      "train": 341,
+      "val": 166,
+      "test": 286
+     },
+     "sha256": "100340b8b5ceb34f7a65a9517274c709d1f4d4a7a4cb5dcd357785d9a9cddc1a"
+    },
+    "whisker_motion_energy": {
+     "windows": {
+      "train": 341,
+      "val": 166,
+      "test": 286
+     },
+     "sha256": "71b65a768539d749c7fac4e7fbd5f925612367aa62839a4aa20134511e7b768f"
+    },
+    "left_paw_speed": {
+     "windows": {
+      "train": 341,
+      "val": 166,
+      "test": 286
+     },
+     "sha256": "3d669233dad67fbc2f3cf81939fb73899b15183563746d73005295507136e1a3"
+    },
+    "right_paw_speed": {
+     "windows": {
+      "train": 341,
+      "val": 166,
+      "test": 286
+     },
+     "sha256": "d06239a6b9c6060505c82c5ac981af1315af34db535492b6fc7562f89d506b78"
+    },
+    "licking_rate": {
+     "windows": {
+      "train": 341,
+      "val": 166,
+      "test": 286
+     },
+     "sha256": "302f7b7f148d5ebbc860e42fc6218f3b3c907819f864216e17f11bfe654c2960"
+    },
+    "choice": {
+     "windows": {
+      "train": 341,
+      "val": 166,
+      "test": 286
+     },
+     "sha256": "68d22f1154b6f6ce75801ba123dba5cd3f22a68028874ec037dcffc09581ea2a"
+    },
+    "stimulus_contrast": {
+     "windows": {
+      "train": 341,
+      "val": 166,
+      "test": 286
+     },
+     "sha256": "32cf0939a23d9a6ccfc846b6ee9abe674b645a0adb5e120e0781555836b37b62"
+    },
+    "reward": {
+     "windows": {
+      "train": 341,
+      "val": 166,
+      "test": 286
+     },
+     "sha256": "f916043e5e40976dc7b5aeb374e031e61b6b2cbd59a6b79a719e97e24c73bd79"
+    }
+   }
+  },
+  "29a6def1-fc5c-4eea-ac48-47e9b053dcb5": {
+   "units": 137,
+   "heldout_units": 0,
+   "seconds": {
+    "train": 1831.568,
+    "val": 743.366,
+    "test": 2694.943
+   },
+   "windows": {
+    "train": 1078,
+    "val": 512,
+    "test": 940
+   },
+   "units_sha256": "455c1d239f23d4e5a77fa5eb17fa46f6d7a3e6f4fef9a76bf96dc07252d49a2c",
+   "spikes_sha256": "c9087b1357600d62b8e560e6ed50928cd46e79c4e28f5e89e89ad6f050ed87ad",
+   "heldout_sha256": "91d6039a01f57163ec02db197e5481ffc170187e262006fa833b26f0cc064633",
+   "splits_sha256": "6ddae4db3cb4aa8b61039f50d1c3c4ea1a8ce1558c7d06d8b2695d3f94583f43",
+   "windows_sha256": "7cae54212668acd01abe326c077fdbbb0b066513f212be1cdc0b41e7e451d343",
+   "targets": {
+    "wheel_speed": {
+     "windows": {
+      "train": 355,
+      "val": 168,
+      "test": 217
+     },
+     "sha256": "28dca6f0868c61a230e0043baa2fe58fdd5a710125c181ff836f81a53ea73163"
+    },
+    "whisker_motion_energy": {
+     "windows": {
+      "train": 355,
+      "val": 168,
+      "test": 217
+     },
+     "sha256": "ee5a9ee8326ffa632bb9141f9c14bed2bce7588f98b67b90312e350c68ecae8c"
+    },
+    "left_paw_speed": {
+     "windows": {
+      "train": 355,
+      "val": 168,
+      "test": 217
+     },
+     "sha256": "d1d1bdd9f1d59e1893dcc5426aa33cf5c84d0906be7c126ebd2cc3863528b251"
+    },
+    "right_paw_speed": {
+     "windows": {
+      "train": 355,
+      "val": 168,
+      "test": 217
+     },
+     "sha256": "e4e9563cae069d0e512b3c93002c1a68fdcfb9d209c79c27123bba2cee4792ce"
+    },
+    "licking_rate": {
+     "windows": {
+      "train": 355,
+      "val": 168,
+      "test": 217
+     },
+     "sha256": "77114f91fc217fd885c1ec67752bfe3ebb876dbc4feea4deb28c0c32e1622d34"
+    },
+    "choice": {
+     "windows": {
+      "train": 355,
+      "val": 168,
+      "test": 217
+     },
+     "sha256": "b26cf385d602fd6490bc90525095e92d39ea1c60121475b8eea4473d8bae2567"
+    },
+    "stimulus_contrast": {
+     "windows": {
+      "train": 355,
+      "val": 168,
+      "test": 217
+     },
+     "sha256": "cf96c35e6214d13db1a4a0756c318691dee72ec0e2539464df4b0ec8925b835a"
+    },
+    "reward": {
+     "windows": {
+      "train": 355,
+      "val": 168,
+      "test": 217
+     },
+     "sha256": "ee010e23e3bb0d98ec4bc5ab15a0fdf5a7016731ce286b14c821f4f8e1fb2433"
+    }
+   }
+  },
+  "2d9bfc10-59fb-424a-b699-7c42f86c7871": {
+   "units": 96,
+   "heldout_units": 0,
+   "seconds": {
+    "train": 1493.204,
+    "val": 729.389,
+    "test": 2744.529
+   },
+   "windows": {
+    "train": 900,
+    "val": 429,
+    "test": 859
+   },
+   "units_sha256": "86f285209a553bef4535c21b294df9cef43cf093e1c11fc0d3e914c5d7d88193",
+   "spikes_sha256": "cd6f22861f1befff3fdb31d7089d3fdbdb14203c16eb772582a56e68131940ec",
+   "heldout_sha256": "91d6039a01f57163ec02db197e5481ffc170187e262006fa833b26f0cc064633",
+   "splits_sha256": "267dfe5816dc53fb1b80facf574e60be7a5857331796ae5541620c07837dbee7",
+   "windows_sha256": "074244aa2c92cf6ce65ef0e34f7b2f9326d9647a07e3ce2667d1ece5b5cde96a",
+   "targets": {
+    "wheel_speed": {
+     "windows": {
+      "train": 255,
+      "val": 120,
+      "test": 213
+     },
+     "sha256": "d8b860f7547a28670a2634c0bf8623a2b5a2472dbb7d6ebbb3a7062b289c1911"
+    },
+    "whisker_motion_energy": {
+     "windows": {
+      "train": 255,
+      "val": 120,
+      "test": 213
+     },
+     "sha256": "d2a2052ba5d750179f968a14f2fc2384381b0e90908b7600af30d6d35d4d2cf6"
+    },
+    "left_paw_speed": {
+     "windows": {
+      "train": 255,
+      "val": 120,
+      "test": 213
+     },
+     "sha256": "7fc2c9991bba48ad9725bcb6ddb190a9763d7c3d4ff04fa500977e8508c8c78d"
+    },
+    "right_paw_speed": {
+     "windows": {
+      "train": 255,
+      "val": 120,
+      "test": 212
+     },
+     "sha256": "f63722db61ecff0c4d56f633f017cc438ff9e687f5bdc9a3797781846349de4c"
+    },
+    "licking_rate": {
+     "windows": {
+      "train": 255,
+      "val": 120,
+      "test": 213
+     },
+     "sha256": "c288840943439efefc058030a986ed1b0bec1623835fd75daa042a96790ff8ed"
+    },
+    "choice": {
+     "windows": {
+      "train": 255,
+      "val": 120,
+      "test": 213
+     },
+     "sha256": "8c92f7524da3fff0dfaf890808696e66f647a276892799052ee1b216a95dbc42"
+    },
+    "stimulus_contrast": {
+     "windows": {
+      "train": 255,
+      "val": 120,
+      "test": 213
+     },
+     "sha256": "5e1d1bdfde4ed11cf65715674c2187a3fe5cdaddc3c55e3ff056df01054be36b"
+    },
+    "reward": {
+     "windows": {
+      "train": 255,
+      "val": 120,
+      "test": 213
+     },
+     "sha256": "798e396cb05b91d7bd8674267f3a5382fbc5fcd3f17c063f51d5b2f5a0a72bcf"
+    }
+   }
+  },
+  "3bcb81b4-d9ca-4fc9-a1cd-353a966239ca": {
+   "units": 119,
+   "heldout_units": 0,
+   "seconds": {
+    "train": 1864.259,
+    "val": 660.573,
+    "test": 3977.079
+   },
+   "windows": {
+    "train": 1036,
+    "val": 483,
+    "test": 981
+   },
+   "units_sha256": "47caddef2dff98270ae2a72ba00cc0f88212dd2c533dc53e685aa262f7efa2cd",
+   "spikes_sha256": "510379dd636d8cb6a89cc107a6f62a0f6c817dee002d2a8e6dcea052a2ec327b",
+   "heldout_sha256": "91d6039a01f57163ec02db197e5481ffc170187e262006fa833b26f0cc064633",
+   "splits_sha256": "b6f5a32a87dbeca02c0dcbd64283bf943afb335ea4439f4d86fb1a697474e6b1",
+   "windows_sha256": "89682150578c4b7161d6f2ac7e564a7d6980d2f183404b9c52953518cf034d93",
+   "targets": {
+    "wheel_speed": {
+     "windows": {
+      "train": 254,
+      "val": 100,
+      "test": 195
+     },
+     "sha256": "c4004bad24e49d7156562992f379e3c7d3c33e2aed132989bd8c3f7346c9a586"
+    },
+    "whisker_motion_energy": {
+     "windows": {
+      "train": 254,
+      "val": 100,
+      "test": 195
+     },
+     "sha256": "8669adf74be301e47a30272ab4306caee168c7a0dbfcd2da368d281f84af3330"
+    },
+    "left_paw_speed": {
+     "windows": {
+      "train": 254,
+      "val": 100,
+      "test": 195
+     },
+     "sha256": "aa8a182fea6162d0438ba2d89aeb569b0c6f0b44dc0482670d46e8ff38a4d565"
+    },
+    "right_paw_speed": {
+     "windows": {
+      "train": 254,
+      "val": 100,
+      "test": 195
+     },
+     "sha256": "a0903c70ca78a504e87e3b889d3c7f0039e4dee242f4b9cfe4c46aa874111fba"
+    },
+    "licking_rate": {
+     "windows": {
+      "train": 254,
+      "val": 100,
+      "test": 195
+     },
+     "sha256": "91e74de2169a871ece350bc84b87b21c8b903a8803c326e0ca279b8c78048075"
+    },
+    "choice": {
+     "windows": {
+      "train": 254,
+      "val": 100,
+      "test": 195
+     },
+     "sha256": "92873d0102ff4ae4703eb43876b47495f47b49a65193f4a83470e45a609fdd5f"
+    },
+    "stimulus_contrast": {
+     "windows": {
+      "train": 254,
+      "val": 100,
+      "test": 195
+     },
+     "sha256": "e7c3e7d687f41756dda4889e4b4375be07b10be6d3fb85a3f4ac0f20b6d40045"
+    },
+    "reward": {
+     "windows": {
+      "train": 254,
+      "val": 100,
+      "test": 195
+     },
+     "sha256": "1b7a3b16bab2c77954d65bf7532acdb5ca3efb4e60176cc3b6cc9ae46047a50c"
+    }
+   }
+  },
+  "5569f363-0934-464e-9a5b-77c8e67791a1": {
+   "units": 96,
+   "heldout_units": 0,
+   "seconds": {
+    "train": 1310.234,
+    "val": 621.073,
+    "test": 3221.133
+   },
+   "windows": {
+    "train": 984,
+    "val": 468,
+    "test": 946
+   },
+   "units_sha256": "e8fa1b2577e7e88a1d77dbc20219ab782809f21c69758843416111d3826be9b4",
+   "spikes_sha256": "9369f14853807f73aaf511f06eb374af750437bfdda3b62dd43a42746cce9c24",
+   "heldout_sha256": "91d6039a01f57163ec02db197e5481ffc170187e262006fa833b26f0cc064633",
+   "splits_sha256": "5d29b0deb1495461b96c23085de749e89c1196c93dc656fc5f9413fc720024b8",
+   "windows_sha256": "add8e21e95e5018e423840853482342656c7290f0eb8a247f5a4f757daf3c16c",
+   "targets": {
+    "wheel_speed": {
+     "windows": {
+      "train": 250,
+      "val": 127,
+      "test": 248
+     },
+     "sha256": "45fb9f64702d230d41a3ebbb65d7b73bd89e881072a098c954fed0d3382a02ca"
+    },
+    "whisker_motion_energy": {
+     "windows": {
+      "train": 250,
+      "val": 127,
+      "test": 248
+     },
+     "sha256": "88c5a97acb4ffa23682341bdbb02d846dde34e66a491ef77a0922fde62f766ba"
+    },
+    "left_paw_speed": {
+     "windows": {
+      "train": 250,
+      "val": 127,
+      "test": 248
+     },
+     "sha256": "5b1505b18c5196c0178de18205fa239937ff1b9015b73e9acacf8053ccc5c2ea"
+    },
+    "right_paw_speed": {
+     "windows": {
+      "train": 250,
+      "val": 127,
+      "test": 245
+     },
+     "sha256": "58c2dfa13c4f72cf1b1964d0d9f73052633494dcab0edd1cb14be831bd1c5904"
+    },
+    "licking_rate": {
+     "windows": {
+      "train": 250,
+      "val": 127,
+      "test": 248
+     },
+     "sha256": "5fe6469cd6bd413bee8e21103d95d17f9e2c860104bcbe12482414d1522f5912"
+    },
+    "choice": {
+     "windows": {
+      "train": 250,
+      "val": 127,
+      "test": 248
+     },
+     "sha256": "ce32c02345d37469f92896b21eab8834ab4e6042f030849b6e8ccb558ffb804f"
+    },
+    "stimulus_contrast": {
+     "windows": {
+      "train": 250,
+      "val": 127,
+      "test": 248
+     },
+     "sha256": "23e1ac07c92a20d0fd7101724c4651a0925ed145729f10e2c247fcb2581f49ca"
+    },
+    "reward": {
+     "windows": {
+      "train": 250,
+      "val": 127,
+      "test": 248
+     },
+     "sha256": "224c596e050033e4cccf332babbba866893c705509bc2b5224651c4c8d5fb3f1"
+    }
+   }
+  },
+  "56956777-dca5-468c-87cb-78150432cc57": {
+   "units": 94,
+   "heldout_units": 0,
+   "seconds": {
+    "train": 1171.318,
+    "val": 315.875,
+    "test": 2241.498
+   },
+   "windows": {
+    "train": 635,
+    "val": 279,
+    "test": 567
+   },
+   "units_sha256": "c08ff5332cca92cd364d006e506020488bbe9c37045893b1b4e2517fde42bf7c",
+   "spikes_sha256": "99d002d6d836dd0115f96e43abce5bcf2561fefd421272566d432d48e63957f5",
+   "heldout_sha256": "91d6039a01f57163ec02db197e5481ffc170187e262006fa833b26f0cc064633",
+   "splits_sha256": "36650835fee141959c4b53727973dd44d7d4f0f6a4afdf734bb60b0122c00740",
+   "windows_sha256": "0ad4eb35e55787193d1fce45a30b47c97ff9807facec992fec9c3945757eb4f5",
+   "targets": {
+    "wheel_speed": {
+     "windows": {
+      "train": 185,
+      "val": 52,
+      "test": 109
+     },
+     "sha256": "51bd28a297dafdde26ad3b5f3ed005e3d3010ea8737b9792db9b5b9b6f0c950e"
+    },
+    "whisker_motion_energy": {
+     "windows": {
+      "train": 185,
+      "val": 52,
+      "test": 109
+     },
+     "sha256": "a6dfde7440b73a586cdea734bba4e47b76b9e591e758d987b7761b200cd51c50"
+    },
+    "left_paw_speed": {
+     "windows": {
+      "train": 185,
+      "val": 52,
+      "test": 109
+     },
+     "sha256": "d1304e1c722477509dfd90d1c8b0014fdbbcc37442d31cb9a3dcaa6356199003"
+    },
+    "right_paw_speed": {
+     "windows": {
+      "train": 185,
+      "val": 50,
+      "test": 109
+     },
+     "sha256": "f741ea790ec99c4eb5ceb84de3db78fa6f81e5ade11c9924b9389bf58bf46601"
+    },
+    "licking_rate": {
+     "windows": {
+      "train": 185,
+      "val": 52,
+      "test": 109
+     },
+     "sha256": "338964441ef026b737ab3fe55b95e4b6e05febff03f5c13905c2e47b5e8dcb98"
+    },
+    "choice": {
+     "windows": {
+      "train": 185,
+      "val": 52,
+      "test": 109
+     },
+     "sha256": "c4729061517b97d624eba4ad5c7fc88624778e53f5202d931af58a49ec60c0a7"
+    },
+    "stimulus_contrast": {
+     "windows": {
+      "train": 185,
+      "val": 52,
+      "test": 109
+     },
+     "sha256": "007293316af096d83f2cbb7ed7ff4ba72b502e73c0d69598d99c36c32273e918"
+    },
+    "reward": {
+     "windows": {
+      "train": 185,
+      "val": 52,
+      "test": 109
+     },
+     "sha256": "de05156de4c7fcdc625b3ee78aa9cd8fcfab9bb1be232c0c8524c3d2202aee74"
+    }
+   }
+  },
+  "5c0c560e-9e1f-45e9-b66e-e4ee7855be84": {
+   "units": 97,
+   "heldout_units": 0,
+   "seconds": {
+    "train": 2274.155,
+    "val": 904.552,
+    "test": 3340.279
+   },
+   "windows": {
+    "train": 1424,
+    "val": 672,
+    "test": 1321
+   },
+   "units_sha256": "73a53bc1238eb2f739a2346929c3abb866b0dbeb1df9ed5a936606f8035fcfae",
+   "spikes_sha256": "00afa7ffaee1f5a376cc5c6b027b6c904388cf3b81f05f2b503412f1a616e8cf",
+   "heldout_sha256": "91d6039a01f57163ec02db197e5481ffc170187e262006fa833b26f0cc064633",
+   "splits_sha256": "7407a1243144d58e9cb6b8822cbf1290280ce3700a1bb0dae122dfc5408a4734",
+   "windows_sha256": "a1894a2a337026ad5894384fad781d5d042a9fe415166ca558ccb93d6a634d50",
+   "targets": {
+    "wheel_speed": {
+     "windows": {
+      "train": 443,
+      "val": 193,
+      "test": 342
+     },
+     "sha256": "a50d9e6507f9e3dfc9a926e2d7eb4d8107d445c596dc4447001ecdb246aa3081"
+    },
+    "whisker_motion_energy": {
+     "windows": {
+      "train": 443,
+      "val": 193,
+      "test": 342
+     },
+     "sha256": "53faf1fbac47a913e10fb30b51a50972406ea3d813d5957a4f4d7dd34efd63f3"
+    },
+    "left_paw_speed": {
+     "windows": {
+      "train": 443,
+      "val": 193,
+      "test": 342
+     },
+     "sha256": "f03c729fb3daa447328e65ed0c6aa1cd5c8fea7cf981b20a3a83997ef9f7c1bf"
+    },
+    "right_paw_speed": {
+     "windows": {
+      "train": 443,
+      "val": 193,
+      "test": 342
+     },
+     "sha256": "17c89b8b784ec95aa5f55f7411b1aa7a73e6d299ae17431857e21ff7f4144d82"
+    },
+    "licking_rate": {
+     "windows": {
+      "train": 443,
+      "val": 193,
+      "test": 342
+     },
+     "sha256": "14b685b80195be33ffa79f4bcb10543090232a20f66975abe84f34a9e293fe31"
+    },
+    "choice": {
+     "windows": {
+      "train": 443,
+      "val": 193,
+      "test": 342
+     },
+     "sha256": "e293ad283f93b41d1bed3cf0cd256d26323bf5cdc02482c9ff8c6654f5c3f451"
+    },
+    "stimulus_contrast": {
+     "windows": {
+      "train": 443,
+      "val": 193,
+      "test": 342
+     },
+     "sha256": "095635a1b4cd466e4f62a95f9bd77e37ec69251fb864961290ec31c154748a65"
+    },
+    "reward": {
+     "windows": {
+      "train": 443,
+      "val": 193,
+      "test": 342
+     },
+     "sha256": "d37db25b3691ba22469a0d678b087063fb1b68fff4d52c13d9bfdc81e1f72735"
+    }
+   }
+  },
+  "5ec72172-3901-4771-8777-6e9490ca51fc": {
+   "units": 139,
+   "heldout_units": 0,
+   "seconds": {
+    "train": 1548.396,
+    "val": 818.48,
+    "test": 3624.398
+   },
+   "windows": {
+    "train": 1083,
+    "val": 531,
+    "test": 1028
+   },
+   "units_sha256": "d7d38402f94f03dd98d3fc76c88fa6391f7b0f99439d2b35c7a579fe4a9dcff9",
+   "spikes_sha256": "536ed131a18717188e6e70e4b45b0d2a6d22222bf9ebe2e2059580ae90e99a4c",
+   "heldout_sha256": "91d6039a01f57163ec02db197e5481ffc170187e262006fa833b26f0cc064633",
+   "splits_sha256": "b70ce5a45ba9681b31df49c554683fcdc332ded87764785ce4f6869babac752e",
+   "windows_sha256": "d78e53d2e3c85033d0f2a0672c50ff09ada1543c1d294d2fb60ff5754c61a686",
+   "targets": {
+    "wheel_speed": {
+     "windows": {
+      "train": 338,
+      "val": 171,
+      "test": 293
+     },
+     "sha256": "7d060d30da9593b64d355b00656a7be60c02ab64636b9366e819edd214f9b912"
+    },
+    "whisker_motion_energy": {
+     "windows": {
+      "train": 338,
+      "val": 171,
+      "test": 293
+     },
+     "sha256": "e6366da4664dfbf31f1bcfe36eae2120c212fcd4a2ef1a96229b5f6f2391d75d"
+    },
+    "left_paw_speed": {
+     "windows": {
+      "train": 338,
+      "val": 171,
+      "test": 293
+     },
+     "sha256": "696c3b3388701c8413624bb09a4aba6759e6a67a5a31f3ad42d2d02f874ea307"
+    },
+    "right_paw_speed": {
+     "windows": {
+      "train": 323,
+      "val": 165,
+      "test": 272
+     },
+     "sha256": "8de67ecd471a78a4fded04538bfb13ef732b72b8e1a9155215cede88199cbd01"
+    },
+    "licking_rate": {
+     "windows": {
+      "train": 338,
+      "val": 171,
+      "test": 293
+     },
+     "sha256": "cf290c926f9d4f8aeafa3ecf0fcb9446b3280c00640abe543748c5a9c193d9f3"
+    },
+    "choice": {
+     "windows": {
+      "train": 338,
+      "val": 171,
+      "test": 293
+     },
+     "sha256": "56e117f01e871ae0cad50d980b9e9263a5166c11f036f2346a3ed7260ad11967"
+    },
+    "stimulus_contrast": {
+     "windows": {
+      "train": 338,
+      "val": 171,
+      "test": 293
+     },
+     "sha256": "6a961acf13258df615c5dac47587c428a50ea5fa6d3bab50b2d20f0daedfcc94"
+    },
+    "reward": {
+     "windows": {
+      "train": 338,
+      "val": 171,
+      "test": 293
+     },
+     "sha256": "532209538bba0892f317fc44aea04097127feade8f505b223dbf6f36a3185622"
+    }
+   }
+  },
+  "6713a4a7-faed-4df2-acab-ee4e63326f8d": {
+   "units": 74,
+   "heldout_units": 0,
+   "seconds": {
+    "train": 1696.806,
+    "val": 452.266,
+    "test": 2498.943
+   },
+   "windows": {
+    "train": 719,
+    "val": 341,
+    "test": 663
+   },
+   "units_sha256": "88094ee8ce5d910df5ae48974338e7a08c40d68f76081a3eacfbab5be43e9aa6",
+   "spikes_sha256": "388871e987e57214084829de75df0ca4a6ed3a96626f5fdd4423c7663b917f16",
+   "heldout_sha256": "91d6039a01f57163ec02db197e5481ffc170187e262006fa833b26f0cc064633",
+   "splits_sha256": "36210eac5b6dbab092c033baa8ec6f9ca75a7d908bd385d486737c6e15eaae19",
+   "windows_sha256": "dadad4d32bcd910ed0fc03157c5732d913995d7037effc723fd964c3cd2bb087",
+   "targets": {
+    "wheel_speed": {
+     "windows": {
+      "train": 211,
+      "val": 98,
+      "test": 168
+     },
+     "sha256": "1a39b35527183c2a401fecaf66171da07ad7aa8f2a575dc41429821ec01abf33"
+    },
+    "whisker_motion_energy": {
+     "windows": {
+      "train": 211,
+      "val": 98,
+      "test": 168
+     },
+     "sha256": "5683bc7c8fafdcdd2830a95c193e9d91784937fd7074e46a57f7232e2c54b57b"
+    },
+    "left_paw_speed": {
+     "windows": {
+      "train": 211,
+      "val": 98,
+      "test": 168
+     },
+     "sha256": "c9f8a70b413cc24dca0a35ada6e61fbf5f3a61dbd9c5f71e712070b0f0e03ed9"
+    },
+    "right_paw_speed": {
+     "windows": {
+      "train": 198,
+      "val": 93,
+      "test": 164
+     },
+     "sha256": "5514207f19813992df186148a46ddaa365ad23504281eac031b88781d7cd7ec4"
+    },
+    "licking_rate": {
+     "windows": {
+      "train": 211,
+      "val": 98,
+      "test": 168
+     },
+     "sha256": "9ed2bc0afce85d48a732277363796c26f069a38cd140aec59d44d9a1ea266ad7"
+    },
+    "choice": {
+     "windows": {
+      "train": 211,
+      "val": 98,
+      "test": 168
+     },
+     "sha256": "ea5dbb7c6cc6aa9a05990abca7e23dd09cf03b4c0a926fc722e958b459ce97ef"
+    },
+    "stimulus_contrast": {
+     "windows": {
+      "train": 211,
+      "val": 98,
+      "test": 168
+     },
+     "sha256": "31a14824a35b1b416c70180bed97030c90c6bb9c845478d6c48c73b4adf31878"
+    },
+    "reward": {
+     "windows": {
+      "train": 211,
+      "val": 98,
+      "test": 168
+     },
+     "sha256": "b56ed7066f8aa83b491a01760f1cc7b331dc37311667dde2ebcefcaf8862b368"
+    }
+   }
+  },
+  "6f6d2c8e-28be-49f4-ae4d-06be2d3148c1": {
+   "units": 254,
+   "heldout_units": 0,
+   "seconds": {
+    "train": 1091.919,
+    "val": 584.989,
+    "test": 2497.678
+   },
+   "windows": {
+    "train": 785,
+    "val": 379,
+    "test": 739
+   },
+   "units_sha256": "758f9d9fe0e37f040a59a21af759d314e7a7ee5687d35ff98a59c80c80403f54",
+   "spikes_sha256": "f0ab26d7757493084cada9eb8b992944fecf83aeb5d230535eb21703d2beb40d",
+   "heldout_sha256": "91d6039a01f57163ec02db197e5481ffc170187e262006fa833b26f0cc064633",
+   "splits_sha256": "ff84206578fbd1b390e9f108c3a5b8eda8249366ae0315b7caca0e5888c9f86c",
+   "windows_sha256": "e6bcf2a4249036a880621f5c5f8997d348cc55f07eaedc19708cda98eca65136",
+   "targets": {
+    "wheel_speed": {
+     "windows": {
+      "train": 210,
+      "val": 108,
+      "test": 178
+     },
+     "sha256": "2b157264a1d76a3bcda71bbf8e5aafa4c8c30e40402877a3dd04b1d0c1bbe24f"
+    },
+    "whisker_motion_energy": {
+     "windows": {
+      "train": 210,
+      "val": 108,
+      "test": 178
+     },
+     "sha256": "4b3c6b1d21cc1166b103d09109d665d6c2c04990d893ef588317dec963207fc4"
+    },
+    "left_paw_speed": {
+     "windows": {
+      "train": 210,
+      "val": 108,
+      "test": 178
+     },
+     "sha256": "a8d7ef1ee0a299d2ac3b26fc6072d12c590b1d079da86d6c9ff7b50bb8ed044e"
+    },
+    "right_paw_speed": {
+     "windows": {
+      "train": 210,
+      "val": 108,
+      "test": 178
+     },
+     "sha256": "8ac00843ff4784b0037ab8066222c8933eed2c3ea14317792daf34a31a989193"
+    },
+    "licking_rate": {
+     "windows": {
+      "train": 210,
+      "val": 108,
+      "test": 178
+     },
+     "sha256": "6564d7440b7d9dd5319b1b8a72c19056a1cda3394ddbae6378079a924d73f38b"
+    },
+    "choice": {
+     "windows": {
+      "train": 210,
+      "val": 108,
+      "test": 178
+     },
+     "sha256": "b78956d63b5db095312cee1d9876b52b169f1993b85590fa03addea0875f6262"
+    },
+    "stimulus_contrast": {
+     "windows": {
+      "train": 210,
+      "val": 108,
+      "test": 178
+     },
+     "sha256": "4ad82cc466ed1d89dc7cbb411f7f4bfd8d50273d487f4a2bea9230ff2ea7492e"
+    },
+    "reward": {
+     "windows": {
+      "train": 210,
+      "val": 108,
+      "test": 178
+     },
+     "sha256": "fec8da678c927924562c3c8d85c474ed3dbfad286036dcd86c70892b93f549ff"
+    }
+   }
+  },
+  "77e6dc6a-66ed-433c-b1a2-778c914f523c": {
+   "units": 76,
+   "heldout_units": 0,
+   "seconds": {
+    "train": 1490.931,
+    "val": 658.876,
+    "test": 2965.577
+   },
+   "windows": {
+    "train": 1039,
+    "val": 496,
+    "test": 1018
+   },
+   "units_sha256": "1ac3f9e1e47afa82efc068875b94d70528eea781413d87ffca7839583e6794fb",
+   "spikes_sha256": "0f235430546639edac92f4aaae57245f22cce9a36715704906bb2aef7e686e50",
+   "heldout_sha256": "91d6039a01f57163ec02db197e5481ffc170187e262006fa833b26f0cc064633",
+   "splits_sha256": "6d418bb7d49737d14162b63573db59e5e6fd9f2232dd513107e301298b63a47c",
+   "windows_sha256": "12fbb6f9f8a323045f551a841dd50006ebcc06fa1b93e92f87ecb5d0026f8f6f",
+   "targets": {
+    "wheel_speed": {
+     "windows": {
+      "train": 286,
+      "val": 137,
+      "test": 286
+     },
+     "sha256": "399589ed295da23769db2cde03cdf49317b0cf947dd106a49959af7c57f3143a"
+    },
+    "whisker_motion_energy": {
+     "windows": {
+      "train": 286,
+      "val": 137,
+      "test": 286
+     },
+     "sha256": "a72cbbd44327771baa90480dd6766a8e7391e55a6f115830eb4f8285e4648d9f"
+    },
+    "left_paw_speed": {
+     "windows": {
+      "train": 286,
+      "val": 137,
+      "test": 286
+     },
+     "sha256": "f560f11ca25466adde998d3f6be8a1258eebd736954728e27230430e1695711c"
+    },
+    "right_paw_speed": {
+     "windows": {
+      "train": 286,
+      "val": 135,
+      "test": 285
+     },
+     "sha256": "c1144a6d3c95ade922aa8849cb50c598b3323778da426181824f04caf1d46f45"
+    },
+    "licking_rate": {
+     "windows": {
+      "train": 286,
+      "val": 137,
+      "test": 286
+     },
+     "sha256": "52ff8379038f1bca17ca9723d8c1a51f5130d38a35d3513ddcefdddd14d53b67"
+    },
+    "choice": {
+     "windows": {
+      "train": 286,
+      "val": 137,
+      "test": 286
+     },
+     "sha256": "38bebe285bc2c2587ee84036403f15e4971cdfd3ab03ae9b7d6da513b4a671a5"
+    },
+    "stimulus_contrast": {
+     "windows": {
+      "train": 286,
+      "val": 137,
+      "test": 286
+     },
+     "sha256": "bea2058a591b206015e305f7853f987243d6fcb362723f5ab91017fb38921531"
+    },
+    "reward": {
+     "windows": {
+      "train": 286,
+      "val": 137,
+      "test": 286
+     },
+     "sha256": "935033f4d9b2ca42540798b29c0f04fd990e673efbb6a8bcb69f32116d4c39b4"
+    }
+   }
+  },
+  "7cc74598-9c1b-436b-84fa-0bf89f31adf6": {
+   "units": 155,
+   "heldout_units": 0,
+   "seconds": {
+    "train": 1362.116,
+    "val": 665.959,
+    "test": 2767.746
+   },
+   "windows": {
+    "train": 858,
+    "val": 405,
+    "test": 803
+   },
+   "units_sha256": "6383d66a5b9d0df8e9dbc9fc79efd1b8fa160c123919778a52c7503fc6f515fe",
+   "spikes_sha256": "46df084d7c4e361cede2f6ca7a373243e0e2967d51433abcf9bad62265b787d0",
+   "heldout_sha256": "91d6039a01f57163ec02db197e5481ffc170187e262006fa833b26f0cc064633",
+   "splits_sha256": "277a816db040776d014ba8f02879065919b655133d5f380e3eec4f0d1a3c4fae",
+   "windows_sha256": "9ad72c1eb4adb1aa2f6476f92b92e4b511907bb751a0686aad4f06947a25c33a",
+   "targets": {
+    "wheel_speed": {
+     "windows": {
+      "train": 212,
+      "val": 94,
+      "test": 146
+     },
+     "sha256": "fee693f9c835bfe428d1bf0ea7a3cfeba5fdc63ab8ece062748805d22a5b16ac"
+    },
+    "whisker_motion_energy": {
+     "windows": {
+      "train": 212,
+      "val": 94,
+      "test": 146
+     },
+     "sha256": "c30e67649c44e3d16745a20e26f3deef6fee5473413aa9288d09fd868514630a"
+    },
+    "left_paw_speed": {
+     "windows": {
+      "train": 212,
+      "val": 94,
+      "test": 146
+     },
+     "sha256": "f8503922404329d620a96e38b50757b0b95dcfb72c5b19a19d0b565d46b25299"
+    },
+    "right_paw_speed": {
+     "windows": {
+      "train": 212,
+      "val": 94,
+      "test": 146
+     },
+     "sha256": "a7a12bfff65ee59fd5fa7dda92c16fe1e5a970042a47ab98603098508861089e"
+    },
+    "licking_rate": {
+     "windows": {
+      "train": 212,
+      "val": 94,
+      "test": 146
+     },
+     "sha256": "fb6d6b3665af555c5233daa930255eea3ad7756d588a9105e010490eb5653993"
+    },
+    "choice": {
+     "windows": {
+      "train": 212,
+      "val": 94,
+      "test": 146
+     },
+     "sha256": "41336fc6aa499244666e7d3b327fdf9f0918158883cf6e9f40c81a41c7f0d672"
+    },
+    "stimulus_contrast": {
+     "windows": {
+      "train": 212,
+      "val": 94,
+      "test": 146
+     },
+     "sha256": "501ef1f85da0205c447f9de572e873689ffdb3f2ab8b9ce63296b5ebad2b6351"
+    },
+    "reward": {
+     "windows": {
+      "train": 212,
+      "val": 94,
+      "test": 146
+     },
+     "sha256": "5c1c37cd35382ce523d1c9688d9af8d82a3e591467a83aebbb127567683daf65"
+    }
+   }
+  },
+  "810b1e07-009e-4ebe-930a-915e4cd8ece4": {
+   "units": 144,
+   "heldout_units": 0,
+   "seconds": {
+    "train": 1316.361,
+    "val": 559.198,
+    "test": 2073.21
+   },
+   "windows": {
+    "train": 399,
+    "val": 195,
+    "test": 365
+   },
+   "units_sha256": "752bca010f472026456d25d95a0eaf77f811f6d4db6f7125207fc3caaffdee44",
+   "spikes_sha256": "562081918771e80eb2dd25ea2a4a2df2b3c7822c8b5f551c86d960f9d534bc3b",
+   "heldout_sha256": "91d6039a01f57163ec02db197e5481ffc170187e262006fa833b26f0cc064633",
+   "splits_sha256": "c40d06435aa26b102182f369553151966246fa8419a59adbb48178825c2e6f99",
+   "windows_sha256": "d4023e711ef992ffc91e2f484d63093887bbf9b8aabe7eab1d6e13c3e0b1cedf",
+   "targets": {
+    "wheel_speed": {
+     "windows": {
+      "train": 115,
+      "val": 63,
+      "test": 82
+     },
+     "sha256": "481ea41b744f62e2b7b771245fbaf521b4acc8b24b89ed5ee994d6ddf3b413ef"
+    },
+    "whisker_motion_energy": {
+     "windows": {
+      "train": 115,
+      "val": 63,
+      "test": 82
+     },
+     "sha256": "245165815c64851acd0a5fe29b39095c5bbcf7e038dec5be6c12743ab285d590"
+    },
+    "left_paw_speed": {
+     "windows": {
+      "train": 115,
+      "val": 63,
+      "test": 82
+     },
+     "sha256": "5dde2a2d44e1c16960636b009f962a7471ee4b29120a1c601feb784306f4bd0a"
+    },
+    "right_paw_speed": {
+     "windows": {
+      "train": 115,
+      "val": 63,
+      "test": 82
+     },
+     "sha256": "8e085e58e946adfa677ac094f56c594d6f858f31256bad444ea29ca56d082149"
+    },
+    "licking_rate": {
+     "windows": {
+      "train": 115,
+      "val": 63,
+      "test": 82
+     },
+     "sha256": "e8b1352796b4a0d3e799531ebbd8cd85aa844f75955433010bca0663cd53383f"
+    },
+    "choice": {
+     "windows": {
+      "train": 115,
+      "val": 63,
+      "test": 82
+     },
+     "sha256": "d00957a96fa685fe9f27da0edbf758befda01307c5cbdf4b9269832f5d2eae8e"
+    },
+    "stimulus_contrast": {
+     "windows": {
+      "train": 115,
+      "val": 63,
+      "test": 82
+     },
+     "sha256": "0592976ac7cfd010a9ba07fefb746341aada3d2a738e5594466c0bf96adc5bf3"
+    },
+    "reward": {
+     "windows": {
+      "train": 115,
+      "val": 63,
+      "test": 82
+     },
+     "sha256": "4bd1693e7afb5a3fa976b7880c1cb23b992bc669ec0483a79aaef0eab6dc721b"
+    }
+   }
+  },
+  "8c025071-c4f3-426c-9aed-f149e8f75b7b": {
+   "units": 67,
+   "heldout_units": 0,
+   "seconds": {
+    "train": 1594.592,
+    "val": 1130.591,
+    "test": 4547.924
+   },
+   "windows": {
+    "train": 1133,
+    "val": 493,
+    "test": 990
+   },
+   "units_sha256": "87ae94463becd6320916e50e1a0abc56a6c150178b04206ea75f1648ab463840",
+   "spikes_sha256": "5654756569b0baccdc6821751e29c18a611ca7c75b72fd3d8ec2f89ef2198aa9",
+   "heldout_sha256": "91d6039a01f57163ec02db197e5481ffc170187e262006fa833b26f0cc064633",
+   "splits_sha256": "80db891be6112aed96e52c015464f88c98cbede2cc4dedda5d77af66ff850f8d",
+   "windows_sha256": "9e6479dd298d5ad4593cbfa8108f6b422881c21e7c4de823181fed334ba57d36",
+   "targets": {
+    "wheel_speed": {
+     "windows": {
+      "train": 280,
+      "val": 75,
+      "test": 86
+     },
+     "sha256": "ac83bdf5a5a67add453641fbed9dbfb400fdb59307dd58af4599a43b1ce329b4"
+    },
+    "whisker_motion_energy": {
+     "windows": {
+      "train": 280,
+      "val": 75,
+      "test": 86
+     },
+     "sha256": "dd987b8c2f36df83a58d791671c8b0095b7fb60a6284db0ec2775526ae756dfd"
+    },
+    "left_paw_speed": {
+     "windows": {
+      "train": 280,
+      "val": 75,
+      "test": 86
+     },
+     "sha256": "49a2149d992157fde52f05e2796b8b54a2105b34b046f7aa62c2ae2577a37fb7"
+    },
+    "right_paw_speed": {
+     "windows": {
+      "train": 271,
+      "val": 75,
+      "test": 73
+     },
+     "sha256": "4710aed50423d475391d881b4f7aa6e6547d10cfb6eab001e4e02ed54d65af4a"
+    },
+    "licking_rate": {
+     "windows": {
+      "train": 280,
+      "val": 75,
+      "test": 86
+     },
+     "sha256": "51769d47b690528fa98af32d8d2f1e7714944b73d14cd9694cc8a4d314b3a65f"
+    },
+    "choice": {
+     "windows": {
+      "train": 280,
+      "val": 75,
+      "test": 86
+     },
+     "sha256": "0fa656a721fc8542254a5d1efedded49fda0462da053a04f021260472fa0d6a2"
+    },
+    "stimulus_contrast": {
+     "windows": {
+      "train": 280,
+      "val": 75,
+      "test": 86
+     },
+     "sha256": "f9b6ee419f54a46ec7e9271c51d7985440e781c1f6d67bab976e64f15a7d50e1"
+    },
+    "reward": {
+     "windows": {
+      "train": 280,
+      "val": 75,
+      "test": 86
+     },
+     "sha256": "4738c65f8781bd74ccd5c702392bd9e92d0ae1e5c6335be384992df7be653022"
+    }
+   }
+  },
+  "934dd7a4-fbdc-459c-8830-04fe9033bc28": {
+   "units": 102,
+   "heldout_units": 0,
+   "seconds": {
+    "train": 1181.143,
+    "val": 583.381,
+    "test": 2733.427
+   },
+   "windows": {
+    "train": 931,
+    "val": 448,
+    "test": 900
+   },
+   "units_sha256": "0d221fe01ef7479a108393722778c7472784db385b54421c949792cdb364c618",
+   "spikes_sha256": "3737f9ab32d1b264126f823cd622c2a615d4af8ab1f4766124fbfd4d0b92988a",
+   "heldout_sha256": "91d6039a01f57163ec02db197e5481ffc170187e262006fa833b26f0cc064633",
+   "splits_sha256": "d8a46518b2beeda28a62794423175c24bd9651deac27156c79eb85ba8d37d0c4",
+   "windows_sha256": "1b04a72f05cfa4071d212c00eeace2766bb85a9d2937cf902a36dcd033d641eb",
+   "targets": {
+    "wheel_speed": {
+     "windows": {
+      "train": 260,
+      "val": 127,
+      "test": 240
+     },
+     "sha256": "ff9c06ae2cb0be6039e8c3874a0481d8af1a1e9a5cbc1a2ac4c516666e26674b"
+    },
+    "whisker_motion_energy": {
+     "windows": {
+      "train": 260,
+      "val": 127,
+      "test": 240
+     },
+     "sha256": "d43533e24ea3333fadad26e91d9a876cb77e5f4e8c9230366fa56a0ac5fff736"
+    },
+    "left_paw_speed": {
+     "windows": {
+      "train": 260,
+      "val": 127,
+      "test": 240
+     },
+     "sha256": "fc155efbc4975736684bc222cbc70ca87c19cb0a04b1b3da1566610719a25a41"
+    },
+    "right_paw_speed": {
+     "windows": {
+      "train": 260,
+      "val": 127,
+      "test": 240
+     },
+     "sha256": "f5195e7dffbf9e832c2e5b58e4a3df945cccbc53d0646fb221f5db78a19be1da"
+    },
+    "licking_rate": {
+     "windows": {
+      "train": 260,
+      "val": 127,
+      "test": 240
+     },
+     "sha256": "ea3e09c5745af4b778682bb289a1f541255131280bc732bee83f498d8101cfa2"
+    },
+    "choice": {
+     "windows": {
+      "train": 260,
+      "val": 127,
+      "test": 240
+     },
+     "sha256": "1a7e63c8fd22590b0bd25d327c12140970f26ab2bd4b508ea6e9637327d0f597"
+    },
+    "stimulus_contrast": {
+     "windows": {
+      "train": 260,
+      "val": 127,
+      "test": 240
+     },
+     "sha256": "716d2335ba440ffd3baac76d43ccbe058578f94cf5c9f3bd16c36da1fed3f9e6"
+    },
+    "reward": {
+     "windows": {
+      "train": 260,
+      "val": 127,
+      "test": 240
+     },
+     "sha256": "75ee79186fe90874eea09483b0c0f87f60afa038b80685c1f8e1ddf2db885a6a"
+    }
+   }
+  },
+  "b9c205c3-feac-485b-a89d-afc96d9cb280": {
+   "units": 95,
+   "heldout_units": 0,
+   "seconds": {
+    "train": 1385.864,
+    "val": 655.155,
+    "test": 1504.611
+   },
+   "windows": {
+    "train": 1174,
+    "val": 551,
+    "test": 1121
+   },
+   "units_sha256": "a2ef4a1d44ca0a3865f081a06cd5a907c01bc00f0b0b0285926a977eb03261bd",
+   "spikes_sha256": "8ac423478ae9d1fd62a730a9e3cadd4d97a235139450298e6736012131777b71",
+   "heldout_sha256": "91d6039a01f57163ec02db197e5481ffc170187e262006fa833b26f0cc064633",
+   "splits_sha256": "9f3c033ab7f776e3bf0fdf0b7da0af802b084201c808f0dacab159ce3279d60f",
+   "windows_sha256": "43ff2148dd54cd96c3cc2ffc15439237e36c93342467e487f0052e472a31dddf",
+   "targets": {
+    "wheel_speed": {
+     "windows": {
+      "train": 283,
+      "val": 116,
+      "test": 229
+     },
+     "sha256": "3049ce3eed86d24083624a8c9d6cd4afc8178c63194812d5a23c094a05d28ca3"
+    },
+    "whisker_motion_energy": {
+     "windows": {
+      "train": 283,
+      "val": 116,
+      "test": 229
+     },
+     "sha256": "fb3e0ea3ce1255641e535d5d964b462d21bb4c3a435d47bf4694d49f4aecccd6"
+    },
+    "left_paw_speed": {
+     "windows": {
+      "train": 283,
+      "val": 116,
+      "test": 229
+     },
+     "sha256": "1cac6f2e67134fbb394dddf6ce9e7cbbc3b87c108b458fe36ecc685cd5b04f28"
+    },
+    "right_paw_speed": {
+     "windows": {
+      "train": 283,
+      "val": 116,
+      "test": 229
+     },
+     "sha256": "50ce73e5cd2caaab5a51f922abab3f8e33115cc1e3aab4d399a330637c5d03e8"
+    },
+    "licking_rate": {
+     "windows": {
+      "train": 283,
+      "val": 116,
+      "test": 229
+     },
+     "sha256": "73558412daea5ff5dab9628cbb43a038291b9b9ab12622536966c8ff848ff348"
+    },
+    "choice": {
+     "windows": {
+      "train": 283,
+      "val": 116,
+      "test": 229
+     },
+     "sha256": "9c1f0444b2028d24eb20f77fa7dc9c2f6e8908fce35f8c58c85fdf86111b1df3"
+    },
+    "stimulus_contrast": {
+     "windows": {
+      "train": 283,
+      "val": 116,
+      "test": 229
+     },
+     "sha256": "26bb1e31659a3f8c1eda16d620daca089b41f96484b44eb96e404522de64b664"
+    },
+    "reward": {
+     "windows": {
+      "train": 283,
+      "val": 116,
+      "test": 229
+     },
+     "sha256": "f8fc4a6260e8dd6842d7b1781330cff4d86cae34d791ae580bea68955d1526bf"
+    }
+   }
+  },
+  "c958919c-2e75-435d-845d-5b62190b520e": {
+   "units": 134,
+   "heldout_units": 0,
+   "seconds": {
+    "train": 1816.42,
+    "val": 687.653,
+    "test": 2741.371
+   },
+   "windows": {
+    "train": 1152,
+    "val": 530,
+    "test": 994
+   },
+   "units_sha256": "0a60d518699f7f2d2f256a6bd7a73b80f33031373473e0c125dcf41afd93bc91",
+   "spikes_sha256": "9b275c77dd29da2a82ed76838e494dc28e8971f7549d8185a7f97e5257f3a20a",
+   "heldout_sha256": "91d6039a01f57163ec02db197e5481ffc170187e262006fa833b26f0cc064633",
+   "splits_sha256": "556ce026496576e4a18dcaa4615adea5df8624b2b396a2e8e6978db312adcc48",
+   "windows_sha256": "e8cb2441d9c8a3362d279c67cc3fd79c0d5c89f3e32ae3a6d6d7dba28198bc1f",
+   "targets": {
+    "wheel_speed": {
+     "windows": {
+      "train": 373,
+      "val": 155,
+      "test": 186
+     },
+     "sha256": "6473c4f48172986adeee533a6ba4f4be91399ffbdc048640ec91766c0044dd25"
+    },
+    "whisker_motion_energy": {
+     "windows": {
+      "train": 373,
+      "val": 155,
+      "test": 186
+     },
+     "sha256": "59a363af7c8add1dc50bef8cfb43c9934b3fe19aa3b7cf2549d15648f6bff8b0"
+    },
+    "left_paw_speed": {
+     "windows": {
+      "train": 373,
+      "val": 155,
+      "test": 186
+     },
+     "sha256": "c2039ca314aac445c018f1c51994be0a8fbdd1d4a27ded814639e62f7b8983f8"
+    },
+    "right_paw_speed": {
+     "windows": {
+      "train": 373,
+      "val": 155,
+      "test": 186
+     },
+     "sha256": "a52b33670c3d7ace5b62c89669906770c7faf79496e995837914d28f9d6e85b3"
+    },
+    "licking_rate": {
+     "windows": {
+      "train": 373,
+      "val": 155,
+      "test": 186
+     },
+     "sha256": "626f277beeece43598feb990cbdaef39bb50348d9f44958890feea9441acc4e1"
+    },
+    "choice": {
+     "windows": {
+      "train": 373,
+      "val": 155,
+      "test": 186
+     },
+     "sha256": "639f1dec81ae9387fe80f9b7e13afa4879e9afd20aaf43df62217e007b50d286"
+    },
+    "stimulus_contrast": {
+     "windows": {
+      "train": 373,
+      "val": 155,
+      "test": 186
+     },
+     "sha256": "150b4ae2a7faff739550212965919e93450bf4e11d84012676d163377513b487"
+    },
+    "reward": {
+     "windows": {
+      "train": 373,
+      "val": 155,
+      "test": 186
+     },
+     "sha256": "0f27dd098742fbb395d9402a24fa9176f35051c812fc2b2e1e8ec7e4a1097ea4"
+    }
+   }
+  },
+  "d0c91c3c-8cbb-4929-8657-31f18bffc294": {
+   "units": 54,
+   "heldout_units": 0,
+   "seconds": {
+    "train": 1644.155,
+    "val": 705.96,
+    "test": 2824.098
+   },
+   "windows": {
+    "train": 949,
+    "val": 461,
+    "test": 928
+   },
+   "units_sha256": "8e36d936da37d8bae01e43a017dd5c0ba550b94ce97f393af89e63236c150c76",
+   "spikes_sha256": "c0d62099ce00c83ed3ff25686c8da2af4a43c78b00fa8ece7dd478dfecaeb428",
+   "heldout_sha256": "91d6039a01f57163ec02db197e5481ffc170187e262006fa833b26f0cc064633",
+   "splits_sha256": "12d7005516e0fe50e9489eeae5fe413673f665c6cb7f077de7bc8970884664e5",
+   "windows_sha256": "01048985f5ad4a9f57e0192e841589681ccc08567f5c920c0b700061056226f0",
+   "targets": {
+    "wheel_speed": {
+     "windows": {
+      "train": 295,
+      "val": 146,
+      "test": 274
+     },
+     "sha256": "78308f8bc5fd04fac6917d67368e011c7e9bd295554e6d0e5a61c78c11d3859d"
+    },
+    "whisker_motion_energy": {
+     "windows": {
+      "train": 295,
+      "val": 146,
+      "test": 271
+     },
+     "sha256": "ebc0b23df01f4043632b7c31457b467918fcd0f42998180d7c902d20d25f14ef"
+    },
+    "left_paw_speed": {
+     "windows": {
+      "train": 295,
+      "val": 146,
+      "test": 271
+     },
+     "sha256": "251d23b7e4dac20cc9ea9c6be0a61b001405b1a40ac3586121ceebe60a2ac202"
+    },
+    "right_paw_speed": {
+     "windows": {
+      "train": 295,
+      "val": 146,
+      "test": 271
+     },
+     "sha256": "017151e89a2c2cd334ce6a61a35240ccedb24249d304a0aceada736ab0735c63"
+    },
+    "licking_rate": {
+     "windows": {
+      "train": 295,
+      "val": 146,
+      "test": 271
+     },
+     "sha256": "a0cbc340823dfdb42ed13cf09862325c71e8ff9c5698d9c757aa25a7d3c19e49"
+    },
+    "choice": {
+     "windows": {
+      "train": 295,
+      "val": 146,
+      "test": 274
+     },
+     "sha256": "5bd1fe8ff561d8164f9df5d16d32c160d926e88cac79b2e97ec98d6b6902baef"
+    },
+    "stimulus_contrast": {
+     "windows": {
+      "train": 295,
+      "val": 146,
+      "test": 274
+     },
+     "sha256": "741315ae7710e295a7a09f8d114da55c367037046c7d7d11ade32436a53d06af"
+    },
+    "reward": {
+     "windows": {
+      "train": 295,
+      "val": 146,
+      "test": 274
+     },
+     "sha256": "f1746cd753211f256430aed3c69b6c5a78705b9ee4a2df29b5ae482854812b4f"
+    }
+   }
+  },
+  "dc21e80d-97d7-44ca-a729-a8e3f9b14305": {
+   "units": 33,
+   "heldout_units": 0,
+   "seconds": {
+    "train": 1841.966,
+    "val": 1015.455,
+    "test": 3590.2
+   },
+   "windows": {
+    "train": 930,
+    "val": 441,
+    "test": 880
+   },
+   "units_sha256": "79bd3f59d4505f78fadc17fee1e9118e7f047b598422b8274b47a7f1d819c313",
+   "spikes_sha256": "f25d95fc5fa8f9a3f060a6e1aa6d24b15b31eb8ad6cffe923124c148f778dd38",
+   "heldout_sha256": "91d6039a01f57163ec02db197e5481ffc170187e262006fa833b26f0cc064633",
+   "splits_sha256": "6b1e7d1d45bb0617fb09ac0f46d7922d1a7929d042a2f3771cc616b0b9638050",
+   "windows_sha256": "830d3e2779368833b660c1760e8d15704b91c0c3521f766a3240a8345a7d2247",
+   "targets": {
+    "wheel_speed": {
+     "windows": {
+      "train": 310,
+      "val": 140,
+      "test": 276
+     },
+     "sha256": "bf5613dae0f33e5a9920958a0e4ab823dc7f6bf4977384d91005cf7f4a71bad1"
+    },
+    "whisker_motion_energy": {
+     "windows": {
+      "train": 310,
+      "val": 140,
+      "test": 276
+     },
+     "sha256": "59416f5fae533c7db61f1c35f12a8cbea99e49b8d1c58b128085c5ebbe61b830"
+    },
+    "left_paw_speed": {
+     "windows": {
+      "train": 310,
+      "val": 140,
+      "test": 276
+     },
+     "sha256": "5644953fbd82a0163f06694eba683f14711b854fca20e89df2319a3f0de977c0"
+    },
+    "right_paw_speed": {
+     "windows": {
+      "train": 310,
+      "val": 140,
+      "test": 276
+     },
+     "sha256": "a9084031c1076bdb2f8355ebbb020b999f4fe0f6ac39dd821989216dd26a2e12"
+    },
+    "licking_rate": {
+     "windows": {
+      "train": 310,
+      "val": 140,
+      "test": 276
+     },
+     "sha256": "5a0619b6ed890f59f4011937324b9aeb547c897d6771f9dde7a107d3054a3df8"
+    },
+    "choice": {
+     "windows": {
+      "train": 310,
+      "val": 140,
+      "test": 276
+     },
+     "sha256": "4000ac2d743d35f3dc83cf915bb6cc1fb2a17ebfc4c04f29c47eacc4040cec3b"
+    },
+    "stimulus_contrast": {
+     "windows": {
+      "train": 310,
+      "val": 140,
+      "test": 276
+     },
+     "sha256": "c2f5d9884ba93848d815ba6ab11f0ece425a370ee2f24b4e7e1cce4ad19ceed8"
+    },
+    "reward": {
+     "windows": {
+      "train": 310,
+      "val": 140,
+      "test": 276
+     },
+     "sha256": "57d8d1329540396170ae5e5f9b9d87c5dfd0856730d67f9d8df195433f4fd922"
+    }
+   }
+  },
+  "e1931de1-cf7b-49af-af33-2ade15e8abe7": {
+   "units": 166,
+   "heldout_units": 0,
+   "seconds": {
+    "train": 1328.769,
+    "val": 668.088,
+    "test": 1621.87
+   },
+   "windows": {
+    "train": 1053,
+    "val": 500,
+    "test": 982
+   },
+   "units_sha256": "13fba6d20b24275080ad76a529305bb40bec7ba5dbcefddf596c751fff4c7b9a",
+   "spikes_sha256": "65ac712bfe3af675a680726a807ec1104f1b971e524d70c9a5b3407663012ccb",
+   "heldout_sha256": "91d6039a01f57163ec02db197e5481ffc170187e262006fa833b26f0cc064633",
+   "splits_sha256": "4e7092f4d5d38bca4625d009a611e35346d4d2dbb499e899b6cb0f301d7d28c0",
+   "windows_sha256": "25134782372287597d6c65aa8a2db6af40d1c1140daaa7d346195076852868b5",
+   "targets": {
+    "wheel_speed": {
+     "windows": {
+      "train": 296,
+      "val": 134,
+      "test": 218
+     },
+     "sha256": "98bf0f661098d62af7c0b55d7bd8a8820ab954d9668a27788c8dae6bd7d41a49"
+    },
+    "whisker_motion_energy": {
+     "windows": {
+      "train": 296,
+      "val": 134,
+      "test": 218
+     },
+     "sha256": "fd6c57cb803eb9ebd0c9178111605fd94c320198e2ce3b221ee9230af9c4f763"
+    },
+    "left_paw_speed": {
+     "windows": {
+      "train": 296,
+      "val": 134,
+      "test": 218
+     },
+     "sha256": "8afc3e60c8e814d49007bb0f14214a591acf9b9e4ad8f3c33ceee4fb3ea311f1"
+    },
+    "right_paw_speed": {
+     "windows": {
+      "train": 296,
+      "val": 134,
+      "test": 217
+     },
+     "sha256": "2be8fe27331ab404ba039a9ab00ac67ab12de3775dbbd735a26a011414489814"
+    },
+    "licking_rate": {
+     "windows": {
+      "train": 296,
+      "val": 134,
+      "test": 218
+     },
+     "sha256": "d988223a71ce4006b06e2e3605b3fee2bef85995c9d5c9e652f72bd74c8727fd"
+    },
+    "choice": {
+     "windows": {
+      "train": 296,
+      "val": 134,
+      "test": 218
+     },
+     "sha256": "486ed2c1d9f30a616b0c8f82abf1d786e30787124006c6a7460888b3b4dbe778"
+    },
+    "stimulus_contrast": {
+     "windows": {
+      "train": 296,
+      "val": 134,
+      "test": 218
+     },
+     "sha256": "28e6a6ccdf8c4cc081a6698152bbac72b7b557fc6fbe6eca7d002e67094d5512"
+    },
+    "reward": {
+     "windows": {
+      "train": 296,
+      "val": 134,
+      "test": 218
+     },
+     "sha256": "e64e1e4c3db1e6d8251c0147e398a058eb27ac1978d8c4bfb6ff234fa42eb79e"
+    }
+   }
+  },
+  "f4eb56a4-8bf8-4bbc-a8f3-6e6535134bad": {
+   "units": 55,
+   "heldout_units": 0,
+   "seconds": {
+    "train": 1776.229,
+    "val": 556.046,
+    "test": 2487.974
+   },
+   "windows": {
+    "train": 726,
+    "val": 316,
+    "test": 633
+   },
+   "units_sha256": "e25344bcc6b86312083e29b79f6dbb3185a9b2de8f57c85feefded4f38bc6bb4",
+   "spikes_sha256": "4dd3900807ab9ae3c86ee0a5c3a48b7d4f7e8274232bafacba837e4009fb2ec0",
+   "heldout_sha256": "91d6039a01f57163ec02db197e5481ffc170187e262006fa833b26f0cc064633",
+   "splits_sha256": "e6cf98a1356591fa76b476caf0aa8f878cce28aacd9f1acf8c014d9a19b61284",
+   "windows_sha256": "03508cac8d2dc994bed315190c75f3b401173efc3eb3a3fd8b3594dbab4d1b12",
+   "targets": {
+    "wheel_speed": {
+     "windows": {
+      "train": 223,
+      "val": 73,
+      "test": 137
+     },
+     "sha256": "ce7507187e4fa1b4a228c41e0739d206ae9fd41f009814acea4d7768329aa87f"
+    },
+    "whisker_motion_energy": {
+     "windows": {
+      "train": 223,
+      "val": 73,
+      "test": 137
+     },
+     "sha256": "6b6676d089418f9f1b18e1893682fcea073d6576e9cef69063a987d3e6efc8ff"
+    },
+    "left_paw_speed": {
+     "windows": {
+      "train": 223,
+      "val": 73,
+      "test": 137
+     },
+     "sha256": "1098cc463cb1c0a260bf450f59990a0924d47328de1434c2a7c6b7f5cf9d8456"
+    },
+    "right_paw_speed": {
+     "windows": {
+      "train": 207,
+      "val": 66,
+      "test": 135
+     },
+     "sha256": "ebb2921ed2da236fd679d8b02cbc370fcbb42502f89770a2bc419c82a1c1c78b"
+    },
+    "licking_rate": {
+     "windows": {
+      "train": 223,
+      "val": 73,
+      "test": 137
+     },
+     "sha256": "f0c4cd854538fc6cb2dc94e8795a5cb49d58bfed8be7f7478dd21ef630ba2f30"
+    },
+    "choice": {
+     "windows": {
+      "train": 223,
+      "val": 73,
+      "test": 137
+     },
+     "sha256": "e5e38bf81c85e75e64b8ca4ee90bf04eb829a11cc63639f2c5b2fe5fe4be378c"
+    },
+    "stimulus_contrast": {
+     "windows": {
+      "train": 223,
+      "val": 73,
+      "test": 137
+     },
+     "sha256": "b4a749d1c35aee679d1b07f04e2cd49437ee81c09d9ef16350b06fdc045b19a7"
+    },
+    "reward": {
+     "windows": {
+      "train": 223,
+      "val": 73,
+      "test": 137
+     },
+     "sha256": "615acc3974dba0024cc04a67b44635847ae4f740ffa58cfc98d7f88b10d28e19"
+    }
+   }
+  },
+  "f56194bc-8215-4ae8-bc6a-89781ad8e050": {
+   "units": 248,
+   "heldout_units": 0,
+   "seconds": {
+    "train": 1724.411,
+    "val": 640.022,
+    "test": 2756.671
+   },
+   "windows": {
+    "train": 1024,
+    "val": 480,
+    "test": 884
+   },
+   "units_sha256": "70b6f6daf5b49d9414d52044212bc90276f85fcbafcb0f675190d8589f7347a0",
+   "spikes_sha256": "1ff9169f387725099b30108d85fd2aca7952d368d809c1384c852f02e0d8afe3",
+   "heldout_sha256": "91d6039a01f57163ec02db197e5481ffc170187e262006fa833b26f0cc064633",
+   "splits_sha256": "58afa9c1fd4bb6e48ad17692054d350dd855ea5983716b36cba00329b83efc51",
+   "windows_sha256": "90581b603c14b86ed17336eca28d37698ac1fa6fff7e89ca2a6886a36147d019",
+   "targets": {
+    "wheel_speed": {
+     "windows": {
+      "train": 329,
+      "val": 138,
+      "test": 151
+     },
+     "sha256": "34b9f5dafcba19036b626b07880a2ee03f426f65de7cd221db6abdd4cd5a3105"
+    },
+    "whisker_motion_energy": {
+     "windows": {
+      "train": 329,
+      "val": 138,
+      "test": 151
+     },
+     "sha256": "27d53fbabc7bae9ec345cf0985486b86002b23fc14d9c20749897eb279ca2a68"
+    },
+    "left_paw_speed": {
+     "windows": {
+      "train": 329,
+      "val": 138,
+      "test": 151
+     },
+     "sha256": "e537af634d77e5a3374a89d1c2dd5295b84a112510421a95fb70e99f2a8346f8"
+    },
+    "right_paw_speed": {
+     "windows": {
+      "train": 329,
+      "val": 138,
+      "test": 151
+     },
+     "sha256": "2f423c4c2cee2cd96839d5cde025e93a31949606552034c6774df552eb846157"
+    },
+    "licking_rate": {
+     "windows": {
+      "train": 329,
+      "val": 138,
+      "test": 151
+     },
+     "sha256": "8a9db8f157730b6579ba14897cd961b19fb5959ab55df74aa5d6090534a5e56d"
+    },
+    "choice": {
+     "windows": {
+      "train": 329,
+      "val": 138,
+      "test": 151
+     },
+     "sha256": "a4573d2b3bc0eb2fdb6ad6d75f2d7ad7d164cf51037b3876fcf91b94bc282080"
+    },
+    "stimulus_contrast": {
+     "windows": {
+      "train": 329,
+      "val": 138,
+      "test": 151
+     },
+     "sha256": "18c7b1cf1d52e56bca0f48e72b2f744f7940ffba7545da21670ff0548cd85096"
+    },
+    "reward": {
+     "windows": {
+      "train": 329,
+      "val": 138,
+      "test": 151
+     },
+     "sha256": "a9d2f0668151dd6926bf026ad490141ae9c76f8058b4478629dc84db62fc886b"
+    }
+   }
+  },
+  "fe1fd79f-b051-411f-a0a9-2530a02cc78d": {
+   "units": 127,
+   "heldout_units": 0,
+   "seconds": {
+    "train": 1077.875,
+    "val": 509.067,
+    "test": 2528.971
+   },
+   "windows": {
+    "train": 901,
+    "val": 430,
+    "test": 852
+   },
+   "units_sha256": "922eadd48b1883fd8c9401e60065d28e64924218867f86a6b0a9271da8b1c768",
+   "spikes_sha256": "69f8c5603e02096556f47c90e74a7b561225d6f7a0c4ac716e2f76e0b3800dd5",
+   "heldout_sha256": "91d6039a01f57163ec02db197e5481ffc170187e262006fa833b26f0cc064633",
+   "splits_sha256": "e04e55711e30594ed0ef58b3b9bfd9efcc91d3252f53763d201af49c0709b125",
+   "windows_sha256": "b16d68569f65852a50db27667ff9282654953a7c0b677fc12576a432596a26dd",
+   "targets": {
+    "wheel_speed": {
+     "windows": {
+      "train": 229,
+      "val": 108,
+      "test": 185
+     },
+     "sha256": "076d47668e3bfd7ccb331e0e7ef57d12c960de34c2f1450d7603d27682ea4934"
+    },
+    "whisker_motion_energy": {
+     "windows": {
+      "train": 229,
+      "val": 108,
+      "test": 185
+     },
+     "sha256": "1494ed698e2b779f56435c7c5a6126f3460a7919e2dcc821e67ea945df415f56"
+    },
+    "left_paw_speed": {
+     "windows": {
+      "train": 229,
+      "val": 108,
+      "test": 185
+     },
+     "sha256": "3622428fa551c178ec1e51a89b39025fc8cbdbc40f317b3fd8d82ba14b5bb2a9"
+    },
+    "right_paw_speed": {
+     "windows": {
+      "train": 229,
+      "val": 108,
+      "test": 185
+     },
+     "sha256": "bbdd4d60675b7b3617d332239b98b35e7cbb2289748d28c25dcb7f4d75aa0765"
+    },
+    "licking_rate": {
+     "windows": {
+      "train": 229,
+      "val": 108,
+      "test": 185
+     },
+     "sha256": "3622bb3547cc1f73ad9a472dc72d19d915e8119c676c781a4bb2ae220e22b400"
+    },
+    "choice": {
+     "windows": {
+      "train": 229,
+      "val": 108,
+      "test": 185
+     },
+     "sha256": "ec79291bd9177440e82b70847e0541216e5da9460c92dea383ff946d41c7432b"
+    },
+    "stimulus_contrast": {
+     "windows": {
+      "train": 229,
+      "val": 108,
+      "test": 185
+     },
+     "sha256": "ea0ff47d56e1b24dd0339ee4cdb377408226a47a22fa2bc326db4167a15af729"
+    },
+    "reward": {
+     "windows": {
+      "train": 229,
+      "val": 108,
+      "test": 185
+     },
+     "sha256": "0e9fe8fbaa3a1b35de502f746fd9e2f04ef61c42c16f97df92b645791267572e"
+    }
+   }
+  }
+ }
+}

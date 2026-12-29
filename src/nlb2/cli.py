@@ -11,6 +11,7 @@ import sys
 
 import yaml
 
+from nlb2.bench.cli import add_commands as add_bench_commands
 from nlb2.config import ExperimentConfig, load_experiment_config
 from nlb2.data import available_datasets, build_dataset_config, download, verify
 from nlb2.data.recipe import plan
@@ -70,6 +71,8 @@ def build_parser() -> argparse.ArgumentParser:
     check.add_argument("-c", "--config", type=Path, help="download YAML (default: one session per dataset)")
     check.add_argument("--cache", type=Path, help="override NLB2_DATA_CACHE")
     check.set_defaults(handler=verify_command)
+
+    add_bench_commands(subparsers)
 
     run_parser = subparsers.add_parser(
         "run",

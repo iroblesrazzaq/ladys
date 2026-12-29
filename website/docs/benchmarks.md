@@ -1,0 +1,56 @@
+# Benchmark Standards
+
+A **standard** is a YAML file that fixes one benchmark: the sessions, units, splits,
+windows, held-out neurons and targets. All shipped standards are drafts (`v1-draft`)
+and can still change.
+
+```bash
+nlb2 bench list
+nlb2 bench check ibl-cosmooth-v1-draft --jobs 8
+```
+
+`check` downloads each recording if it is not in the cache. It then compares the splits
+with the lock file.
+
+```python
+from nlb2.bench import load_standard, prepare
+
+standard = load_standard("ibl-cosmooth-v1-draft")
+session = prepare(standard, standard.session_ids()[0])
+starts, scored = session.windows["train"]
+counts = session.counts(starts)  # (window, bin, unit)
+```
+
+## Change a standard
+
+Copy the YAML file, edit it, and give its path to `nlb2 bench check`. A changed standard is
+reported as `custom (name)`, so its scores cannot pass as official scores.
+
+Split rules:
+
+| Rule | Behavior |
+| --- | --- |
+| `chronological` | One train, validation and test period. Fractions count task time, not clock time. |
+| `interleaved` | Fixed-length chunks that repeat a pattern. |
+| `blockwise` | A chronological split inside every block, such as a stimulus block. |
+
+Each rule keeps `gap_s` seconds between data of different splits.
+
+## Add a dataset
+
+1. Add its files to the catalog in `nlb2/data/catalogs`.
+2. Write a connector in `nlb2/bench/connectors`. It needs `VERSION` and
+   `load(paths, keep)`, and returns a `torch_brain` `Data` object.
+3. Write a YAML standard that names its intervals and signals.
+
+`nlb2.bench.contract` lists the required fields. NLB2 checks them each time it loads a
+recording, and one error lists every broken rule.
+
+## What has a version
+
+| Part | How it is fixed |
+| --- | --- |
+| Source files | Checksums in the catalog |
+| Connector | `VERSION`; increase it when the output changes |
+| Standard | Name and hash. Never edit a released standard: make a new name |
+| Splits, windows, held-out units | Lock file next to the standard, compared on every run |

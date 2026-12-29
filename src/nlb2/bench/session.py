@@ -1,0 +1,182 @@
+"""Apply a standard to one session: units, splits, neuron mask, windows and targets."""
+
+import operator
+from dataclasses import dataclass
+
+import numpy as np
+
+from nlb2.data import splits as rules
+
+from .connectors import load_session
+from .standard import FILTER, Standard
+
+OPERATORS = {"==": operator.eq, ">=": operator.ge, "<=": operator.le, ">": operator.gt, "<": operator.lt}
+MAX_SAMPLE_GAP_S = 0.1  # Do not interpolate a signal across a longer gap.
+
+
+@dataclass(frozen=True)
+class TargetData:
+    """Windows of one target in one split. ``valid`` marks the values to fit and score."""
+
+    starts: np.ndarray  # (window,)
+    values: np.ndarray  # (window, bin) for a signal, (window,) for a label
+    valid: np.ndarray  # Same shape as values
+
+
+@dataclass(frozen=True)
+class Session:
+    data: object
+    standard: Standard
+    splits: dict  # {"train", "val", "test"}: (n, 2) seconds
+    windows: dict  # {"train", "val", "test"}: (starts, scored mask). Each bin is scored once.
+    heldout: np.ndarray  # Boolean mask over units. All False for decoding.
+
+    def counts(self, starts):
+        """Spike counts as (window, bin, unit) for windows that start at ``starts``."""
+        w = self.standard.windows
+        times, units = self.data.spikes.timestamps, self.data.spikes.unit_index
+        out = np.zeros((len(starts), w.bins, len(self.data.units)), dtype=np.float32)
+        first = np.searchsorted(times, starts)
+        last = np.searchsorted(times, starts + w.length_s)
+        for i, (a, b) in enumerate(zip(first, last)):
+            bins = np.minimum(((times[a:b] - starts[i]) / w.dt).astype(int), w.bins - 1)
+            np.add.at(out[i], (bins, units[a:b]), 1)
+        return out
+
+    def missing(self, name):
+        """True if this session has no such signal and the standard allows that."""
+        target = self.standard.targets[name]
+        absent = target.signal is not None and target.signal not in self.data.signals.keys()
+        if absent and target.required:
+            raise ValueError(f"{self.data.source.session_id} has no signal {target.signal!r}")
+        return absent
+
+    def target(self, name, split):
+        """Return the windows and values of one target in one split."""
+        target, w = self.standard.targets[name], self.standard.windows
+        if target.align is None:
+            starts, valid = self.windows[split]
+        else:
+            table, event = target.align.split(".")
+            table = _intervals(self.data, table)
+            starts = _field(table, event) + target.offset_s
+            use = table.valid & np.isfinite(starts)
+            use[use] = _inside(starts[use], w.length_s, self.splits[split])
+            starts, valid = starts[use], np.ones((use.sum(), w.bins), dtype=bool)
+        if target.label:
+            labels = _field(table, target.label.split(".")[1])[use]
+            return TargetData(starts, labels, np.isfinite(labels))
+        read = _events if target.metric == "poisson_d2" else _sample
+        info = self.data.signal_info
+        stamp = str(info.timestamp[list(info.name).index(target.signal)])
+        values, good = read(getattr(self.data.signals, target.signal), stamp, starts, w.bins, w.dt)
+        valid = valid & good
+        some = valid.any(axis=1)
+        return TargetData(starts[some], values[some], valid[some])
+
+
+def prepare(standard, session_id=None, *, data=None, cache=None):
+    """Load one session (or take ``data`` that follows the contract) and apply a standard."""
+    if data is None:
+        data = load_session(standard.dataset, session_id, lambda d: keep_units(d, standard), cache)
+    elif not keep_units(data, standard).all():
+        raise ValueError("The data still has units that the standard filters out. Use keep_units first")
+    rule = standard.split
+    by = _valid(data, rule.by)
+    span = data.recording.start[0], data.recording.end[-1]
+    if rule.rule == "chronological":
+        splits = rules.chronological(span, by, rule.fractions, rule.gap_s)
+    elif rule.rule == "interleaved":
+        splits = rules.interleaved(span, by, rule.chunk_s, rule.gap_s, rule.pattern)
+    else:
+        splits = rules.blockwise(by, rule.fractions, rule.gap_s)
+    recording = np.column_stack([data.recording.start, data.recording.end])
+    splits = {k: rules.intersect(v, recording) for k, v in splits.items()}
+
+    w = standard.windows
+    within = _valid(data, w.within)
+    windows = {k: rules.eval_windows(rules.intersect(within, v), w.bins, w.dt) for k, v in splits.items()}
+    for name, (starts, _) in windows.items():
+        if not len(starts):
+            raise ValueError(f"{data.source.session_id} has no {name} window")
+    heldout = np.zeros(len(data.units), dtype=bool)
+    if standard.heldout_fraction:
+        heldout = rules.heldout_mask(data.units.id, standard.heldout_fraction)
+    return Session(data, standard, splits, windows, heldout)
+
+
+def keep_units(data, standard):
+    """Boolean mask of the units that pass the filters of a standard."""
+    mask = np.ones(len(data.units), dtype=bool)
+    for text in standard.units.filters:
+        field, compare, value = FILTER.match(text).groups()
+        column = _field(data.units, field)
+        mask &= OPERATORS[compare](column, float(value) if np.issubdtype(column.dtype, np.number) else value)
+    if standard.units.drop_failed_probes and len(data.probe_invalid):
+        bad = data.probe_invalid
+        by = _valid(data, standard.split.by)
+        failed = [p for a, b, p in zip(bad.start, bad.end, bad.probe_id) if len(rules.intersect([[a, b]], by))]
+        mask &= ~np.isin(data.units.probe_id, failed)
+    return mask
+
+
+def _intervals(data, name):
+    if name not in data.intervals.keys():
+        raise ValueError(f"{data.source.dataset} has no intervals named {name!r}")
+    return getattr(data.intervals, name)
+
+
+def _field(table, name):
+    if name not in table.keys():
+        raise ValueError(f"No field {name!r}. Choose from {sorted(table.keys())}")
+    return getattr(table, name)
+
+
+def _valid(data, name):
+    x = _intervals(data, name)
+    return np.column_stack([x.start[x.valid], x.end[x.valid]])
+
+
+def _inside(starts, length, split):
+    i = np.searchsorted(split[:, 0], starts, side="right") - 1
+    return (i >= 0) & (starts + length <= split[np.maximum(i, 0), 1])
+
+
+def _events(signal, stamp, starts, bins, dt):
+    """Return the number of events in each bin of a signal that holds events per second."""
+    per_bin = getattr(signal, "sampling_rate", 0) * dt
+    parts = round(per_bin)
+    if parts < 1 or not np.isclose(parts, per_bin):
+        raise ValueError("To count events, a bin must be a whole number of samples of the signal")
+    rate, valid = _sample(signal, stamp, starts, bins * parts, dt / parts)
+    count = np.round(rate * dt / parts).reshape(len(starts), bins, parts).sum(axis=2)
+    return count, valid.reshape(len(starts), bins, parts).all(axis=2)
+
+
+def _sample(signal, stamp, starts, bins, dt):
+    """Return one value and one validity flag for each bin.
+
+    A signal sampled once per bin gives the sample that falls in the bin, as in
+    BrainWideBench. Any other signal is interpolated linearly at the bin center. ``stamp``
+    says what a timestamp means: an instant, or the start or end of a source bin.
+    """
+    times = signal.timestamps
+    if stamp == "end":
+        times = times - 1 / signal.sampling_rate
+    if np.isclose(getattr(signal, "sampling_rate", 0) * dt, 1):
+        first = np.ceil((starts - times[0]) / dt - 1e-9).astype(int)
+        index = first[:, None] + np.arange(bins)
+        inside = (index >= 0) & (index < len(times))
+        index = np.where(inside, index, 0)
+        valid = inside & signal.valid[index]
+        return np.where(valid, signal.value[index], 0.0), valid
+    if stamp != "instant":
+        times = times + 0.5 / signal.sampling_rate
+    centers = starts[:, None] + (np.arange(bins) + 0.5) * dt
+    right = np.clip(np.searchsorted(times, centers, side="right"), 1, len(times) - 1)
+    left = right - 1
+    valid = (centers >= times[left]) & (centers <= times[right]) & signal.valid[left] & signal.valid[right]
+    valid &= times[right] - times[left] <= MAX_SAMPLE_GAP_S
+    share = (centers - times[left]) / (times[right] - times[left])
+    a, b = (np.where(valid, signal.value[i], 0.0) for i in (left, right))
+    return a + share * (b - a), valid

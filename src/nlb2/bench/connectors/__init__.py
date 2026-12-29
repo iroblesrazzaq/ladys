@@ -1,0 +1,25 @@
+"""Connectors turn the source files of one session into data that follows the contract.
+
+To add a dataset, write a module with ``VERSION`` and ``load(paths, keep)`` and add it here.
+``keep`` receives the data without spikes and returns a boolean mask over units, so that
+only the needed spikes are read. Increase ``VERSION`` when the output changes.
+"""
+
+from nlb2.data._catalog import catalog
+from nlb2.data.transfer import download
+
+from ..contract import check
+from . import ibl_bwb
+
+CONNECTORS = {"ibl_bwb": ibl_bwb}
+
+
+def load_session(dataset, session_id, keep=None, cache=None):
+    """Download if needed, verify the source checksums, load and check one session."""
+    if dataset not in CONNECTORS:
+        raise ValueError(f"No connector for {dataset!r}. Choose from {sorted(CONNECTORS)}")
+    paths = download(catalog(dataset).files([session_id]), cache=cache)
+    data = check(CONNECTORS[dataset].load(paths, keep))
+    if data.source.session_id != session_id:
+        raise ValueError(f"The file for {session_id} contains session {data.source.session_id}")
+    return data

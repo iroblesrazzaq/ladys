@@ -1,0 +1,29 @@
+# Decode behavior from a frozen representation. Splits and targets follow BrainWideBench TS1.
+name: ibl-decoding-v1-draft
+task: decoding
+dataset: ibl_bwb
+sessions: eval
+
+units:
+  filters: [label == 1, firing_rate > 1]
+
+split:
+  rule: chronological
+  by: task  # Fractions count this time, not clock time.
+  fractions: [0.4, 0.2, 0.4]
+  gap_s: 20
+
+windows:
+  within: task
+  length_s: 1.0
+  bin_ms: 20
+
+targets:
+  wheel_speed: {signal: wheel_speed, align: trials.movement_onset_time, metric: r2}
+  whisker_motion_energy: {signal: whisker_motion_energy, align: trials.movement_onset_time, metric: r2}
+  left_paw_speed: {signal: left_paw_speed, align: trials.movement_onset_time, metric: r2}
+  right_paw_speed: {signal: right_paw_speed, align: trials.movement_onset_time, metric: r2}
+  licking_rate: {signal: licking_rate, align: trials.feedback_time, metric: poisson_d2}
+  choice: {label: trials.choice, align: trials.movement_onset_time, offset_s: -1.0, metric: balanced_accuracy}
+  stimulus_contrast: {label: trials.stimulus_contrast, align: trials.stim_on_time, offset_s: -0.9, metric: balanced_accuracy}
+  reward: {label: trials.reward, align: trials.feedback_time, metric: balanced_accuracy}

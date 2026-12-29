@@ -78,6 +78,7 @@ benchmarks, and prepared Allen VCN or CTD datasets.
 | Search hyperparameters with Ray Tune | `nlb2 tune -c study.yaml` |
 | Continue an interrupted tuning study | `nlb2 tune --resume-from studies/my_study` |
 | Download and prepare NLB validation data | `nlb2 prepare-nlb --datasets mc_maze --splits val --bin-sizes-ms 5 --download` |
+| Check the splits of an NLB2 benchmark standard | `nlb2 bench check ibl-cosmooth-v1-draft` |
 | Score saved NLB predictions | `nlb2 score-nlb --run-dir runs/my_nlb_run` |
 
 Use `nlb2 --help` or `nlb2 <command> --help` for options. Tuning supports random
@@ -128,5 +129,6 @@ Set `NLB2_DATA_CACHE` to override `~/.cache/nlb2`. Rerun to resume. Run `nlb2 da
 
 - [Lorenz tutorial](tutorials/lorenz.ipynb): configure an experiment, train a model,
   and plot learning curves and reconstructed activity.
+- [Benchmark standards](website/docs/benchmarks.md): splits, scores and versions, and how to add a dataset.
 - [Documentation](https://zkunkworks.com/nlb2/): model reference, configuration,
   and hyperparameter tuning.
