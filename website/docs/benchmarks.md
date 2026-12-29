@@ -21,9 +21,48 @@ starts, scored = session.windows["train"]
 counts = session.counts(starts)  # (window, bin, unit)
 ```
 
+## Run a baseline
+
+The scores and decoders are in `nlb2.bench.scoring`. They read the standards, but the
+standards do not depend on them. The scoring rules are not final.
+
+```bash
+nlb2 bench run ibl-cosmooth-v1-draft --baseline smoothing -o runs/ibl_smoothing --device cuda
+```
+
+`run` downloads each recording if it is not in the cache. It writes:
+
+- `run.json`: the standard with all its settings and hash, the baseline, and the code version.
+- One JSON file for each session. These files are the main result.
+- `summary.json`: the mean, median and range over sessions.
+
+Start the same command again to continue an interrupted run.
+
+| Task | Readout | Score |
+| --- | --- | --- |
+| Co-smoothing | None for a model that gives its own rates; else Poisson regression to the held-out units | Bits per spike |
+| Decoding, signal | Ridge regression | R² |
+| Decoding, event counts | Poisson regression | Poisson D² |
+| Decoding, label | Ridge on one-hot labels with equal class weight | Balanced accuracy |
+
+The readout fits on the train split. The validation split chooses the settings. The test
+split only gives the score.
+
+## Score your own model
+
+```python
+from nlb2.bench.scoring.evaluate import evaluate
+
+scores = evaluate(session, {"my model": encode})
+```
+
+`nlb2.bench.scoring.evaluate` describes what `encode` gets and returns. A model trains on all
+units of the train split. In co-smoothing it then gets only the held-in units. Train your
+model only on time in `session.splits["train"]`.
+
 ## Change a standard
 
-Copy the YAML file, edit it, and give its path to `nlb2 bench check`. A changed standard is
+Copy the YAML file, edit it, and give its path to `nlb2 bench check` or `run`. A changed standard is
 reported as `custom (name)`, so its scores cannot pass as official scores.
 
 A target says what to decode and when. It does not say how to score it:
