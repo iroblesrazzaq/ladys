@@ -14,9 +14,11 @@ from nlb2.data._catalog import catalog
 from nlb2.data.transfer import download
 
 from ..contract import check
-from . import allen_vcn, ibl_bwb, nlb
+from . import allen_vcn, falcon, ibl_bwb, nlb
 
-CONNECTORS = {"allen_vcn": allen_vcn, "ibl_bwb": ibl_bwb, "nlb": nlb}
+CONNECTORS = {
+    "allen_vcn": allen_vcn, "falcon_m1": falcon, "falcon_m2": falcon, "ibl_bwb": ibl_bwb, "nlb": nlb,
+}
 
 
 def load_session(dataset, session_id, keep=None, cache=None):

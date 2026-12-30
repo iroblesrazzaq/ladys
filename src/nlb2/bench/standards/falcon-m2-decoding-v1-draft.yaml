@@ -1,0 +1,22 @@
+# Decode finger velocity in FALCON M2 within each session.
+name: falcon-m2-decoding-v1-draft
+task: decoding
+dataset: falcon_m2
+sessions: held-in  # The held-out files are too short to split.
+
+# No unit filters: these are threshold crossings on channels, not sorted neurons.
+
+split:
+  rule: chronological
+  by: trials
+  fractions: {train: 0.4, val: 0.2, test: 0.4}
+  gap_s: 5  # Sessions last 4 to 7 minutes. A gap of 20 s removes up to a third of val.
+
+windows:
+  within: evaluated  # The time that FALCON scores.
+  length_s: 1.0
+  bin_ms: 20
+
+targets:
+  index_vel: {signal: index_vel}
+  mrs_vel: {signal: mrs_vel}

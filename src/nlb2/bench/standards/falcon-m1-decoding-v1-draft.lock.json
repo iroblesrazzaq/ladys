@@ -1,0 +1,1207 @@
+{
+ "standard": "falcon-m1-decoding-v1-draft",
+ "standard_sha256": "fb975e375e31e961197c20c0f47499aa3872984bd466fa2ed3ee4371e589c3a9",
+ "connector_version": 1,
+ "sessions": {
+  "MonkeyL_20120924": {
+   "units": 64,
+   "heldout_units": 0,
+   "seconds": {
+    "train": 1457.9,
+    "val": 677.68,
+    "test": 1474.373
+   },
+   "windows": {
+    "train": 503,
+    "val": 235,
+    "test": 493
+   },
+   "units_sha256": "4672b45b9d78edcb546bd9dc542d049c39b7874f9ebfb0d0d4359e8799e1e6ca",
+   "spikes_sha256": "520dce56327e78770ee8bf778b668318e950bdb7f060a9c962bcfef0e497c412",
+   "heldout_sha256": "91d6039a01f57163ec02db197e5481ffc170187e262006fa833b26f0cc064633",
+   "splits_sha256": "53f30c8c3d8ef8ea98f2e02b7e2a0d7c76ec437eb0c13cb928b25c6fb6bfe37e",
+   "windows_sha256": "901604d3ca0a38ffba55a714670cac92c6197bc97f7e4dc6c9f9c78b7d30b004",
+   "counts_sha256": "69438fcf17f22e14e8c079968d45215351b5131e42b5a012e534f92c4c715f8c",
+   "targets": {
+    "APL": {
+     "windows": {
+      "train": 503,
+      "val": 235,
+      "test": 493
+     },
+     "sha256": "3585b9e0cf5d52871ea0e67649502a76ba73c652321ab61b8d41835d494ac543"
+    },
+    "BCPs": {
+     "windows": {
+      "train": 503,
+      "val": 235,
+      "test": 493
+     },
+     "sha256": "b5108fd7abf4ca99255556674d97d3db85aaad7217f8bebc7c0f5ec810347458"
+    },
+    "DLTa": {
+     "windows": {
+      "train": 503,
+      "val": 235,
+      "test": 493
+     },
+     "sha256": "7a563be10cae4fb46c7ca0013f7b7882aafb98d62fd9451d8e865b1cf4b94f2f"
+    },
+    "DLTp": {
+     "windows": {
+      "train": 503,
+      "val": 235,
+      "test": 493
+     },
+     "sha256": "499eb9b47bda69c985da96f676c9aa2533b805e6aedf3599b96b55fd13fe37e0"
+    },
+    "ECRB": {
+     "windows": {
+      "train": 503,
+      "val": 235,
+      "test": 493
+     },
+     "sha256": "516100191d6bbfef2688929a4d985c37b2bea3e5a0d28535c4aa6fb7d87e61dc"
+    },
+    "ECU": {
+     "windows": {
+      "train": 503,
+      "val": 235,
+      "test": 493
+     },
+     "sha256": "755b0c013980acf2b90377b1c4585632db4cca6b673e1f54056847213ea62fb6"
+    },
+    "EDC": {
+     "windows": {
+      "train": 503,
+      "val": 235,
+      "test": 493
+     },
+     "sha256": "4944167d56b49dbcb02ca03ae47bcc1f246f5cdf213829abb0617da5f980fb41"
+    },
+    "FCR": {
+     "windows": {
+      "train": 503,
+      "val": 235,
+      "test": 493
+     },
+     "sha256": "22452c1ac0e37c326ebdeaefd5eccfb6356aa68be7b50f2833b6e78164fc34a7"
+    },
+    "FCU": {
+     "windows": {
+      "train": 503,
+      "val": 235,
+      "test": 493
+     },
+     "sha256": "8ee659825b3988149e8307ecc5b25a9993858c03a774f9ee5a916739f012fd2d"
+    },
+    "FDI": {
+     "windows": {
+      "train": 503,
+      "val": 235,
+      "test": 493
+     },
+     "sha256": "52d4a389e66d195dd0e990b43c7eb936416cfbf78bbbd7700906699fd2cac8ec"
+    },
+    "FDPr": {
+     "windows": {
+      "train": 503,
+      "val": 235,
+      "test": 493
+     },
+     "sha256": "b9848262bfe4e7bb0ece74d0f7fc11b1f161bfb8d52f550b928c09d9719dc383"
+    },
+    "FDPu": {
+     "windows": {
+      "train": 503,
+      "val": 235,
+      "test": 493
+     },
+     "sha256": "8ac31ad8079c11d043dcab5f026446b8bc95df234f1c103528aa44a1d1c9948b"
+    },
+    "Hypoth": {
+     "windows": {
+      "train": 503,
+      "val": 235,
+      "test": 493
+     },
+     "sha256": "bdefb1fc0a9b11681e5f32671dc4890ff2b954f265f40b39cf35563442bccfa0"
+    },
+    "PECmaj": {
+     "windows": {
+      "train": 503,
+      "val": 235,
+      "test": 493
+     },
+     "sha256": "b031275e5b281d5dd74cc87ee3174dcbcf8d985abdafdf6573945867b7e688bb"
+    },
+    "TCPlat": {
+     "windows": {
+      "train": 503,
+      "val": 235,
+      "test": 493
+     },
+     "sha256": "d62a7b2d4b882dbeff901d591658eeec20b6781feba5eb4931b6f632120f3edc"
+    },
+    "Thenar": {
+     "windows": {
+      "train": 503,
+      "val": 235,
+      "test": 493
+     },
+     "sha256": "26c8702f9f0b97796e84ccd8a88f0f88740e366d50c6c60c21ba24873d76fa7a"
+    }
+   }
+  },
+  "MonkeyL_20120926": {
+   "units": 64,
+   "heldout_units": 0,
+   "seconds": {
+    "train": 1329.8,
+    "val": 596.96,
+    "test": 1479.038
+   },
+   "windows": {
+    "train": 497,
+    "val": 240,
+    "test": 489
+   },
+   "units_sha256": "4672b45b9d78edcb546bd9dc542d049c39b7874f9ebfb0d0d4359e8799e1e6ca",
+   "spikes_sha256": "63f76174762b34874040d3ceb6261c7575117c7b0b7b2c689d0adddd1e6b93fb",
+   "heldout_sha256": "91d6039a01f57163ec02db197e5481ffc170187e262006fa833b26f0cc064633",
+   "splits_sha256": "65c0af1079609897cbfab4ba8a791274885a162f95afe6d8a7a1fdd9d384b1fa",
+   "windows_sha256": "cd876f19c3772a04de0fbeb17ba0cee11ee71eb547cd41cf43200df2b219ed05",
+   "counts_sha256": "c068e8ea68f2a47b22dde1b5beacc5af0f7d36d0854eaab68db8237305f7110a",
+   "targets": {
+    "APL": {
+     "windows": {
+      "train": 497,
+      "val": 240,
+      "test": 489
+     },
+     "sha256": "514e024017c1d8317c990b8404722a9ef6ee4ffad8f4bdc88e303b9d9c0f2932"
+    },
+    "BCPs": {
+     "windows": {
+      "train": 497,
+      "val": 240,
+      "test": 489
+     },
+     "sha256": "eaec2c7095091158f02f9d2e006331fce0736f69e0ad2a2a48f912712122bd13"
+    },
+    "DLTa": {
+     "windows": {
+      "train": 497,
+      "val": 240,
+      "test": 489
+     },
+     "sha256": "3f34101665c5d94bb1e615cf18b2ffb05425bc680729b5a1a2bd1ac139d6f86c"
+    },
+    "DLTp": {
+     "windows": {
+      "train": 497,
+      "val": 240,
+      "test": 489
+     },
+     "sha256": "88992b3f54b721355960725f3fd0fb5b9a18d1d9939a94b69bcf6234af7e427d"
+    },
+    "ECRB": {
+     "windows": {
+      "train": 497,
+      "val": 240,
+      "test": 489
+     },
+     "sha256": "c8134cc393772095638b2b93f97400438020f539d2aba8b446213a96a91acfe1"
+    },
+    "ECU": {
+     "windows": {
+      "train": 497,
+      "val": 240,
+      "test": 489
+     },
+     "sha256": "62b640d0faf78a645be966d7b0eb13733405b306f72f620bbf082e81118a3bef"
+    },
+    "EDC": {
+     "windows": {
+      "train": 497,
+      "val": 240,
+      "test": 489
+     },
+     "sha256": "330a217570d0026e4fcd4505af1d344815592cf907b676eef6ad147ca2e55b6d"
+    },
+    "FCR": {
+     "windows": {
+      "train": 497,
+      "val": 240,
+      "test": 489
+     },
+     "sha256": "31c9fed22b285d81ebf6a5c355e2a974f43467a54877d7f4cf8c0fe41b93c564"
+    },
+    "FCU": {
+     "windows": {
+      "train": 497,
+      "val": 240,
+      "test": 489
+     },
+     "sha256": "ae0e7352719fa2c430d272e987b969d7a8cdf18140815036932465fb3f17f0ed"
+    },
+    "FDI": {
+     "windows": {
+      "train": 497,
+      "val": 240,
+      "test": 489
+     },
+     "sha256": "0fb4e94544046b4c9f2b0603eeb1e7bf1a7a84de0598c087465ec1b975eaf20d"
+    },
+    "FDPr": {
+     "windows": {
+      "train": 497,
+      "val": 240,
+      "test": 489
+     },
+     "sha256": "86e95bba010f07631acf340b4f5a2a737b3f8590f445ac8fbaf28b0fe014fd66"
+    },
+    "FDPu": {
+     "windows": {
+      "train": 497,
+      "val": 240,
+      "test": 489
+     },
+     "sha256": "c35fd2e6cc4dcdc67c7744d76346e90994dfb72b28fbb005f66b6f482343b634"
+    },
+    "Hypoth": {
+     "windows": {
+      "train": 497,
+      "val": 240,
+      "test": 489
+     },
+     "sha256": "a727fcb0ab1b6f4244701b036935970cf631842e229006bdf051baeb30f141a3"
+    },
+    "PECmaj": {
+     "windows": {
+      "train": 497,
+      "val": 240,
+      "test": 489
+     },
+     "sha256": "7b7a3bd5ee15e620ea33cf050f4886bfde576b49558879c44a983823f9f682c2"
+    },
+    "TCPlat": {
+     "windows": {
+      "train": 497,
+      "val": 240,
+      "test": 489
+     },
+     "sha256": "6e650500b2ddf425c615e5c9bcb2ef90983fc8d02912f01b92e762f3c60e313c"
+    },
+    "Thenar": {
+     "windows": {
+      "train": 497,
+      "val": 240,
+      "test": 489
+     },
+     "sha256": "4330b7c7c8836331d0efb9949a64a808a6e8d7fce063de12a0a96a44d5bf8819"
+    }
+   }
+  },
+  "MonkeyL_20120927": {
+   "units": 64,
+   "heldout_units": 0,
+   "seconds": {
+    "train": 1260.86,
+    "val": 665.66,
+    "test": 1584.977
+   },
+   "windows": {
+    "train": 450,
+    "val": 214,
+    "test": 447
+   },
+   "units_sha256": "4672b45b9d78edcb546bd9dc542d049c39b7874f9ebfb0d0d4359e8799e1e6ca",
+   "spikes_sha256": "aef96c64f4988fb7f1296e946f2ea896cc7b05a5329e13e39b1e989908e1c432",
+   "heldout_sha256": "91d6039a01f57163ec02db197e5481ffc170187e262006fa833b26f0cc064633",
+   "splits_sha256": "b38414cc1259156c71f129d010cc1214624beb41cd27f310892eb10b13baa403",
+   "windows_sha256": "512d8cc30e29edc00a6e8cb8ba1f88a04779f8e088a7f9815ee88a83a18a79b9",
+   "counts_sha256": "d3aa0fe201573658e617ceb6de5ff6b02fe85e97a7a54a8e73ea6b287740a2bf",
+   "targets": {
+    "APL": {
+     "windows": {
+      "train": 450,
+      "val": 214,
+      "test": 447
+     },
+     "sha256": "51a8ec17faf34f27b9fe8a546ea45307ce616bde0a663fe88a7a394b6988bc4a"
+    },
+    "BCPs": {
+     "windows": {
+      "train": 450,
+      "val": 214,
+      "test": 447
+     },
+     "sha256": "269443fb9ddfb945c2f0c57f1203652f89b2b4dcc0ccd95bdff7796eeeac1c84"
+    },
+    "DLTa": {
+     "windows": {
+      "train": 450,
+      "val": 214,
+      "test": 447
+     },
+     "sha256": "a33bd44439ec103ad53f9fe9275f99bdb533f15736a365e1cf9bcd5a2787c862"
+    },
+    "DLTp": {
+     "windows": {
+      "train": 450,
+      "val": 214,
+      "test": 447
+     },
+     "sha256": "07170cc24654ed42384e3987ccb2f4184f704de7e903ea6ec405b2e44216bb74"
+    },
+    "ECRB": {
+     "windows": {
+      "train": 450,
+      "val": 214,
+      "test": 447
+     },
+     "sha256": "134f21a1947dce192456f145b424085957b2322b9892ba8d98ba1dd74e8282a2"
+    },
+    "ECU": {
+     "windows": {
+      "train": 450,
+      "val": 214,
+      "test": 447
+     },
+     "sha256": "1b7451cef71fdc233fc5d0b49a746bbf4ac3b58081ce5a3715de3aa76801fc4d"
+    },
+    "EDC": {
+     "windows": {
+      "train": 450,
+      "val": 214,
+      "test": 447
+     },
+     "sha256": "3dfafc019d4ec055daff561ed6e058c498b5a5e372fbbfd9715428125263da6f"
+    },
+    "FCR": {
+     "windows": {
+      "train": 450,
+      "val": 214,
+      "test": 447
+     },
+     "sha256": "c37e6780536599957e3a3df4120eae6998b44edc66d6afa7f6737df8ca506018"
+    },
+    "FCU": {
+     "windows": {
+      "train": 450,
+      "val": 214,
+      "test": 447
+     },
+     "sha256": "26d91d7a4082cade14509d6b8209f3af51837c34d4bf4aea3d9ce2300224a461"
+    },
+    "FDI": {
+     "windows": {
+      "train": 450,
+      "val": 214,
+      "test": 447
+     },
+     "sha256": "a6678003713c6070d4b7e10efb7ee7b5146ff70a5f5caed5c904c3ca38474f66"
+    },
+    "FDPr": {
+     "windows": {
+      "train": 450,
+      "val": 214,
+      "test": 447
+     },
+     "sha256": "9e7dd76a8223033da6c55543daf036a36929646bccafe16398606bad219a5b2a"
+    },
+    "FDPu": {
+     "windows": {
+      "train": 450,
+      "val": 214,
+      "test": 447
+     },
+     "sha256": "1cbdcdf53235c690af88de9f2d5c8136486123f030cb880634a3e633264d56d8"
+    },
+    "Hypoth": {
+     "windows": {
+      "train": 450,
+      "val": 214,
+      "test": 447
+     },
+     "sha256": "d3eb88c04f9c229894fcffeea4faab6b6b2b0731a4c92e53c09625fbacbfc03c"
+    },
+    "PECmaj": {
+     "windows": {
+      "train": 450,
+      "val": 214,
+      "test": 447
+     },
+     "sha256": "676e9d6602b28647e449a18d3650fae690d4fcffd05d060023282f10ff2dbe23"
+    },
+    "TCPlat": {
+     "windows": {
+      "train": 450,
+      "val": 214,
+      "test": 447
+     },
+     "sha256": "5d0c869bc98b79f3ebd0ac5dcef1d8911f30a4cd877d72b6bf54b60c22b5ba7a"
+    },
+    "Thenar": {
+     "windows": {
+      "train": 450,
+      "val": 214,
+      "test": 447
+     },
+     "sha256": "13bd5c2750fd9c69b2bafe44738c2268e8536da5baa4ea140d9187ffa6d94eb6"
+    }
+   }
+  },
+  "MonkeyL_20120928": {
+   "units": 64,
+   "heldout_units": 0,
+   "seconds": {
+    "train": 1265.04,
+    "val": 575.78,
+    "test": 1324.065
+   },
+   "windows": {
+    "train": 500,
+    "val": 239,
+    "test": 497
+   },
+   "units_sha256": "4672b45b9d78edcb546bd9dc542d049c39b7874f9ebfb0d0d4359e8799e1e6ca",
+   "spikes_sha256": "9886fa43c19a00d98518dfc2cb38f74cd31b376a12e1186070c1c9ca768d6e0d",
+   "heldout_sha256": "91d6039a01f57163ec02db197e5481ffc170187e262006fa833b26f0cc064633",
+   "splits_sha256": "6e3aa556a9c664c80842debd0feb0b1a84eaf8b3b62df73b3d6abd53783d2c34",
+   "windows_sha256": "50e7c501a826f99d5b856b599969ff167405fe2a76bfa3e265f37ba7f8e09c88",
+   "counts_sha256": "aa5f9ad97346be1aeef42a5a92e70985b974fac89d6350151bd09b7511f59d06",
+   "targets": {
+    "APL": {
+     "windows": {
+      "train": 500,
+      "val": 239,
+      "test": 497
+     },
+     "sha256": "c8e1eb153f4959bd549e77fc572579fec679539665c80974fe8dd0bf5cdbbde5"
+    },
+    "BCPs": {
+     "windows": {
+      "train": 500,
+      "val": 239,
+      "test": 497
+     },
+     "sha256": "01c4f9dd4c8c34564e2662c65932aa8eea10cdf9257d99b42a51eacb02eff075"
+    },
+    "DLTa": {
+     "windows": {
+      "train": 500,
+      "val": 239,
+      "test": 497
+     },
+     "sha256": "1a4fe474bf3a7e09dfee1d26e6c91837d9ea4831fb549b0df040686cd9cf0ece"
+    },
+    "DLTp": {
+     "windows": {
+      "train": 500,
+      "val": 239,
+      "test": 497
+     },
+     "sha256": "45d9cbf96cb374f22bc83eb449e313300da70edb7815b625ac444f2b1cbedf06"
+    },
+    "ECRB": {
+     "windows": {
+      "train": 500,
+      "val": 239,
+      "test": 497
+     },
+     "sha256": "346eb6240eea2d932807c42d2dab2446e9ef629e89a1b81fc796dcd230841711"
+    },
+    "ECU": {
+     "windows": {
+      "train": 500,
+      "val": 239,
+      "test": 497
+     },
+     "sha256": "e067eb4a9707dbdbc9ff004b4b5f1a1cc8895deee0816984a9c3315a696cf0bc"
+    },
+    "EDC": {
+     "windows": {
+      "train": 500,
+      "val": 239,
+      "test": 497
+     },
+     "sha256": "7e8012e81a8778edc861f50838ff1caceca34bd1b6411d51a4050e7c17b6ef8d"
+    },
+    "FCR": {
+     "windows": {
+      "train": 500,
+      "val": 239,
+      "test": 497
+     },
+     "sha256": "c73245851a7cb7c14dcfddde203bb2bbda14b9e25d4e106d282d714be5ee4f8d"
+    },
+    "FCU": {
+     "windows": {
+      "train": 500,
+      "val": 239,
+      "test": 497
+     },
+     "sha256": "f9f76fe0f23e6561fcb0e34ca193293b1b26f84e00c9640bf5bcb8ef478882af"
+    },
+    "FDI": {
+     "windows": {
+      "train": 500,
+      "val": 239,
+      "test": 497
+     },
+     "sha256": "37ef4a672925f63d8c448adaa1b9d1f08311459b783398a1d4ab1a6425cbc1b4"
+    },
+    "FDPr": {
+     "windows": {
+      "train": 500,
+      "val": 239,
+      "test": 497
+     },
+     "sha256": "56ea599e9c91dff5677e491a739308f0ea8e4957b39f8e0a75756d695c483c78"
+    },
+    "FDPu": {
+     "windows": {
+      "train": 500,
+      "val": 239,
+      "test": 497
+     },
+     "sha256": "d9b119af53409e72e606ef34fba35b4941091b9073f9ac54ed6f24b9f2afab59"
+    },
+    "Hypoth": {
+     "windows": {
+      "train": 500,
+      "val": 239,
+      "test": 497
+     },
+     "sha256": "ca8df2ea869e58722a173d5fd166cd625cb58ea28dbaf5a7f031ebf2c1bbf8e2"
+    },
+    "PECmaj": {
+     "windows": {
+      "train": 500,
+      "val": 239,
+      "test": 497
+     },
+     "sha256": "1399ff3604d227bf5c85ea2c6a6ae8219e086046a6a6f10a2caf285ee2bd6de8"
+    },
+    "TCPlat": {
+     "windows": {
+      "train": 500,
+      "val": 239,
+      "test": 497
+     },
+     "sha256": "c39b2ae2a6774d4a5dd8b629472b4886e2cd025bf70c5d733535f9359cc2c258"
+    },
+    "Thenar": {
+     "windows": {
+      "train": 500,
+      "val": 239,
+      "test": 497
+     },
+     "sha256": "9cb97af1af8e67ac53d1022f0f6a6ce3dc7e4437e0f03c8b98a1aeac2a71b7d3"
+    }
+   }
+  },
+  "MonkeyX_20121206": {
+   "units": 64,
+   "heldout_units": 0,
+   "seconds": {
+    "train": 1604.8,
+    "val": 620.22,
+    "test": 1343.847
+   },
+   "windows": {
+    "train": 494,
+    "val": 239,
+    "test": 484
+   },
+   "units_sha256": "4672b45b9d78edcb546bd9dc542d049c39b7874f9ebfb0d0d4359e8799e1e6ca",
+   "spikes_sha256": "2c130d9af1a9b4c9491e59f79ab0c56d1d70be46f215dcda97af4eaf784d8ce9",
+   "heldout_sha256": "91d6039a01f57163ec02db197e5481ffc170187e262006fa833b26f0cc064633",
+   "splits_sha256": "9a69d24a89d12d62c3b6d349ad0e6874da9908cccaf1c37093782cc9882b947a",
+   "windows_sha256": "94ff8ca1e35297d68b33b43fe526cbfb1caee2da535f07d1163e8863266a6871",
+   "counts_sha256": "5a1a805d279b110f903e7fa3f0582b7f89bcb3751609851f6431dba9ee8e5f5b",
+   "targets": {
+    "APL": {
+     "windows": {
+      "train": 494,
+      "val": 239,
+      "test": 484
+     },
+     "sha256": "8df973139f31b9483da3f19a47159408fe445f915a47d34b06f86b31edb91e2a"
+    },
+    "BCPs": {
+     "windows": {
+      "train": 494,
+      "val": 239,
+      "test": 484
+     },
+     "sha256": "f784bf9749ee5abd0153f5c61d977543e430e63d92ac702de51713e3f71bc14d"
+    },
+    "DLTa": {
+     "windows": {
+      "train": 494,
+      "val": 239,
+      "test": 484
+     },
+     "sha256": "a1c2d0df951f016ba5777da573af76fb6f1c5629e45fa6307d69879234fb2974"
+    },
+    "DLTp": {
+     "windows": {
+      "train": 494,
+      "val": 239,
+      "test": 484
+     },
+     "sha256": "5dd5fddade91e5fbb2266b144170463faff693d1ac51a9bff499114accc84b56"
+    },
+    "ECRB": {
+     "windows": {
+      "train": 494,
+      "val": 239,
+      "test": 484
+     },
+     "sha256": "1377ccaa8dda6ff77fffd44e719f4d1ea22ac833a39e7df35f866c63fe30380d"
+    },
+    "ECU": {
+     "windows": {
+      "train": 494,
+      "val": 239,
+      "test": 484
+     },
+     "sha256": "5d4083fc860ad6909421d65c009296059976811ff0f23ae68a891dbd0868c606"
+    },
+    "EDC": {
+     "windows": {
+      "train": 494,
+      "val": 239,
+      "test": 484
+     },
+     "sha256": "43dd5781d2745a338490eded94b0a8cd2b981ac4bf16f4b9ef1e06945fd02dae"
+    },
+    "FCR": {
+     "windows": {
+      "train": 494,
+      "val": 239,
+      "test": 484
+     },
+     "sha256": "e74dd26f36ffed935a241a4d5c8a45f51f7af368892fe7c83e2701464fcb082b"
+    },
+    "FCU": {
+     "windows": {
+      "train": 494,
+      "val": 239,
+      "test": 484
+     },
+     "sha256": "c34d0349ae646c180dd3c9bf804ac19e173acf48224892912b9e4cc972c1f9cd"
+    },
+    "FDI": {
+     "windows": {
+      "train": 494,
+      "val": 239,
+      "test": 484
+     },
+     "sha256": "c7c567b1c407300db67ba2781e98f44796844b48fa8ee15792e8c9fd27f492dd"
+    },
+    "FDPr": {
+     "windows": {
+      "train": 494,
+      "val": 239,
+      "test": 484
+     },
+     "sha256": "05d0ea56fd007d67ec44dc6e8d03f3f701e9266d98a7c3c230419576c26eb57d"
+    },
+    "FDPu": {
+     "windows": {
+      "train": 494,
+      "val": 239,
+      "test": 484
+     },
+     "sha256": "fc25bbb6822832228967dc471414411fb8be822829ee6978efba7e3ea32e6513"
+    },
+    "Hypoth": {
+     "windows": {
+      "train": 494,
+      "val": 239,
+      "test": 484
+     },
+     "sha256": "029c2ec27226f4555ac54c97561c69095a4dcd8a39853770d2e20646ca3662a4"
+    },
+    "PECmaj": {
+     "windows": {
+      "train": 494,
+      "val": 239,
+      "test": 484
+     },
+     "sha256": "dfb13cf2449289a4092e196f85201ce043cb50bea4bb08db6fea2abd9da593c6"
+    },
+    "TCPlat": {
+     "windows": {
+      "train": 494,
+      "val": 239,
+      "test": 484
+     },
+     "sha256": "058ffe85c299fb46750653a5b11bf7f9e82ce9a70e266099df0d2f97575c2e1b"
+    },
+    "Thenar": {
+     "windows": {
+      "train": 494,
+      "val": 239,
+      "test": 484
+     },
+     "sha256": "4a725c7ac1b3b62dbf5a168fbb60bcfed91d45f9fbc38a8e692eb3e2d9d1fce1"
+    }
+   }
+  },
+  "MonkeyX_20121207": {
+   "units": 62,
+   "heldout_units": 0,
+   "seconds": {
+    "train": 1222.94,
+    "val": 567.74,
+    "test": 1311.336
+   },
+   "windows": {
+    "train": 538,
+    "val": 255,
+    "test": 525
+   },
+   "units_sha256": "99eba34f05eda1bd191fb0414dc947af9ddcf9833243a6bfa293316df3946e11",
+   "spikes_sha256": "5ec612f6774133bcb92844d0c0027aa61e78de53363b0cc38c6a7ddd2b7ee604",
+   "heldout_sha256": "91d6039a01f57163ec02db197e5481ffc170187e262006fa833b26f0cc064633",
+   "splits_sha256": "ecc75b16a42778640ea0ba24f7a46f3d1e7f542064b093cb8289ee8dec6dc705",
+   "windows_sha256": "27549f86293fccca2e356a15ce80752fd20819fc19be86e72b234c05b85ccca0",
+   "counts_sha256": "bb50cb7cc844b138660cd2c2ca99ea0e63915fec745df3aba1ff10a629f2c77b",
+   "targets": {
+    "APL": {
+     "windows": {
+      "train": 538,
+      "val": 255,
+      "test": 525
+     },
+     "sha256": "835a7141634f8639780299f339a987297bb7d69436a9bf5c21d6aea2636b81bc"
+    },
+    "BCPs": {
+     "windows": {
+      "train": 538,
+      "val": 255,
+      "test": 525
+     },
+     "sha256": "d717a072ea727690a32ea2aa387b4ce0ca14effed56c074946629eca6f123533"
+    },
+    "DLTa": {
+     "windows": {
+      "train": 538,
+      "val": 255,
+      "test": 525
+     },
+     "sha256": "ab639aed0148fb1ee550444a161668a55419c1419268645a5f87f1e24f0a5a01"
+    },
+    "DLTp": {
+     "windows": {
+      "train": 538,
+      "val": 255,
+      "test": 525
+     },
+     "sha256": "600f1de87f85a01f0ff7316a298be77e966b00f00222efbed0205ef61ed6c6f7"
+    },
+    "ECRB": {
+     "windows": {
+      "train": 538,
+      "val": 255,
+      "test": 525
+     },
+     "sha256": "cf4c25ec46fc2b18332281a0ff51f2ed569eec6b849238eecd382dccb456b858"
+    },
+    "ECU": {
+     "windows": {
+      "train": 538,
+      "val": 255,
+      "test": 525
+     },
+     "sha256": "54e20a8fa08311020308415a89c5ade3c293a608d09722e04286f6a2ae761629"
+    },
+    "EDC": {
+     "windows": {
+      "train": 538,
+      "val": 255,
+      "test": 525
+     },
+     "sha256": "c3212b5d4183a2ce0f97def1d6f37511c54b2592d3c954fd2262fffe680daa7a"
+    },
+    "FCR": {
+     "windows": {
+      "train": 538,
+      "val": 255,
+      "test": 525
+     },
+     "sha256": "97cf392ea78cdb15cf26356b0eb7c960c26d22f57962eb20044ee41f41ff9566"
+    },
+    "FCU": {
+     "windows": {
+      "train": 538,
+      "val": 255,
+      "test": 525
+     },
+     "sha256": "9344515b20801341f169a85ecca5fd0837be0d3b412d687bd26cf1e2dcf06e2d"
+    },
+    "FDI": {
+     "windows": {
+      "train": 538,
+      "val": 255,
+      "test": 525
+     },
+     "sha256": "040210ea0de316462fa894268bb5cb77d90c3dd2909d85c28911e7dd8ccada99"
+    },
+    "FDPr": {
+     "windows": {
+      "train": 538,
+      "val": 255,
+      "test": 525
+     },
+     "sha256": "610ab84f7aaa6abd4af4f83e57071b9204b20e156e4b7f50aa5ba54f091b170c"
+    },
+    "FDPu": {
+     "windows": {
+      "train": 538,
+      "val": 255,
+      "test": 525
+     },
+     "sha256": "652956f9c227e9eccd64c848cbe06131d4ecb9fe7044cddaf0225fab62cba080"
+    },
+    "Hypoth": {
+     "windows": {
+      "train": 538,
+      "val": 255,
+      "test": 525
+     },
+     "sha256": "ae32aa7c42ab4b8ce119f24b127e9d1b4eea412713b08370628c5e544d849b34"
+    },
+    "PECmaj": {
+     "windows": {
+      "train": 538,
+      "val": 255,
+      "test": 525
+     },
+     "sha256": "f0bf200757aff2ef9c281d0eeddc8016c39fecfc8ec650016134a59452c07dc8"
+    },
+    "TCPlat": {
+     "windows": {
+      "train": 538,
+      "val": 255,
+      "test": 525
+     },
+     "sha256": "07a0fc4ce15bee9b1319998e896112c25aadc557ffd2038b11bb95c7704756c7"
+    },
+    "Thenar": {
+     "windows": {
+      "train": 538,
+      "val": 255,
+      "test": 525
+     },
+     "sha256": "c426368160efb6010f25f0bcf75b3af1413aa88acdbc22e0809b123a43244388"
+    }
+   }
+  },
+  "MonkeyX_20121210": {
+   "units": 64,
+   "heldout_units": 0,
+   "seconds": {
+    "train": 1244.02,
+    "val": 600.98,
+    "test": 1329.701
+   },
+   "windows": {
+    "train": 552,
+    "val": 268,
+    "test": 538
+   },
+   "units_sha256": "4672b45b9d78edcb546bd9dc542d049c39b7874f9ebfb0d0d4359e8799e1e6ca",
+   "spikes_sha256": "6a1e7a5eae59d8178f75cf42c383f098edc6a15d8669aab858c077eeb009b5c1",
+   "heldout_sha256": "91d6039a01f57163ec02db197e5481ffc170187e262006fa833b26f0cc064633",
+   "splits_sha256": "2e88286811e8d33ff0c19fcd8e0b16e49df0a141e7f2d15a0044b70108559157",
+   "windows_sha256": "27b3140a357a41b6df91fe7dee606985ea8a6e5391cd032fa80f2992d20445de",
+   "counts_sha256": "bc1d2e8503f6f712bdda3e7b90f43f82c9743d7ddba7f69dd789f6d2b959b33a",
+   "targets": {
+    "APL": {
+     "windows": {
+      "train": 552,
+      "val": 268,
+      "test": 538
+     },
+     "sha256": "21371dcbf1989a8aba55355f2860ba7af7eb2d1980003b80c4bd6b8cdcbc1ee3"
+    },
+    "BCPs": {
+     "windows": {
+      "train": 552,
+      "val": 268,
+      "test": 538
+     },
+     "sha256": "827d8a92eeddc046b46ce3695fafe9321738282f731da2061a0c6bd77261c0a6"
+    },
+    "DLTa": {
+     "windows": {
+      "train": 552,
+      "val": 268,
+      "test": 538
+     },
+     "sha256": "88d07f88fa8b6f9d74850fae3d91b53ec4e358679ea0e8ad0e289a1feb421441"
+    },
+    "DLTp": {
+     "windows": {
+      "train": 552,
+      "val": 268,
+      "test": 538
+     },
+     "sha256": "d7807dc5490e9e77db9df828294611a33771c3a54a48b40fe21049f736032898"
+    },
+    "ECRB": {
+     "windows": {
+      "train": 552,
+      "val": 268,
+      "test": 538
+     },
+     "sha256": "0aa681b82cf30cae0ba9c15a58b6c7f59dff1adaafbc676d8115f83d2f063a86"
+    },
+    "ECU": {
+     "windows": {
+      "train": 552,
+      "val": 268,
+      "test": 538
+     },
+     "sha256": "860ad9bcecd7e69e47155dca91787091da638844a8bfa2d202ac792fb3767718"
+    },
+    "EDC": {
+     "windows": {
+      "train": 552,
+      "val": 268,
+      "test": 538
+     },
+     "sha256": "543585aceb84755700d5651f1f9449a9186494ea79c8d8a90bfa996d825e0130"
+    },
+    "FCR": {
+     "windows": {
+      "train": 552,
+      "val": 268,
+      "test": 538
+     },
+     "sha256": "0543d5f22dc7a90ba71829573ea8a9ca7cca2cadd495ccad47fad2dbd13b33a0"
+    },
+    "FCU": {
+     "windows": {
+      "train": 552,
+      "val": 268,
+      "test": 538
+     },
+     "sha256": "2ce708ec824bdcb9a87f88b7abcab2ec0a6ae60d46c5892da8898397987a70fd"
+    },
+    "FDI": {
+     "windows": {
+      "train": 552,
+      "val": 268,
+      "test": 538
+     },
+     "sha256": "fce5d4e5bb8dcad16e6cc5d5ca9269ba91118db9c7f5b7fd98806246da01779c"
+    },
+    "FDPr": {
+     "windows": {
+      "train": 552,
+      "val": 268,
+      "test": 538
+     },
+     "sha256": "1642077230045f7e25cfa697d7a1de24f89979341791c4f33aaf262f5bc4e136"
+    },
+    "FDPu": {
+     "windows": {
+      "train": 552,
+      "val": 268,
+      "test": 538
+     },
+     "sha256": "162c20d3551ee4c087b2e44fb5e50021c35e7636eb5e8927207853e945d2ab87"
+    },
+    "Hypoth": {
+     "windows": {
+      "train": 552,
+      "val": 268,
+      "test": 538
+     },
+     "sha256": "b4d91b6456b7707018266e46d5c15ba6b943e6292267d447e0fe60870f8c3955"
+    },
+    "PECmaj": {
+     "windows": {
+      "train": 552,
+      "val": 268,
+      "test": 538
+     },
+     "sha256": "4a0b7c194c7293087667bec5b60b238aa29f50a98a44c1b33130a83a7fa61abf"
+    },
+    "TCPlat": {
+     "windows": {
+      "train": 552,
+      "val": 268,
+      "test": 538
+     },
+     "sha256": "b7b312bb0816f480456166f173f952265d2a2d2a4cc9cc4bedf21c96dda752be"
+    },
+    "Thenar": {
+     "windows": {
+      "train": 552,
+      "val": 268,
+      "test": 538
+     },
+     "sha256": "769bf5ed4feb713d6c3bbf9948b61a5e81f217a7eb79ab6b363d81bb6719dd7e"
+    }
+   }
+  },
+  "MonkeyX_20121212": {
+   "units": 64,
+   "heldout_units": 0,
+   "seconds": {
+    "train": 1487.78,
+    "val": 606.16,
+    "test": 1176.607
+   },
+   "windows": {
+    "train": 519,
+    "val": 260,
+    "test": 500
+   },
+   "units_sha256": "4672b45b9d78edcb546bd9dc542d049c39b7874f9ebfb0d0d4359e8799e1e6ca",
+   "spikes_sha256": "1d48ed9eab3a7393c648557e7eebb2879b8b26aac8036272fdbf7269780c9411",
+   "heldout_sha256": "91d6039a01f57163ec02db197e5481ffc170187e262006fa833b26f0cc064633",
+   "splits_sha256": "faa4fbb6a6e2e9810d65e3abc3211658bd7d51283983c1086e0a773449457edb",
+   "windows_sha256": "d73d08ac5d722b7c4e67d9b3c943414deaed34ef1ab6e17990e0f676606cdcd3",
+   "counts_sha256": "5bbca69cd5f9800527c0c653f58363560b1388fba022077851d84ae2e60191b5",
+   "targets": {
+    "APL": {
+     "windows": {
+      "train": 519,
+      "val": 260,
+      "test": 500
+     },
+     "sha256": "805a52c439c895d72c944682bec163ec1f8c9e057c70bd8f0c8ff00ba3235af2"
+    },
+    "BCPs": {
+     "windows": {
+      "train": 519,
+      "val": 260,
+      "test": 500
+     },
+     "sha256": "700ca8dcfc3eaac559a856c14fe9bbaf7d4d72d43e45f2a9a51e4a1f19df67a3"
+    },
+    "DLTa": {
+     "windows": {
+      "train": 519,
+      "val": 260,
+      "test": 500
+     },
+     "sha256": "2c14811e11a963ed806e799c4f9c303e8e0177ba04b0f0c7934bd038e6fd6c43"
+    },
+    "DLTp": {
+     "windows": {
+      "train": 519,
+      "val": 260,
+      "test": 500
+     },
+     "sha256": "faedab096ad6c0a3cecae4cd42dab96a7aac7d939f770418c76cd982fa4c9f38"
+    },
+    "ECRB": {
+     "windows": {
+      "train": 519,
+      "val": 260,
+      "test": 500
+     },
+     "sha256": "20caaee70ab34b6e8a9078e43d8c33518988ae15c3c19299d5bb167a8dc21a84"
+    },
+    "ECU": {
+     "windows": {
+      "train": 519,
+      "val": 260,
+      "test": 500
+     },
+     "sha256": "32b256d57238a4e7662d01bc111c88ca7cca86e56a8be9a81a9163d7780571ad"
+    },
+    "EDC": {
+     "windows": {
+      "train": 519,
+      "val": 260,
+      "test": 500
+     },
+     "sha256": "97fe58104dd1cacd575e1231abf3fbf2afefafaf176232fef13e3e5959b885b2"
+    },
+    "FCR": {
+     "windows": {
+      "train": 519,
+      "val": 260,
+      "test": 500
+     },
+     "sha256": "e8611b47ff02892239650fd97785c94c3400f9ed0443a9bbd3c1274b5f99602c"
+    },
+    "FCU": {
+     "windows": {
+      "train": 519,
+      "val": 260,
+      "test": 500
+     },
+     "sha256": "adf7baee0adb6dd93ca4e738405015ae290e2d16b5844ce6f118516c0adee0d7"
+    },
+    "FDI": {
+     "windows": {
+      "train": 519,
+      "val": 260,
+      "test": 500
+     },
+     "sha256": "df864bb72204645b562dab01f425361349809ac0da637f5919cf412dcf96a2f3"
+    },
+    "FDPr": {
+     "windows": {
+      "train": 519,
+      "val": 260,
+      "test": 500
+     },
+     "sha256": "2e543ed4f2cb1d5b24316a4ce6fd5b580c9eee7236e98069bfb65985cfc777f8"
+    },
+    "FDPu": {
+     "windows": {
+      "train": 519,
+      "val": 260,
+      "test": 500
+     },
+     "sha256": "102ff50331ae6e6dd3689f6525f1a8761262f81f27ff9fb4ed0f10890a268524"
+    },
+    "Hypoth": {
+     "windows": {
+      "train": 519,
+      "val": 260,
+      "test": 500
+     },
+     "sha256": "4e3392c7ce9324f08e848f748f320afd0005c00894fffe63ca81dff820284b54"
+    },
+    "PECmaj": {
+     "windows": {
+      "train": 519,
+      "val": 260,
+      "test": 500
+     },
+     "sha256": "82c5ce62320776ee717ce051ce95c3dc45b842401613ccb21c6816ede2b4564f"
+    },
+    "TCPlat": {
+     "windows": {
+      "train": 519,
+      "val": 260,
+      "test": 500
+     },
+     "sha256": "14415aaafce45c7aa0ceda691639c7bbc3cef86a064d0a92f2f45d640a7e5b40"
+    },
+    "Thenar": {
+     "windows": {
+      "train": 519,
+      "val": 260,
+      "test": 500
+     },
+     "sha256": "38d8a8a0040a762dc375205f63b33903794996b9ea694494b6c8d56070a4b6a9"
+    }
+   }
+  }
+ }
+}
