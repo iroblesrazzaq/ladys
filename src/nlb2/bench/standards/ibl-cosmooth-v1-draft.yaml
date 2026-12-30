@@ -1,4 +1,4 @@
-# Predict held-out neurons from held-in neurons. Splits follow BrainWideBench TS2.
+# Predict held-out neurons from held-in neurons. Allocate whole chunks across the session.
 name: ibl-cosmooth-v1-draft
 task: co_smoothing
 dataset: ibl_bwb
@@ -10,7 +10,7 @@ units:
 split:
   rule: interleaved
   by: task  # Union of the target windows of valid trials.
-  pattern: [train, test, train, val, test]
+  fractions: {train: 0.4, val: 0.2, test: 0.4}  # By usable chunk count.
   chunk_s: 300
   gap_s: 20
 
@@ -20,3 +20,4 @@ windows:
   bin_ms: 20
 
 heldout_fraction: 0.2  # Contains the 10% test mask of BrainWideBench.
+heldout_seed: null  # Keep the reference ranking. Set an integer for a custom mask.

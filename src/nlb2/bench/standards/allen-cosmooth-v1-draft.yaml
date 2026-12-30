@@ -12,7 +12,7 @@ units:
 split:
   rule: blockwise  # Every stimulus block has a train, a validation and a test part.
   by: blocks
-  fractions: [0.4, 0.2, 0.4]
+  fractions: {train: 0.4, val: 0.2, test: 0.4}
   gap_s: 20
 
 windows:
@@ -21,3 +21,4 @@ windows:
   bin_ms: 20
 
 heldout_fraction: 0.2
+heldout_seed: null  # Keep the reference ranking. Set an integer for a custom mask.

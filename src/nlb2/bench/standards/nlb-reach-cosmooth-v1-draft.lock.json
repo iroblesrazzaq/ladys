@@ -1,6 +1,6 @@
 {
  "standard": "nlb-reach-cosmooth-v1-draft",
- "standard_sha256": "3287810a36145437221f7df43b07e1648c9e344fa4dbdc0e498706d1dc2414af",
+ "standard_sha256": "5dec8459cdf3289f59e4e5bf78752470567c301fe8708528687fd19684fc5c1e",
  "connector_version": 2,
  "sessions": {
   "area2_bump": {

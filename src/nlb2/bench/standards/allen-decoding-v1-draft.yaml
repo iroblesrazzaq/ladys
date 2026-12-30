@@ -11,7 +11,7 @@ units:
 split:
   rule: blockwise
   by: blocks
-  fractions: [0.4, 0.2, 0.4]
+  fractions: {train: 0.4, val: 0.2, test: 0.4}
   gap_s: 20
 
 windows:

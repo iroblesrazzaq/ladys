@@ -73,14 +73,37 @@ Split rules:
 | Rule | Behavior |
 | --- | --- |
 | `chronological` | One train, validation and test period. Fractions count task time, not clock time. |
-| `interleaved` | Fixed-length chunks that repeat a pattern. |
+| `interleaved` | Allocate whole, trial-aligned chunks across the session by usable chunk count. |
 | `blockwise` | A chronological split inside every block, such as a stimulus block. |
 | `published` | The split that the authors gave to each trial (NLB 2021). It has no gap. |
 
-The other rules keep `gap_s` seconds between data of different splits.
+To try 70/20/10, copy `src/nlb2/bench/standards/ibl-cosmooth-v1-draft.yaml` to
+`custom.yaml`, replace its `split` section with the following and run
+`nlb2 bench check custom.yaml`.
 
-For co-smoothing, set `heldout_fraction` for a hashed mask, or `heldout_field` for a
-published mask.
+```yaml
+split:
+  rule: interleaved
+  by: task
+  fractions: {train: 0.7, val: 0.2, test: 0.1}
+  chunk_s: 300
+  gap_s: 20
+```
+
+All three fractions must be positive and sum to one. Only `interleaved` uses
+`chunk_s`. It leaves a gap between chunks and skips any without a complete
+eligible window. With 13 usable chunks, 70/20/10 gives 9 train, 3 validation
+and 1 test. Each split gets at least one chunk. If fewer than three qualify,
+try shorter chunks.
+
+NLB2 rounds by largest remainder, then assigns each successive chunk to the
+split furthest behind its quota so far. Ties favor train, then validation, then
+test. YAML key order has no effect. This replaces the earlier draft's fixed
+`pattern` and changes IBL co-smoothing assignments even at 40/20/40.
+
+For co-smoothing, `heldout_fraction` sets the share of units hidden in both
+validation and test. Keep `heldout_seed: null` for the reference ranking or
+set an integer to change only the mask. Published masks use `heldout_field`.
 
 ## Add a dataset
 

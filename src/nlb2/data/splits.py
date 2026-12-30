@@ -6,12 +6,25 @@ different splits is at least ``gap`` seconds apart, and the later split loses th
 """
 
 import hashlib
+from collections.abc import Mapping
+from fractions import Fraction
 
 import numpy as np
 
 SPLITS = ("train", "val", "test")
-# BrainWideBench order. Two of every five chunks train, one validates, two test.
-PATTERN = ("train", "test", "train", "val", "test")
+DEFAULT_FRACTIONS = (0.4, 0.2, 0.4)
+
+
+def ordered_fractions(values):
+    """Use the same train, val, test order regardless of the order of YAML keys."""
+    if isinstance(values, Mapping):
+        if set(values) != set(SPLITS):
+            raise ValueError("Specify train, val and test fractions")
+        values = tuple(values[k] for k in SPLITS)
+    if (len(values) != 3 or not np.isfinite(values).all() or min(values) <= 0
+            or not np.isclose(sum(values), 1, rtol=0, atol=1e-9)):
+        raise ValueError("Need three positive fractions that sum to one")
+    return values
 
 
 def _intervals(x):
@@ -28,10 +41,9 @@ def _checked(splits):
     return splits
 
 
-def chronological(recording, trials, fractions=(0.4, 0.2, 0.4), gap=20.0):
+def chronological(recording, trials, fractions=DEFAULT_FRACTIONS, gap=20.0):
     """BrainWideBench TS1. Cut at fractions of cumulative trial time, never inside a trial."""
-    if len(fractions) != 3 or min(fractions) <= 0 or not np.isclose(sum(fractions), 1):
-        raise ValueError("Need three positive fractions that sum to one")
+    fractions = ordered_fractions(fractions)
     first, last = recording
     trials = np.clip(_intervals(trials), first, last)
     trials = trials[trials[:, 1] > trials[:, 0]]
@@ -59,17 +71,52 @@ def chronological(recording, trials, fractions=(0.4, 0.2, 0.4), gap=20.0):
     return _checked({k: np.array([v]) if v[0] < v[1] else np.empty((0, 2)) for k, v in edges.items()})
 
 
-def interleaved(recording, trials, chunk=300.0, gap=20.0, pattern=PATTERN):
-    """BrainWideBench TS2. Repeat ``pattern`` over chunks whose edges never cut a trial.
+def _chunk_labels(n, fractions):
+    """Largest remainders with a minimum of one chunk, then spread each quota over time."""
+    if n < len(SPLITS):
+        raise ValueError(f"Only {n} usable chunks for train, val and test. Try shorter chunks")
 
-    Each chunk after the first starts at the first trial that is at least ``gap`` seconds
-    after the previous chunk. Chunks without trials are dropped.
+    # Exact decimal ratios avoid breaking ties like 0.7 * 5 versus 0.1 * 5.
+    weights = [Fraction(str(f)) for f in fractions]
+    quotas = [n * weight / sum(weights) for weight in weights]
+    counts = [max(1, int(q)) for q in quotas]
+    while sum(counts) < n:
+        i = max(range(3), key=lambda i: quotas[i] - counts[i])
+        counts[i] += 1
+    while sum(counts) > n:
+        donors = [i for i in range(3) if counts[i] > 1]
+        i = max(donors, key=lambda i: (counts[i] - quotas[i], i))
+        counts[i] -= 1
+
+    # Largest deficit at each prefix, scaled by n. Ties go to train, val, test.
+    assigned = np.zeros(3, dtype=int)
+    counts = np.asarray(counts)
+    labels = []
+    for step in range(1, n + 1):
+        i = np.argmax(step * counts - n * assigned)
+        labels.append(SPLITS[i])
+        assigned[i] += 1
+    return np.asarray(labels)
+
+
+def interleaved(recording, trials, chunk=300.0, gap=20.0, fractions=DEFAULT_FRACTIONS,
+                *, eligible=None, window_s=0.0):
+    """Allocate usable, trial-aligned chunks by count. Leave a gap before each new chunk.
+
+    Eligible intervals already exclude recording outages. A window must fit within a
+    single interval. Short tails and empty chunks never consume a partition's quota.
     """
+    fractions = ordered_fractions(fractions)
     first, last = recording
+    if not np.isfinite([first, last, chunk, gap, window_s]).all() or chunk <= 0 or min(gap, window_s) < 0:
+        raise ValueError("Need a positive chunk length and nonnegative gap and window length")
+    if chunk <= gap:
+        raise ValueError("Chunk length must exceed the gap")
     trials = _intervals(trials)
+    trials = trials[(trials[:, 0] >= first) & (trials[:, 1] <= last) & (trials[:, 1] > trials[:, 0])]
+    eligible = trials if eligible is None else _intervals(eligible)
     edges = np.append(np.arange(first, last, chunk), last)
-    # A trial that runs past the recording is unusable, so it does not move an edge.
-    for start, end in trials[trials[:, 1] < last]:
+    for start, end in trials:
         cut = np.flatnonzero((edges > start) & (edges < end))
         if len(cut) > 1:
             raise ValueError("A trial spans more than two chunks. Use longer chunks")
@@ -79,16 +126,22 @@ def interleaved(recording, trials, chunk=300.0, gap=20.0, pattern=PATTERN):
     for i in range(1, len(starts)):
         later = trials[trials[:, 0] >= ends[i - 1] + gap, 0]
         starts[i] = min(later[0], ends[i]) if len(later) else ends[i]
-    chunks = np.column_stack([starts, ends])
-    names = np.resize(pattern, len(chunks))
-    usable = starts < ends
-    return _checked({k: chunks[usable & (names == k)] for k in SPLITS})
+    chunks = []
+    for a, b in zip(starts, ends):
+        if not np.any((trials[:, 0] >= a) & (trials[:, 1] <= b)):
+            continue
+        overlap = np.minimum(eligible[:, 1], b) - np.maximum(eligible[:, 0], a)
+        # Subtracting session timestamps can turn an exact 0.3 s window into 0.299999999999 s.
+        if np.any((overlap > 0) & (overlap + 1e-9 >= window_s)):
+            chunks.append((a, b))
+    labels = _chunk_labels(len(chunks), fractions)
+    chunks = np.asarray(chunks)
+    return {k: chunks[labels == k] for k in SPLITS}
 
 
-def blockwise(blocks, fractions=(0.4, 0.2, 0.4), gap=20.0):
+def blockwise(blocks, fractions=DEFAULT_FRACTIONS, gap=20.0):
     """Split every stimulus block chronologically, so that each split sees each stimulus."""
-    if len(fractions) != 3 or min(fractions) <= 0 or not np.isclose(sum(fractions), 1):
-        raise ValueError("Need three positive fractions that sum to one")
+    fractions = ordered_fractions(fractions)
     splits = {k: [] for k in SPLITS}
     previous = -np.inf
     for start, end in _intervals(blocks):
@@ -111,12 +164,14 @@ def published(intervals, names):
     return _checked({k: intervals[names == k] for k in SPLITS})
 
 
-def heldout_mask(unit_ids, fraction=0.2, salt="ts2_co_smoothing_test"):
+def heldout_mask(unit_ids, fraction=0.2, salt="ts2_co_smoothing_test", *, seed=None):
     """Hold out the units that rank first by a hash of their ID.
 
-    The ranking does not depend on unit order. With the default salt, a larger fraction
+    The ranking does not depend on unit order. With the default salt and seed, a larger fraction
     always contains the published 10% BrainWideBench test mask.
     """
+    if seed is not None:
+        salt = f"{salt}:{seed}"
     ids = [str(u) for u in unit_ids]
     if len(set(ids)) != len(ids):
         raise ValueError("Unit IDs must be unique")

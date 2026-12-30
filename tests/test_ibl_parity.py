@@ -41,8 +41,20 @@ def published(raw, rule, split):
 def test_splits_and_mask(session_id):
     co, de = (prepare(load_standard(f"ibl-{t}-v1-draft"), session_id) for t in ("cosmooth", "decoding"))
     with Data.load(SESSIONS[session_id]) as raw:
+        # TS2 supplies the trial-aligned boundaries. NLB2 assigns its own labels.
+        def ordered(rows):
+            spans = np.concatenate(rows)
+            return spans[np.argsort(spans[:, 0])]
+
+        ts2 = ordered([published(raw, "ts2", split) for split in co.splits])
+        # The first published chunk of 6713a4a7 ends before its first task interval.
+        task = raw.task_aligned_intervals.domain
+        usable = [
+            np.any(np.minimum(b, task.end) - np.maximum(a, task.start) >= co.standard.windows.length_s)
+            for a, b in ts2
+        ]
+        np.testing.assert_allclose(ordered(list(co.splits.values())), ts2[usable], atol=1e-6, rtol=0)
         for split in ("train", "val", "test"):
-            np.testing.assert_allclose(co.splits[split], published(raw, "ts2", split), atol=1e-6, rtol=0)
             np.testing.assert_allclose(de.splits[split], published(raw, "ts1", split), atol=1e-6, rtol=0)
         assert list(co.data.units.id) == list(raw.units.id.astype(str))
         assert co.heldout[raw.units.ts2_co_smoothing_is_held_out_test.astype(bool)].all()
