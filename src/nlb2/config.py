@@ -53,6 +53,14 @@ def experiment_config_from_dict(data: dict[str, Any]) -> ExperimentConfig:
     from nlb2 import models as _models  # noqa: F401
 
     dataset_name = data["dataset"].get("name")
+    model = BaseModelConfig.from_dict(data["model"])
+    if dataset_name == "ibl_bwb":
+        from nlb2.bench.run import SessionConfig
+
+        dataset = SessionConfig.model_validate(data["dataset"])
+        model = dataset.resolve_model(model)
+    else:
+        dataset = build_dataset_config(dataset_name, data["dataset"])
 
     trainer_data = dict(data.get("trainer", {}))
     batch_size = int(trainer_data.pop("batch_size", data.get("batch_size", 32)))
@@ -60,8 +68,8 @@ def experiment_config_from_dict(data: dict[str, Any]) -> ExperimentConfig:
         raise ValueError("Conflicting top-level and trainer.batch_size values.")
     experiment_data = data.get("experiment", {})
     return ExperimentConfig(
-        dataset=build_dataset_config(dataset_name, data["dataset"]),
-        model=BaseModelConfig.from_dict(data["model"]),
+        dataset=dataset,
+        model=model,
         trainer=TrainerConfig(**trainer_data),
         preprocessing=PreprocessingConfig.model_validate(data.get("preprocessing", {})),
         batch_size=batch_size,

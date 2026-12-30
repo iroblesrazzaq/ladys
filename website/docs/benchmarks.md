@@ -21,6 +21,30 @@ starts, scored = session.windows["train"]
 counts = session.counts(starts)  # (window, bin, unit)
 ```
 
+## Run LFADS on one IBL session
+
+```bash
+nlb2 run -c configs/experiment/real/ibl_bwb/lfads/smoke.yaml
+```
+
+This three-epoch CPU check downloads and converts one missing session, trains
+LFADS, selects the best validation checkpoint and scores it once on test.
+For a training run, increase `trainer.epochs`. Leave `dataset.score_test`
+off while tuning. Runs with a callback always skip test evaluation.
+
+- The encoder sees the same held-in units throughout. All units are training
+  targets. Only held-out units contribute to co-smoothing.
+- `co_bps` is validation bits per spike. `test_co_bps` is the final test score.
+  Both count each eligible bin once. Prediction files store expected counts per
+  bin, observed spikes and the scoring mask.
+- `dataset.seed` sets window sampling, `experiment.training_seed` sets training
+  randomness and `experiment.evaluation_seed` controls evaluation sampling.
+
+Set `dataset.standard` to a shipped name, a YAML path or the full standard
+mapping. The run directory includes the resolved standard in `config.json`.
+Use `nlb2 run -c <run-directory>/config.json` to retrain from scratch.
+Resuming a partially trained session is unsupported.
+
 ## Load one session
 
 ```python

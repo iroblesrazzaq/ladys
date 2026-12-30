@@ -504,6 +504,8 @@ class LFADS(BaseDynamicsModel):
         dt = self._batch_dt(batch, target).to(device=self.device, dtype=output.rates.dtype)
         spike_means = (rates * dt).clamp_min(1e-8)
         finite_target = torch.isfinite(target)
+        if isinstance(batch, dict) and "score_mask" in batch:
+            finite_target = finite_target & batch["score_mask"].unsqueeze(-1)
         if not finite_target.any():
             raise ValueError("LFADS loss requires at least one finite reconstruction target.")
         safe_target = torch.where(finite_target, target, torch.zeros_like(target))
