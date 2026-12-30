@@ -68,7 +68,7 @@ class Experiment:
 
     def __init__(self, config: ExperimentConfig) -> None:
         self.config = config
-        self.session = config.dataset if config.dataset.name == "ibl_bwb" else None
+        self.session = config.dataset if hasattr(config.dataset, "standard") else None
         self.data = self.session.module(config) if self.session else DataModule(
             config=config.dataset,
             batch_size=config.batch_size,
@@ -656,7 +656,7 @@ def _write_report(
         "",
         f"- Dataset: `{dataset.name}`",
     ]
-    if dataset.name == "ibl_bwb":
+    if hasattr(dataset, "standard"):
         lines.extend([f"- Session: `{dataset.session}`", f"- Standard: `{dataset.standard.label}`"])
     lines += [
         f"- Model: `{config.model.name}`",

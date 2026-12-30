@@ -108,3 +108,19 @@ def test_a_bad_download_does_not_stay(files, tmp_path, monkeypatch):
             with pytest.raises(ValueError, match="checksum"):
                 nlb._targets(tmp_path)
             assert not list(tmp_path.glob("eval_data*"))
+
+
+def test_lfads_scores_the_published_counts(files, monkeypatch, tmp_path):
+    from nlb2 import Experiment, load_experiment_config
+    from nlb2.bench import connectors
+
+    paths, _, counts = files
+    monkeypatch.setattr(connectors, "_download", lambda *args: paths)
+    config = load_experiment_config("configs/experiment/real/nlb/lfads/maze.yaml")
+    config.output_dir = str(tmp_path)
+    config.trainer.epochs = 1
+    result = Experiment(config).run()
+    with np.load(result.run_dir / "test_predictions.npz") as saved:
+        np.testing.assert_array_equal(saved["target_spikes"], counts)
+        assert saved["target_score_mask"].all()
+        assert saved["pred_counts"].shape == counts.shape

@@ -1,4 +1,4 @@
-"""Single-session IBL co-smoothing through the existing LFADS trainer."""
+"""Single-session co-smoothing through the existing LFADS trainer."""
 
 from typing import Literal
 
@@ -8,6 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 from nlb2.metrics import EvaluationResult, bits_per_spike
 from nlb2.models.lfads import LFADSConfig
 
+from .connectors import nlb
 from .loaders import BenchmarkDataModule
 from .standard import Standard, load_standard
 
@@ -15,7 +16,7 @@ from .standard import Standard, load_standard
 class SessionConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    name: Literal["ibl_bwb"]
+    name: Literal["ibl_bwb", "allen_vcn", "nlb"]
     session: str
     standard: Standard
     seed: int = 42
@@ -30,14 +31,30 @@ class SessionConfig(BaseModel):
     @model_validator(mode="after")
     def check_session(self):
         if self.standard.dataset != self.name or self.standard.task != "co_smoothing":
-            raise ValueError("Expected an IBL co-smoothing standard")
+            raise ValueError(f"Expected a co-smoothing standard for {self.name}")
         if self.session not in self.standard.session_ids():
             raise ValueError(f"{self.session} is outside {self.standard.name}")
+        if self.name == "nlb":
+            self._check_published_targets()
         return self
+
+    def _check_published_targets(self):
+        # The connector inserts the published held-out counts at bin centers.
+        # Changing the mask or reassigning trials could expose them as inputs.
+        if self.session not in nlb.WINDOWS:
+            raise ValueError(f"No fixed NLB windows for {self.session}")
+        _, start, end = nlb.WINDOWS[self.session]
+        split, windows = self.standard.split, self.standard.windows
+        if (
+            split.rule != "published" or split.by != "windows" or windows.within != "windows"
+            or self.standard.heldout_field != "heldout" or windows.dt != nlb.BIN_S
+            or windows.length_s != end - start
+        ):
+            raise ValueError("NLB requires its published windows, 5 ms bins and held-out units")
 
     def resolve_model(self, model):
         if not isinstance(model, LFADSConfig):
-            raise TypeError("The IBL pilot supports LFADS")
+            raise TypeError("Standard-based experiments currently support LFADS")
         dt = self.standard.windows.dt
         if "dt" in model.model_fields_set and model.dt != dt:
             raise ValueError("Model dt must match the standard's bin width")
@@ -45,7 +62,7 @@ class SessionConfig(BaseModel):
 
     def module(self, config):
         if config.preprocessing.observations:
-            raise ValueError("The IBL pilot requires LFADS on unprocessed counts")
+            raise ValueError("LFADS co-smoothing requires unprocessed counts")
         if config.save_training_state:
             raise ValueError("Resuming the benchmark window sampler is not supported yet")
         return BenchmarkDataModule(
