@@ -1,7 +1,7 @@
 {
  "standard": "allen-decoding-v1-draft",
  "standard_sha256": "6e450e4bcff6046b597b9ea89e1cee919a40c562115736178a430bf21e71ec2b",
- "connector_version": 1,
+ "connector_version": 2,
  "sessions": {
   "715093703": {
    "units": 530,

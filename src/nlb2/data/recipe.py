@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Annotated, Literal, Optional, Union
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field, StrictInt
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt
 
 from ._catalog import CATALOGS, catalog
 
@@ -28,6 +28,7 @@ Selection = Union[Size, Annotated[list[str], Field(min_length=1)]]
 
 class Recipe(BaseModel):
     model_config = ConfigDict(extra="forbid")
+    keep_raw: StrictBool = False
     seed: StrictInt = 42
     presets: dict[str, Size] = {}  # Anchor definitions; YAML aliases resolve them.
     datasets: Annotated[dict[str, Selection], Field(min_length=1)]
@@ -37,7 +38,7 @@ def plan(path: Optional[Path] = None):  # noqa: FA100 (Pydantic on Python 3.9)
     """Return explicit S3 files and a JSON-serializable record of the selection."""
     text = Path(path or DEFAULT).read_text()
     recipe = Recipe.model_validate(yaml.load(text, Loader=_Loader))
-    files, report = [], {"seed": recipe.seed, "bytes": 0, "datasets": {}}
+    files, report = [], {"seed": recipe.seed, "keep_raw": recipe.keep_raw, "bytes": 0, "datasets": {}}
     for name, selection in recipe.datasets.items():
         table = catalog(name)
         entry = {}

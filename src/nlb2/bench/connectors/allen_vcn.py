@@ -4,7 +4,7 @@ import h5py
 import numpy as np
 from torch_brain.data import ArrayDict, Data, Interval, IrregularTimeSeries
 
-VERSION = 1
+VERSION = 2
 
 BLOCK_GAP_S = 20.0  # A longer pause between presentations starts a new block.
 MAX_RUNNING_CM_S = 200.0  # Faster samples are wheel artifacts.
@@ -28,7 +28,7 @@ def load(paths, keep=None):
         probe_of_channel = electrodes["probe_id"][:].astype(str)
         units = ArrayDict(
             id=x["id"][:].astype(str), probe_id=probe_of_channel[row],
-            quality=x["quality"].asstr()[:], location=electrodes["location"].asstr()[:][row],
+            quality=x["quality"].asstr()[:].astype(str), location=electrodes["location"].asstr()[:][row].astype(str),
             **{k: x[k][:] for k in UNIT_FIELDS},
         )
 
@@ -51,7 +51,7 @@ def load(paths, keep=None):
             ),
             recording=recording,
             probes=ArrayDict(id=np.unique(probe_of_channel)),
-            probe_invalid=probe_invalid,
+            probe_invalid=Data(domain=domain, **probe_invalid),
             units=units,
             intervals=Data(domain=domain, presentations=presentations, blocks=_blocks(presentations)),
             signals=Data(domain=domain, **signals),
@@ -73,19 +73,28 @@ def load(paths, keep=None):
 
 def _invalid_times(f):
     """Return times that are invalid for the session, and times that are invalid for one probe."""
-    whole, probe = [], []
+    whole, probe = [], {}
     if "intervals/invalid_times" in f:
         x = f["intervals/invalid_times"]
         tags, ends = x["tags"].asstr()[:], x["tags_index"][:].astype(int)
         for a, b, i, j in zip(x["start_time"][:], x["stop_time"][:], np.r_[0, ends[:-1]], ends):
             if "EcephysProbe" in tags[i:j]:
-                probe.append((a, b, tags[i:j][1]))
+                probe.setdefault(tags[i:j][1], []).append((a, b))
             else:
                 whole.append((a, b))
-    return sorted(whole), Interval(
-        np.array([p[0] for p in probe], dtype=float), np.array([p[1] for p in probe], dtype=float),
-        probe_id=np.array([p[2] for p in probe], dtype=str),
-    )
+    # Independent probes can fail simultaneously. A sliceable Interval must be disjoint.
+    return sorted(whole), {key: _merge(spans) for key, spans in probe.items()}
+
+
+def _merge(spans):
+    starts, ends = [], []
+    for start, end in sorted(spans):
+        if ends and start <= ends[-1]:
+            ends[-1] = max(ends[-1], end)
+        else:
+            starts.append(start)
+            ends.append(end)
+    return Interval(np.asarray(starts), np.asarray(ends))
 
 
 def _remove(first, last, holes):

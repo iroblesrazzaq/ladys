@@ -16,7 +16,7 @@ from torch_brain.data import ArrayDict, Data, Interval, IrregularTimeSeries
 
 from nlb2.data._catalog import catalog
 
-VERSION = 1
+VERSION = 2
 
 TARGETS_URL = "https://media.githubusercontent.com/media/neurallatents/nlb_tools/main/data/eval_data_test.h5"
 TARGETS_SHA256 = "f2f434d30193251b58e6a693381fdd185c8fbc0e47d38f8810e65295bc42c865"
@@ -77,7 +77,7 @@ def load(paths, keep=None):
         ),
         recording=recording,
         probes=ArrayDict(id=np.unique(units.probe_id)),
-        probe_invalid=Interval(np.empty(0), np.empty(0), probe_id=np.empty(0, dtype=str)),
+        probe_invalid=Data(domain=recording),
         units=units,
         intervals=Data(
             domain=domain,

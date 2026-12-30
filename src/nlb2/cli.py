@@ -12,8 +12,9 @@ import sys
 import yaml
 
 from nlb2.bench.cli import add_commands as add_bench_commands
+from nlb2.bench.recordings import PERSISTED, recording_path
 from nlb2.config import ExperimentConfig, load_experiment_config
-from nlb2.data import available_datasets, build_dataset_config, download, verify
+from nlb2.data import available_datasets, build_dataset_config, catalog, download, verify
 from nlb2.data.recipe import plan
 from nlb2.datasets.nlb import NLB_BIN_SIZES_MS, NLB_DATASETS, prepare_nlb_data
 from nlb2.experiment import Experiment
@@ -181,12 +182,26 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _recordings(summary, cache, *, repair=False, verify_only=False):
+    for name, entry in summary["datasets"].items():
+        if name in PERSISTED:
+            for sid in entry["sessions"]:
+                yield recording_path(name, sid, cache, keep_raw=summary["keep_raw"],
+                                     repair=repair, verify_only=verify_only)
+        else:
+            files = catalog(name).files(entry["sessions"])
+            if verify_only:
+                yield from verify(files, cache=cache)
+            else:
+                yield from download(files, cache=cache, repair=repair)
+
+
 def download_command(args: argparse.Namespace) -> int:
     try:
-        files, summary = plan(args.config)
+        _, summary = plan(args.config)
         print(json.dumps(summary, indent=2), flush=True)
         if not args.dry_run:
-            for path in download(files, cache=args.cache, repair=args.repair):
+            for path in _recordings(summary, args.cache, repair=args.repair):
                 print(path)
     except (OSError, ValueError, yaml.YAMLError) as exc:
         print(f"nlb2 data download: {exc}", file=sys.stderr)
@@ -199,12 +214,12 @@ def download_command(args: argparse.Namespace) -> int:
 
 def verify_command(args: argparse.Namespace) -> int:
     try:
-        files, _ = plan(args.config)
-        checked = verify(files, cache=args.cache)
+        _, summary = plan(args.config)
+        checked = list(_recordings(summary, args.cache, verify_only=True))
+        total = sum(path.stat().st_size for path in checked)
     except (OSError, ValueError, yaml.YAMLError) as exc:
         print(f"nlb2 data verify: {exc}", file=sys.stderr)
         return 2
-    total = sum(item["bytes"] for item in checked.values())
     print(f"Verified {len(checked)} files ({total / 1e9:.2f} GB)")
     return 0
 

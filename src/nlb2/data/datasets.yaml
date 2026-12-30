@@ -1,6 +1,7 @@
 # Default for `nlb2 data download`. Copy and edit, then pass with -c.
 # A count larger than a catalog returns the whole catalog.
 seed: 42
+keep_raw: false  # Also keep newly downloaded IBL and Allen source files if true.
 
 presets:
   tiny: &tiny 1

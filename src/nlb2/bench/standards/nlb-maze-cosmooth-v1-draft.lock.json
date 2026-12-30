@@ -1,7 +1,7 @@
 {
  "standard": "nlb-maze-cosmooth-v1-draft",
  "standard_sha256": "2bad041904fe6207c0064bd2c74311fd3b126313747cc795a425a7cadbfa2fc2",
- "connector_version": 1,
+ "connector_version": 2,
  "sessions": {
   "mc_maze": {
    "units": 182,

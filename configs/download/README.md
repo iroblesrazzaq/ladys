@@ -4,6 +4,7 @@
 
 ```yaml
 seed: 42
+keep_raw: false
 
 presets:
   tiny: &tiny 1
@@ -33,7 +34,9 @@ To customize, copy the file, edit `datasets`, and pass it with `-c my.yaml`. Eac
 | `falcon_m2` | DANDI | 329 MB | 11.07 GB | 13 sessions, 15.92 GB |
 | `falcon_b1` | DANDI | 266 MB | all 6, 1.29 GB | 6 sessions, 1.29 GB |
 
-Files are saved exactly as published: BrainWideBench as torch_brain HDF5, the rest as NWB. Allen's separate LFP files are not in the catalog. FALCON M2 files also contain a continuous `ElectricalSeries`, so M2 is larger than its spikes alone.
+For IBL and Allen the CLI writes one unfiltered recording to `<cache>/<directory>/torch_brain/v<version>/<session>.h5`. The table shows source download sizes. Allow temporary space for both files during conversion. Set `keep_raw: true` to retain source files as well. Existing raw files are always preserved. The Python `download(files)` API still fetches raw files.
+
+NLB and FALCON keep their original NWB files. Allen's separate LFP files are not in the catalog. FALCON M2 files also contain a continuous `ElectricalSeries`, so M2 is larger than its spikes alone.
 
 NLB sessions are the seven benchmark datasets (`mc_maze`, `mc_rtt`, `area2_bump`, `dmfc_rsg`, `mc_maze_large`, `mc_maze_medium`, `mc_maze_small`), each with its train and test NWB. They are cached as `<cache>/NLB/<dandiset>/sub-*/...nwb`, so `nlb2 prepare-nlb --search-root <cache>/NLB` finds them. FALCON sessions are named `<subject>_<session>`. Held-in sessions include calibration and minival files, held-out sessions calibration only, and `source_group` records which.
 

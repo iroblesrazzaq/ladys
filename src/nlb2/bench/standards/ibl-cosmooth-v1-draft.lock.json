@@ -1,7 +1,7 @@
 {
  "standard": "ibl-cosmooth-v1-draft",
  "standard_sha256": "8b3be0b15400937ffdd61aafe9cc6236bf4c5db4e79d6f008fce98cb64f73381",
- "connector_version": 1,
+ "connector_version": 2,
  "sessions": {
   "0802ced5-33a3-405e-8336-b65ebc5cb07c": {
    "units": 358,

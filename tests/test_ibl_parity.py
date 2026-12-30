@@ -75,3 +75,15 @@ def test_targets(session_id):
                         expected = np.round(expected / 50)
                     np.testing.assert_array_equal(ours.valid[i], good)
                     np.testing.assert_allclose(ours.values[i][good], expected[good])
+
+
+def test_relative_event_clock(session_id):
+    s = prepare(load_standard("ibl-decoding-v1-draft"), session_id)
+    trials = s.data.intervals.trials
+    i = np.flatnonzero(trials.valid)[0]
+    a, b = trials.start[i], trials.end[i]
+    for reset in (False, True):
+        sample = s.data.slice(a, b, reset_origin=reset).intervals.trials
+        for key in ("movement_onset_time", "stim_on_time", "feedback_time"):
+            expected = getattr(trials, key)[i] - (a if reset else 0)
+            np.testing.assert_allclose(getattr(sample, key), [expected])

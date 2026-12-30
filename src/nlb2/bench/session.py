@@ -119,11 +119,12 @@ def keep_units(data, standard):
         field, compare, value = FILTER.match(text).groups()
         column = _field(data.units, field)
         mask &= OPERATORS[compare](column, float(value) if np.issubdtype(column.dtype, np.number) else value)
-    if standard.units.drop_failed_probes and len(data.probe_invalid):
-        bad = data.probe_invalid
+    if standard.units.drop_failed_probes:
         by = _valid(data, standard.split.by)
-        failed = [p for a, b, p in zip(bad.start, bad.end, bad.probe_id) if len(rules.intersect([[a, b]], by))]
-        mask &= ~np.isin(data.units.probe_id, failed)
+        for probe in data.probe_invalid.keys():
+            bad = getattr(data.probe_invalid, probe)
+            if len(rules.intersect(np.column_stack([bad.start, bad.end]), by)):
+                mask &= data.units.probe_id != probe
     return mask
 
 

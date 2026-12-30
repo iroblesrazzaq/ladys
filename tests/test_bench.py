@@ -26,7 +26,7 @@ def recording(units=20, seconds=2000.0, trial=4.0):
         source=Data(dataset="ibl_bwb", session_id="s", subject_id="m", connector_version=1, clock="test"),
         recording=span,
         probes=ArrayDict(id=np.array(["p0", "p1"])),
-        probe_invalid=Interval(np.array([100.0]), np.array([101.0]), probe_id=np.array(["p1"])),
+        probe_invalid=Data(domain=span, p1=Interval(100., 101.)),
         units=ArrayDict(
             id=np.array([f"u{i}" for i in range(units)]), probe_id=np.array(["p0", "p1"] * (units // 2)),
             firing_rate=np.ones(units), depth=np.arange(units, dtype=float), quality=np.array(["good", "noise"] * (units // 2)),
@@ -97,7 +97,7 @@ def test_contract_finds_a_wrong_clock_or_time_unit():
         "firing_rate": lambda d: setattr(d.units, "firing_rate", d.units.firing_rate * 3),
         "spikes: outside": lambda d: setattr(d.spikes, "timestamps", d.spikes.timestamps + 5000),
         "intervals.trials: outside": lambda d: scaled(d.intervals.trials, 1000),
-        "probe_invalid: outside": lambda d: scaled(d.probe_invalid, 1, 9000),
+        "probe_invalid: outside": lambda d: scaled(d.probe_invalid.p1, 1, 9000),
         "signals.irregular: outside": lambda d: setattr(d.signals.irregular, "timestamps", d.signals.irregular.timestamps - 2000),
         "signals.irregular: only a regular": lambda d: d.signal_info.timestamp.__setitem__(1, "start"),
         "one-dimensional": lambda d: setattr(d.signals.regular, "value", np.ones((len(d.signals.regular.valid), 2))),
@@ -189,7 +189,7 @@ def test_unit_filters_and_failed_probes():
     # The failure at 100-101 s is between two trials, so it drops no unit.
     drop = standard(units={"drop_failed_probes": True})
     assert keep_units(data, drop).all()
-    data.probe_invalid = Interval(np.array([106.0]), np.array([107.0]), probe_id=np.array(["p1"]))
+    data.probe_invalid.p1 = Interval(106., 107.)
     assert set(data.units.probe_id[keep_units(data, drop)]) == {"p0"}
     with pytest.raises(ValueError, match="filters out"):
         prepare(s, data=data)
