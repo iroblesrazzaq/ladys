@@ -21,6 +21,21 @@ starts, scored = session.windows["train"]
 counts = session.counts(starts)  # (window, bin, unit)
 ```
 
+## Test animals for pretrained models
+
+A pretrained model must not see the test animals during pretraining. The catalog field
+`source_group` marks each session as `pretrain` or `eval`:
+
+| Dataset | `pretrain` | `eval` | Rule |
+| --- | --- | --- | --- |
+| `ibl_bwb` | 423 | 29 | The published BrainWideBench groups |
+| `allen_vcn` | 46 | 12 | The first six mice of each protocol, ranked by a hash of the mouse ID |
+
+The Allen rule uses no scores or data. The Allen standards keep all 58 sessions, because models
+that train on one session need no pretraining set. Report pretrained models on the 12 `eval`
+sessions, and compare other models with them on the same 12. To check only these sessions, copy
+the standard and set `sessions: eval`.
+
 ## Run LFADS on one session
 
 ```bash

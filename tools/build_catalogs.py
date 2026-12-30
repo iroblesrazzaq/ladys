@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+import hashlib
 import json
 import math
 import re
@@ -61,27 +62,40 @@ def inventory(bucket, prefix):
     }
 
 
+def allen_eval(mice):
+    """Choose the test mice: the first six of each protocol, ranked by a hash of the mouse ID.
+
+    This is the order of ``catalog("allen_vcn").ordered_ids(0)``. No score or data is used.
+    """
+    chosen = set()
+    for protocol in sorted(set(mice.values())):
+        group = [m for m, p in mice.items() if p == protocol]
+        chosen.update(sorted(group, key=lambda m: hashlib.sha256(f"allen_vcn:0:{m}".encode()).digest())[:6])
+    return chosen
+
+
 def allen():
     bucket = "allen-brain-observatory"
     objects = inventory(bucket, ALLEN)
     table = read(f"https://{bucket}.s3.amazonaws.com/{ALLEN}sessions.csv")
-    for row in csv.DictReader(table.splitlines()):
-        if row["has_nwb"] == "True":
-            sid = row["id"]
-            key = f"{ALLEN}session_{sid}/session_{sid}.nwb"
-            yield (
-                sid,
-                row["specimen_id"],
-                row["date_of_acquisition"][:10],
-                row["session_type"],
-                "",
-                "Allen_VCN",
-                bucket,
-                key,
-                *objects[key],
-                "",
-                S3_PART,
-            )
+    rows = [row for row in csv.DictReader(table.splitlines()) if row["has_nwb"] == "True"]
+    test = allen_eval({row["specimen_id"]: row["session_type"] for row in rows})
+    for row in rows:
+        sid = row["id"]
+        key = f"{ALLEN}session_{sid}/session_{sid}.nwb"
+        yield (
+            sid,
+            row["specimen_id"],
+            row["date_of_acquisition"][:10],
+            row["session_type"],
+            "eval" if row["specimen_id"] in test else "pretrain",
+            "Allen_VCN",
+            bucket,
+            key,
+            *objects[key],
+            "",
+            S3_PART,
+        )
 
 
 def ibl():
