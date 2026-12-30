@@ -3,6 +3,10 @@
 A dataset has a training file and a test file with separate clocks. Here the test file starts
 ``PAUSE_S`` after the training file. The test file has no held-out units. NLB publishes them
 only as counts in 5 ms bins, so they stay counts (``data.binned``) and get no spike times.
+
+Hand or finger velocity has one 200 Hz signal per direction. The training part is resampled as
+in nlb_tools. The test file has no behavior, so the test part is the published evaluation data.
+It exists only at ``LAG_S`` after each bin of a test window. Numbers keep the published unit.
 """
 
 import hashlib
@@ -12,11 +16,12 @@ from urllib.request import urlretrieve
 
 import h5py
 import numpy as np
-from torch_brain.data import ArrayDict, Data, Interval, IrregularTimeSeries
+from scipy.signal import decimate
+from torch_brain.data import ArrayDict, Data, Interval, IrregularTimeSeries, RegularTimeSeries
 
 from nlb2.data._catalog import catalog
 
-VERSION = 3
+VERSION = 4
 
 TARGETS_URL = "https://media.githubusercontent.com/media/neurallatents/nlb_tools/main/data/eval_data_test.h5"
 TARGETS_SHA256 = "f2f434d30193251b58e6a693381fdd185c8fbc0e47d38f8810e65295bc42c865"
@@ -28,6 +33,11 @@ MAZE = ("move_onset_time", -0.25, 0.45)
 WINDOWS = {
     "mc_maze": MAZE, "mc_maze_large": MAZE, "mc_maze_medium": MAZE, "mc_maze_small": MAZE,
     "mc_rtt": ("start_time", 0.0, 0.6), "area2_bump": ("move_onset_time", -0.1, 0.5),
+}
+# Published time from a spike bin to the velocity that it predicts.
+LAG_S = {
+    "mc_maze": 0.1, "mc_maze_large": 0.12, "mc_maze_medium": 0.12, "mc_maze_small": 0.12,
+    "mc_rtt": 0.14, "area2_bump": -0.02,
 }
 
 
@@ -58,11 +68,15 @@ def load(paths, keep=None):
             onset.append(_grid(trials[event][:] + before) + offset)
         observed = np.concatenate([_observed(a), _observed(b) + shift])
         (times, index), (more, row) = _spikes(a), _spikes(b)
+        behavior, velocity, unit = _velocity(a)
+        bump = a["intervals/trials/ctr_hold_bump"][:] == 1 if name == "area2_bump" else None
         heldin = np.flatnonzero(~units.heldout)
         if not np.array_equal(b["units/id"][:].astype(str), units.id[heldin]):
             raise ValueError(f"{name}: the test file has other held-in units than the training file")
     start, end, split, onset = map(np.concatenate, (start, end, split, onset))
-    counts = _heldout_test_counts(name, train.parents[2], int((split == "test").sum()), int(units.heldout.sum()))
+    tests = int((split == "test").sum())
+    counts, published, test_bump = _test_targets(name, train.parents[2], tests, int(units.heldout.sum()))
+    velocity = _add_test_velocity(velocity, published, onset[split == "test"] + LAG_S[name])
 
     # A spike on a bin edge belongs to the later bin. nlb_tools rounds times to 1 ns for this.
     used = split != "none"  # Unused trials can have no event time.
@@ -70,7 +84,10 @@ def load(paths, keep=None):
     recording = Interval(observed[:, 0] - 1e-6, observed[:, 1] + 1e-6)
     domain = Interval(recording.start[0], recording.end[-1])
     windows = Interval(first, _close(first, first + (after - before)), valid=np.isfinite(first), split=split[used])
+    if bump is not None:  # NLB fits one decoder for active trials and one for passive trials.
+        windows.passive = np.concatenate([bump, test_bump])[used]
     test_window = windows.split == "test"
+    signals = {f"{behavior}_{axis}": value for axis, value in zip("xy", velocity.T, strict=True)}
     data = Data(
         domain=domain,
         source=Data(
@@ -86,8 +103,16 @@ def load(paths, keep=None):
             trials=Interval(start, _close(start, end), valid=used, split=split),
             windows=windows,
         ),
-        signals=Data(domain=domain),
-        signal_info=ArrayDict(name=np.empty(0, dtype=str), unit=np.empty(0, dtype=str), timestamp=np.empty(0, dtype=str)),
+        signals=Data(domain=domain, **{
+            key: RegularTimeSeries(
+                sampling_rate=1 / BIN_S, domain_start=0.0,
+                value=np.nan_to_num(value), valid=np.isfinite(value),
+            ) for key, value in signals.items()
+        }),
+        signal_info=ArrayDict(
+            name=np.array(list(signals)), unit=np.array([unit] * len(signals)),
+            timestamp=np.array(["instant"] * len(signals)),
+        ),
         binned=Data(
             domain=domain, unit_id=units.id[units.heldout], bin_s=BIN_S,
             windows=Interval(windows.start[test_window], windows.end[test_window], counts=counts),
@@ -140,18 +165,62 @@ def _spikes(f):
     return f["units/spike_times"][:], np.repeat(np.arange(len(counts)), counts)
 
 
-def _heldout_test_counts(name, folder, trials, units):
-    """Return the counts of the held-out units in the test trials, as (trial, bin, unit)."""
+def _velocity(f):
+    """Return the name, the velocity at 200 Hz from time zero as (sample, direction), and its unit.
+
+    These are the steps of ``NWBDataset.resample`` in nlb_tools: fill gaps, filter, take every
+    fifth sample, then remove the samples in the gaps again.
+    """
+    group = f["processing/behavior"]
+    name = "finger_vel" if "finger_vel" in group else "hand_vel"
+    source = group[name]
+    unit = {0.001: "mm/s", 0.01: "cm/s"}[round(float(source["data"].attrs["conversion"]), 6)]
+    if "timestamps" in source:
+        times = source["timestamps"][:]
+    else:
+        clock = source["starting_time"]
+        times = clock[()] + np.arange(len(source["data"])) / clock.attrs["rate"]
+    row = np.round(times * 1000).astype(np.int64)
+    if np.abs(times * 1000 - row).max() > 1e-3:
+        raise ValueError(f"{name}: the samples are not on a 1 ms grid")
+    raw = np.full((max(round(_end(f) * 1000), row[-1] + 1), 2), np.nan)
+    raw[row] = source["data"][:]
+    clock, step = np.arange(len(raw)), round(BIN_S * 1000)
+    out = []
+    for value in raw.T:
+        good = np.isfinite(value)
+        smooth = decimate(np.interp(clock, clock[good], value[good]), step, n=500, ftype="fir")
+        out.append(np.where(good[::step], smooth, np.nan))
+    return name, np.stack(out, axis=1), unit
+
+
+def _add_test_velocity(train, published, starts):
+    """Put the published values of each test window on the 200 Hz grid. The rest stays NaN."""
+    rows = np.round(starts / BIN_S).astype(np.int64)[:, None] + np.arange(published.shape[1])
+    if rows.min() < len(train):
+        raise ValueError("Test behavior starts before the end of the training file")
+    out = np.full((rows.max() + 1, 2), np.nan)
+    out[:len(train)] = train
+    out[rows] = published
+    return out
+
+
+def _test_targets(name, folder, trials, units):
+    """Return the held-out counts, the velocity and the passive trials (or None) of the test trials."""
     with h5py.File(_targets(folder)) as f:
         published = f[name]["eval_spikes_heldout"][:]
+        velocity = f[name]["eval_behavior"][:].astype(np.float64)
+        passive = f[name]["eval_decode_mask"][:, 1].astype(bool) if name == "area2_bump" else None
     counts = published.astype(np.int64)
     if (len(counts), counts.shape[2]) != (trials, units) or not np.array_equal(counts, published):
         raise ValueError(f"{name}: the published test counts do not fit the test trials")
-    return counts
+    if velocity.shape != (*counts.shape[:2], 2):
+        raise ValueError(f"{name}: the published test velocity does not fit the test counts")
+    return counts, velocity, passive
 
 
 def _targets(folder):
-    """Download the published test counts once, and verify them at each load."""
+    """Download the published test targets once, and verify them at each load."""
     path = Path(folder) / "eval_data_test.h5"
     if not path.is_file():
         part = path.with_name(f"{path.name}.{os.getpid()}.part")

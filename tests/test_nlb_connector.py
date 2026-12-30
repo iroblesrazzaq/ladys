@@ -10,6 +10,8 @@ pytest.importorskip("torch_brain")
 from nlb2.bench import BenchmarkDataModule, ContractError, Standard, connectors, prepare
 from nlb2.bench.connectors import nlb
 from nlb2.bench.contract import check
+from nlb2.bench.session import keep_units
+from nlb2.bench.standard import Target
 
 BINS = 140
 STANDARD = dict(
@@ -46,12 +48,19 @@ def files(tmp_path, monkeypatch):
     spikes = [np.sort(np.r_[2.255, rng.uniform(0, 16, 300)]) for _ in range(4)]
     write(train, [1011, 1012, 2011, 2022], spikes, (start, start + 2, onset, ["train", "val", "none"] + ["train"] * 5), [[0, 16]],
           heldout=[False, True, False, True])
+    clock = np.arange(16000) / 1000
+    clock = clock[(clock < 5) | (clock >= 5.4)]  # The published maze files have gaps like this one.
+    with h5py.File(train, "a") as f:
+        group = f.create_group("processing/behavior/hand_vel")
+        group["timestamps"], group["data"] = clock, np.c_[100 * np.sin(clock), 100 * np.cos(clock)]
+        group["data"].attrs["conversion"] = 0.001
     start = np.arange(3) * 0.8
     write(test, [1011, 2011], [np.sort(rng.uniform(0, 2.3, 60)) for _ in range(2)], (start, start + 0.7, start + 0.25, ["test"] * 3),
           np.c_[start, start + 0.7])
     counts = rng.poisson(0.1, (3, BINS, 2))
     with h5py.File(tmp_path / "eval_data_test.h5", "w") as f:
         f["mc_maze_small/eval_spikes_heldout"] = counts.astype("f2")
+        f["mc_maze_small/eval_behavior"] = np.arange(3 * BINS * 2.0).reshape(3, BINS, 2)
     digest = hashlib.sha256((tmp_path / "eval_data_test.h5").read_bytes()).hexdigest()
     monkeypatch.setattr(nlb, "TARGETS_SHA256", digest)
     return [train, test], spikes, counts
@@ -107,6 +116,43 @@ def test_heldout_test_counts_stay_counts(files, monkeypatch):
     module.setup()
     found = np.concatenate([batch["heldout_spikes"] for batch in module.test_loader()])
     np.testing.assert_array_equal(found, counts)
+
+
+def test_velocity_targets_use_the_lag_and_the_published_test_values(files):
+    settings = {k: v for k, v in STANDARD.items() if k != "heldout_field"} | dict(
+        task="decoding", units=dict(filters=["heldout == False"]),
+        targets={k: dict(signal=k, lag_s=0.12) for k in ("hand_vel_x", "hand_vel_y")},
+    )
+    standard = Standard(**settings)
+    keep = lambda data: keep_units(data, standard)  # noqa: E731
+    data = check(nlb.load(files[0], keep))
+    assert data.units.id.tolist() == ["1011", "2011"]  # The others have no spike times in the test trials.
+    assert data.signal_info.unit.tolist() == ["mm/s", "mm/s"]
+    session = prepare(standard, data=data)
+    x, y = (session.target(name, "val") for name in standard.targets)
+    time = 2.255 + 0.12 + np.arange(BINS) * 0.005
+    np.testing.assert_allclose(x.values[0], 100 * np.sin(time), atol=0.05)
+    np.testing.assert_allclose(y.values[0], 100 * np.cos(time), atol=0.05)
+    assert x.valid.all()
+
+    # Samples in the gap of the source stay invalid.
+    assert not data.signals.hand_vel_x.valid[1000:1080].any()
+
+    with h5py.File(files[0][0].parents[2] / "eval_data_test.h5") as f:
+        published = f["mc_maze_small/eval_behavior"][:]
+    found = np.stack([session.target(name, "test").values for name in standard.targets], axis=2)
+    np.testing.assert_array_equal(found, published)
+
+
+def test_boolean_unit_filters_and_lag_are_checked(files):
+    data = nlb.load(files[0])
+    held = Standard(**{**STANDARD, "units": dict(filters=["heldout == True"])})
+    assert keep_units(data, held).tolist() == [False, True, False, True]
+    for text in ("heldout == false", "heldout > 0"):
+        with pytest.raises(ValueError, match="is a boolean"):
+            keep_units(data, Standard(**{**STANDARD, "units": dict(filters=[text])}))
+    with pytest.raises(ValueError, match="lag_s needs a signal"):
+        Target(label="trials.choice", align="trials.start", lag_s=0.1)
 
 
 def test_contract_checks_binned_counts(files):

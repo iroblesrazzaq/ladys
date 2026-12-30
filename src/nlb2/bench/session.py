@@ -103,7 +103,8 @@ class Session:
         read = _events if target.events else _sample
         info = self.data.signal_info
         stamp = str(info.timestamp[list(info.name).index(target.signal)])
-        values, good = read(getattr(self.data.signals, target.signal), stamp, starts, w.bins, w.dt)
+        signal = getattr(self.data.signals, target.signal)
+        values, good = read(signal, stamp, starts + (target.lag_s or 0.0), w.bins, w.dt)
         valid = valid & good
         some = valid.any(axis=1)
         return TargetData(starts[some], values[some], valid[some])
@@ -158,7 +159,13 @@ def keep_units(data, standard):
     for text in standard.units.filters:
         field, compare, value = FILTER.match(text).groups()
         column = _field(data.units, field)
-        mask &= OPERATORS[compare](column, float(value) if np.issubdtype(column.dtype, np.number) else value)
+        if column.dtype == bool:
+            if compare != "==" or value not in ("True", "False"):
+                raise ValueError(f"{field} is a boolean. Write '{field} == True' or '{field} == False'")
+            value = value == "True"
+        elif np.issubdtype(column.dtype, np.number):
+            value = float(value)
+        mask &= OPERATORS[compare](column, value)
     if standard.units.drop_failed_probes:
         by = _valid(data, standard.split.by)
         for probe in data.probe_invalid.keys():

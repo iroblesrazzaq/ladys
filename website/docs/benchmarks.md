@@ -66,6 +66,24 @@ slightly different scores.
 Use `nlb2 run -c <run-directory>/config.json` to retrain from scratch.
 Resuming a partially trained session is unsupported.
 
+## Decode velocity in NLB 2021
+
+| Standard | Sessions | Target | Lag |
+| --- | --- | --- | --- |
+| `nlb-maze-decoding` | `mc_maze` | Hand velocity | 100 ms |
+| `nlb-maze-scaling-decoding` | `mc_maze_large`, `mc_maze_medium`, `mc_maze_small` | Hand velocity | 120 ms |
+| `nlb-rtt-decoding` | `mc_rtt` | Finger velocity | 140 ms |
+| `nlb-area2-decoding` | `area2_bump` | Hand velocity | -20 ms |
+
+The split, windows, 5 ms bins and lags are those of NLB 2021. The test values are its published
+evaluation data. The training values agree with its published values.
+Two points differ from the NLB 2021 leaderboard:
+
+- The input has only the held-in units. The held-out units have no spike times in the test
+  trials. NLB 2021 decodes from the predicted rates of all units.
+- NLB 2021 fits separate decoders for active and passive trials in Area2_Bump. The standard does
+  not choose a decoder. The passive trials are marked in `windows.passive`.
+
 ## Load one session
 
 ```python
@@ -110,8 +128,12 @@ A target says what to decode and when. It does not say how to score it:
 | --- | --- |
 | `signal` or `label` | A continuous signal, or one value per trial such as `trials.choice` |
 | `align`, `offset_s` | Start a window at this event, plus an offset. Without `align`, the standard windows are used |
+| `lag_s` | Read the signal this long after each spike bin. A negative value reads it before the bin |
 | `events: true` | The signal holds events per second. Return the number of events per bin |
 | `required: false` | Skip a session that does not have the signal |
+
+Unit filters compare one field with one value, for example `firing_rate > 1`. Boolean fields need
+`== True` or `== False`.
 
 Split rules:
 

@@ -1,0 +1,45 @@
+{
+ "standard": "nlb-area2-decoding-v1-draft",
+ "standard_sha256": "545c33b465b81b4c3c212f348ff74e6a0cbbed7b1a929c520219f141d7722ed3",
+ "connector_version": 4,
+ "sessions": {
+  "area2_bump": {
+   "units": 49,
+   "heldout_units": 0,
+   "seconds": {
+    "train": 163.2,
+    "val": 55.2,
+    "test": 58.8
+   },
+   "windows": {
+    "train": 272,
+    "val": 92,
+    "test": 98
+   },
+   "units_sha256": "f09c700fa0418b8cc997fde600d95cf88ef4bd939d0c2cd7e691c80437b40d2f",
+   "spikes_sha256": "aeb4ad9ca7cf58dd17b6f34a1c676ebde107cf728c90ecd693d3a1af86d340bd",
+   "heldout_sha256": "91d6039a01f57163ec02db197e5481ffc170187e262006fa833b26f0cc064633",
+   "splits_sha256": "9613d6be5e07e313338ac657c353f4f2d1cf14c3afd33ee88009c5774de39596",
+   "windows_sha256": "aaf9a7c3fd1a9ccf1934ebc8dce088c8896ebb0ca48085d90039f5e0db4f1f18",
+   "counts_sha256": "29e873fb912d7e814cba899a3fa0ef76b7d1684f6799aef54ca5fe2f7c8f554b",
+   "targets": {
+    "hand_vel_x": {
+     "windows": {
+      "train": 272,
+      "val": 92,
+      "test": 98
+     },
+     "sha256": "2c72e1f382df95a8f2459531778bad2a9e4dd9b36d6970991cdba54cfcfc4f24"
+    },
+    "hand_vel_y": {
+     "windows": {
+      "train": 272,
+      "val": 92,
+      "test": 98
+     },
+     "sha256": "91a15bba5dc4fe7abbe1f69bdc304567cf051b666825f7a7abc866444d80ed74"
+    }
+   }
+  }
+ }
+}
