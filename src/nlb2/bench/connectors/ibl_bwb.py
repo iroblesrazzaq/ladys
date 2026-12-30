@@ -3,7 +3,7 @@
 import numpy as np
 from torch_brain.data import ArrayDict, Data, Interval, IrregularTimeSeries, RegularTimeSeries
 
-VERSION = 1
+VERSION = 2
 
 # name: (group, value field, valid field, unit, timestamp)
 SIGNALS = {
@@ -48,12 +48,13 @@ def load(paths, keep=None):
             domain=recording,
             recording=recording,
             probes=ArrayDict(id=raw.probes.id.astype(str)),
-            probe_invalid=Interval(np.empty(0), np.empty(0), probe_id=np.empty(0, dtype=str)),
+            probe_invalid=Data(domain=recording),
             units=units,
             intervals=Data(
                 domain=recording,
                 trials=Interval(
                     trials.start, trials.end, valid=trials.is_valid.astype(bool),
+                    timekeys=["stim_on_time", "movement_onset_time", "feedback_time"],
                     **{k: getattr(trials, k) for k in TRIAL_FIELDS},
                 ),
                 task=Interval(task.start, task.end, valid=np.ones(len(task), dtype=bool)),

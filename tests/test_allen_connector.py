@@ -74,8 +74,8 @@ def test_load(path):
     # Session-wide invalid time leaves the recording. Probe time does not.
     np.testing.assert_allclose(data.recording.end[0], 1160)
     np.testing.assert_allclose(data.recording.start[1], 1170)
-    assert data.probe_invalid.probe_id.tolist() == ["2"]
-    assert (data.probe_invalid.start[0], data.probe_invalid.end[0]) == (300, 310)
+    bad = getattr(data.probe_invalid, "2")
+    assert (bad.start[0], bad.end[0]) == (300, 310)
 
     blocks = data.intervals.blocks
     assert blocks.stimulus.tolist() == ["gabors", "flashes", "natural_movie_one", "drifting_gratings"]
@@ -112,3 +112,70 @@ def test_failed_probe_and_missing_eye_tracking(path):
     for name, part in s.splits.items():
         assert not ((part[:, 0] < 1170) & (part[:, 1] > 1160)).any(), name
         assert len(part) >= 4
+
+
+def test_overlapping_probe_failures_round_trip(path, tmp_path):
+    from torch_brain.data import Data
+
+    data = allen_vcn.load([path[0]])
+    data.probe_invalid = Data(domain=data.domain, **{
+        "1": allen_vcn._merge([(306., 308.), (300., 310.), (309., 311.)]),
+        "2": allen_vcn._merge([(305., 320.)]),
+    })
+    data.save(tmp_path / "77.h5")
+    with Data.load(tmp_path / "77.h5") as restored:
+        for reset in (False, True):
+            part = restored.slice(306., 307., reset_origin=reset)
+            for probe, start, end in [("1", 300., 311.), ("2", 305., 320.)]:
+                bad = getattr(part.probe_invalid, probe)
+                offset = 306. if reset else 0.
+                np.testing.assert_array_equal(bad.start, [start - offset])
+                np.testing.assert_array_equal(bad.end, [end - offset])
+
+
+@pytest.mark.parametrize("keep_raw", [False, True])
+def test_persistence(path, tmp_path, monkeypatch, keep_raw):
+    import hashlib
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+
+    from nlb2.bench import recordings
+    from nlb2.data import S3File, IntegrityError
+    from nlb2.data.transfer import _paths
+
+    content = path[0].read_bytes()
+    source = S3File("bucket", "file.nwb", len(content), hashlib.md5(content).hexdigest(), "Allen")
+    monkeypatch.setattr(recordings, "catalog", lambda name: SimpleNamespace(files=lambda ids: [source]))
+    transfer = Mock(side_effect=lambda f, dest, retries: dest.write_bytes(content))
+    monkeypatch.setattr("nlb2.data.transfer._transfer", transfer)
+    raw, = _paths([source], tmp_path)
+
+    def run(**kwargs):
+        return recordings.recording_path("allen_vcn", "77", tmp_path, keep_raw=keep_raw, **kwargs)
+
+    target = run()
+    assert raw.exists() == keep_raw
+    assert not list(tmp_path.rglob("*.source"))
+    assert run() == run(verify_only=True) == target
+    transfer.assert_called_once()
+    target.write_bytes(b"corrupt")
+    with pytest.raises(IntegrityError):
+        run(verify_only=True)
+    run(repair=True)
+    assert run(verify_only=True).is_file()
+    assert raw.exists() == keep_raw
+
+
+def test_failed_conversion_keeps_staged_source(path, tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    from nlb2.bench import recordings
+    from nlb2.data import S3File
+
+    source = S3File("bucket", "file.nwb", 3, "a" * 32, "Allen")
+    monkeypatch.setattr(recordings, "catalog", lambda name: SimpleNamespace(files=lambda ids: [source]))
+    monkeypatch.setattr(recordings, "download", lambda *a, **kw: [path[0]])
+    with pytest.raises(ValueError, match="Expected"):
+        recordings.recording_path("allen_vcn", "78", tmp_path)
+    assert path[0].is_file()
+    assert not list(tmp_path.rglob("78.h5"))

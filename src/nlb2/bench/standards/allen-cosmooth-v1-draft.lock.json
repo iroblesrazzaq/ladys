@@ -1,7 +1,7 @@
 {
  "standard": "allen-cosmooth-v1-draft",
  "standard_sha256": "65949470b99b3b63af9713769d449be6e494bf4c48a02e228d9f93b2b01bc2ac",
- "connector_version": 1,
+ "connector_version": 2,
  "sessions": {
   "715093703": {
    "units": 530,

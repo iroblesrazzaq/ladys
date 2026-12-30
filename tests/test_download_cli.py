@@ -66,23 +66,25 @@ def test_counts_cap_at_catalog_size(tmp_path, monkeypatch):
 
 
 def test_cli(tmp_path, monkeypatch, capsys):
-    get = Mock(return_value=[tmp_path / "file"])
-    monkeypatch.setattr("nlb2.cli.download", get)
+    get = Mock(return_value=tmp_path / "file")
+    monkeypatch.setattr("nlb2.cli.recording_path", get)
     assert run("--dry-run") == 0
     assert json.loads(capsys.readouterr().out)["bytes"] == plan()[1]["bytes"]
     get.assert_not_called()
     path = write(tmp_path, "datasets: {ibl_bwb: 1}")
     assert run("-c", str(path), "--cache", str(tmp_path), "--repair") == 0
-    get.assert_called_once_with(plan(path)[0], cache=tmp_path, repair=True)
+    sid = next(iter(plan(path)[1]["datasets"]["ibl_bwb"]["sessions"]))
+    get.assert_called_once_with("ibl_bwb", sid, tmp_path, keep_raw=False, repair=True, verify_only=False)
 
 
 def test_verify_command(tmp_path, monkeypatch, capsys):
     path = write(tmp_path, "datasets: {ibl_bwb: 1}")
-    check = Mock(return_value={tmp_path / "a": {"bytes": 2_000_000_000, "etag": "x"}})
-    monkeypatch.setattr("nlb2.cli.verify", check)
+    (tmp_path / "a").touch()
+    check = Mock(return_value=tmp_path / "a")
+    monkeypatch.setattr("nlb2.cli.recording_path", check)
     assert main(["data", "verify", "-c", str(path), "--cache", str(tmp_path)]) == 0
-    assert "Verified 1 files (2.00 GB)" in capsys.readouterr().out
-    check.assert_called_once_with(plan(path)[0], cache=tmp_path)
+    assert "Verified 1 files (0.00 GB)" in capsys.readouterr().out
+    assert check.call_args.kwargs["verify_only"]
     check.side_effect = IntegrityError("1 of 1 files failed")
     assert main(["data", "verify", "-c", str(path)]) == 2
     assert "1 of 1 files failed" in capsys.readouterr().err

@@ -23,6 +23,20 @@ def load_session(dataset, session_id, keep=None, cache=None):
     """Download if needed, verify the source checksums, load and check one session."""
     if dataset not in CONNECTORS:
         raise ValueError(f"No connector for {dataset!r}. Choose from {sorted(CONNECTORS)}")
+    from ..recordings import PERSISTED, recording_path
+
+    if dataset in PERSISTED:
+        import numpy as np
+        from torch_brain.data import Data
+
+        data = Data.load(recording_path(dataset, session_id, cache), lazy=False)
+        if keep is not None:
+            mask = keep(data)
+            if not mask.all():
+                data.units = data.units.select_by_mask(mask)
+                data.spikes = data.spikes.select_by_mask(mask[data.spikes.unit_index])
+                data.spikes.unit_index = (np.cumsum(mask) - 1)[data.spikes.unit_index]
+        return check(data, unfiltered=keep is None)
     paths = _download(catalog(dataset).files([session_id]), cache)
     data = check(CONNECTORS[dataset].load(paths, keep))
     if data.source.session_id != session_id:

@@ -7,7 +7,7 @@ seconds on one session clock.
                 zero means).
 ``recording``   Interval: time in which the whole recording is valid.
 ``probes``      ArrayDict: id.
-``probe_invalid`` Interval with probe_id: time in which only that probe is invalid.
+``probe_invalid`` Data with one disjoint Interval per affected probe, keyed by probe ID.
 ``units``       ArrayDict: id, probe_id and the quality values that unit filters use.
                 ``firing_rate``, if present, is in spikes per second.
 ``spikes``      IrregularTimeSeries: timestamps (sorted) and unit_index (row in ``units``).
@@ -23,7 +23,7 @@ import numpy as np
 from torch_brain.data import ArrayDict, Data, Interval, IrregularTimeSeries, RegularTimeSeries
 
 FIELDS = {
-    "source": Data, "recording": Interval, "probes": ArrayDict, "probe_invalid": Interval,
+    "source": Data, "recording": Interval, "probes": ArrayDict, "probe_invalid": Data,
     "units": ArrayDict, "spikes": IrregularTimeSeries, "intervals": Data, "signals": Data,
     "signal_info": ArrayDict,
 }
@@ -33,7 +33,7 @@ class ContractError(ValueError):
     """A connector returned data that does not follow the contract."""
 
 
-def check(data):
+def check(data, *, unfiltered=False):
     """Raise ContractError that lists every broken rule. Return the data if all pass."""
     errors = []
 
@@ -69,24 +69,27 @@ def check(data):
     probes, units = _ids(data.probes), _ids(data.units)
     need(len(probes) and len(set(probes)) == len(probes) and all(probes), "probes.id: must be unique and not empty")
     need(len(units) and len(set(units)) == len(units) and all(units), "units.id: must be unique and not empty")
-    spans("probe_invalid", data.probe_invalid, False)
-    overlaps("probe_invalid", data.probe_invalid.start, data.probe_invalid.end)
-    for name in ("units", "probe_invalid"):
-        x = getattr(data, name)
-        if need("probe_id" in x.keys(), f"{name}.probe_id: missing"):
-            need(set(_text(x.probe_id)) <= set(probes), f"{name}.probe_id: unknown probe")
+    for probe in data.probe_invalid.keys():
+        need(probe in probes, "probe_invalid: unknown probe")
+        x = getattr(data.probe_invalid, probe)
+        if need(isinstance(x, Interval), "probe_invalid: expected an Interval"):
+            spans("probe_invalid", x, True)
+            overlaps("probe_invalid", x.start, x.end)
+    if need("probe_id" in data.units.keys(), "units.probe_id: missing"):
+        need(set(_text(data.units.probe_id)) <= set(probes), "units.probe_id: unknown probe")
 
     t, index = data.spikes.timestamps, data.spikes.unit_index
     if need(len(t) and np.isfinite(t).all(), "spikes: empty or not finite"):
         need((np.diff(t) >= 0).all(), "spikes: must be sorted")
         known = need(np.issubdtype(index.dtype, np.integer), "spikes.unit_index: must be integers")
         known = known and need(index.min() >= 0 and index.max() < len(units), "spikes.unit_index: outside the units table")
-        # A silent unit usually means a wrong index.
-        need(len(np.unique(index)) == len(units), "spikes: some units have no spike")
+        # Raw Allen recordings can include silent units before QC.
+        if known and not unfiltered:
+            need(np.all(np.bincount(index, minlength=len(units))), "spikes: some units have no spike")
         inside = ((t >= low) & (t <= high)).mean()  # Invalid time can cut the start or the end.
         need(inside > 0.9, "spikes: outside the recording. Check the clock and the time unit")
         need(t[-1] - t[0] > (high - low) / 2, "spikes: cover less than half of the recording. Check the time unit")
-        if known and "firing_rate" in data.units.keys():
+        if known and not unfiltered and "firing_rate" in data.units.keys():
             seconds = (data.recording.end - data.recording.start).sum()
             ratio = np.bincount(index, minlength=len(units)) / seconds / data.units.firing_rate
             # Not all units: a source can give a wrong rate to a few units, or use only the valid time of a probe.
