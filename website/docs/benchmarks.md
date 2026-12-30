@@ -99,6 +99,24 @@ Two points differ from the NLB 2021 leaderboard:
 - NLB 2021 fits separate decoders for active and passive trials in Area2_Bump. The standard does
   not choose a decoder. The passive trials are marked in `windows.passive`.
 
+## Decode movement in FALCON
+
+| Standard | Sessions | Targets | Split gap |
+| --- | --- | --- | --- |
+| `falcon-m1-decoding` | 8 held-in, 52 to 61 minutes | Activity of 16 muscles | 20 s |
+| `falcon-m2-decoding` | 7 held-in, 4 to 7 minutes | Velocity of 2 finger groups | 5 s |
+
+Each session is fitted, validated and tested alone, in time order (40% / 20% / 40% of the trials).
+The windows are 1 s long, have 20 ms bins, and use only the time that FALCON scores (`eval_mask`).
+
+- FALCON itself tests decoders on later days. These standards do not, so their scores are not
+  FALCON leaderboard scores. The held-out files (44 to 179 s) are too short to split.
+- The minival files are copies of the start of the calibration files. NLB2 ignores them.
+- The inputs are threshold crossings on channels, not sorted neurons. There is no unit filter.
+  Channels without spikes are removed.
+- Each value is paired with the 20 ms bin that the FALCON decoders use: the bin before the
+  timestamp in M1, and the bin after it in M2.
+
 ## Load one session
 
 ```python

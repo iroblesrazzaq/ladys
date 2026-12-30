@@ -1,0 +1,273 @@
+{
+ "standard": "falcon-m2-decoding-v1-draft",
+ "standard_sha256": "c340098ea58f9c18dd17a386438cace9cbdc2d0170cd0fe2fe2bd96e7f91cabc",
+ "connector_version": 1,
+ "sessions": {
+  "MonkeyN_2020-10-19-Run1": {
+   "units": 96,
+   "heldout_units": 0,
+   "seconds": {
+    "train": 159.259,
+    "val": 74.16,
+    "test": 154.582
+   },
+   "windows": {
+    "train": 160,
+    "val": 75,
+    "test": 155
+   },
+   "units_sha256": "3bb304b677c67fd8055544fc0ea8b709908e81ab206db1d8e3fd89deff1be16e",
+   "spikes_sha256": "19712775dce1a4bd54e906a8ad1d454c2b3aa4c9ef06f3dbae4c3bce7fdc0b08",
+   "heldout_sha256": "91d6039a01f57163ec02db197e5481ffc170187e262006fa833b26f0cc064633",
+   "splits_sha256": "f348cb3186339edd55e6457746881f16da5635654623d6c15d23a09ef964e4b8",
+   "windows_sha256": "b1f45509d390b44b94e4289f0c5e852d2cae797a53e48ae2136ceee55bce1bd3",
+   "counts_sha256": "6bd8ba630ba1a001cf528611cf10b0e3da774e4370725493fd1b9c68daa42f21",
+   "targets": {
+    "index_vel": {
+     "windows": {
+      "train": 160,
+      "val": 75,
+      "test": 155
+     },
+     "sha256": "90ee3ff7c9e3dd0d929d94a47bf68dc237ae05724112fc38de3b844ba1e540ef"
+    },
+    "mrs_vel": {
+     "windows": {
+      "train": 160,
+      "val": 75,
+      "test": 155
+     },
+     "sha256": "35bb020378ae40d59af8a0cc2236cd0ae99e2761a16fdecdc548a1443f28e6d0"
+    }
+   }
+  },
+  "MonkeyN_2020-10-19-Run2": {
+   "units": 96,
+   "heldout_units": 0,
+   "seconds": {
+    "train": 160.219,
+    "val": 75.18,
+    "test": 155.123
+   },
+   "windows": {
+    "train": 161,
+    "val": 76,
+    "test": 156
+   },
+   "units_sha256": "3bb304b677c67fd8055544fc0ea8b709908e81ab206db1d8e3fd89deff1be16e",
+   "spikes_sha256": "15858fc53cf04f91c200afe024b9b9fc33e54530f57e9f108d335217f0a4692f",
+   "heldout_sha256": "91d6039a01f57163ec02db197e5481ffc170187e262006fa833b26f0cc064633",
+   "splits_sha256": "bd138e52185e13257470bab606ca890b3871b406259d8e8fcffd352361cc1f28",
+   "windows_sha256": "466bc10e5d50dd9aa819349e425f8ce0be61a3f61e03ee66c55b58edd392e8ab",
+   "counts_sha256": "0a5ba25d9584aded8aba0daf0342f162d949cbaba2b05dba61b76f69f3d26c93",
+   "targets": {
+    "index_vel": {
+     "windows": {
+      "train": 161,
+      "val": 76,
+      "test": 156
+     },
+     "sha256": "5f5becf2f43b954ece2231d3928b27c84200800d7c74e9950b5d133c9435cfac"
+    },
+    "mrs_vel": {
+     "windows": {
+      "train": 161,
+      "val": 76,
+      "test": 156
+     },
+     "sha256": "3420c674a5c88578840637319d390e5a46e99f0ebb0ec77b3ae9dc46bc68160e"
+    }
+   }
+  },
+  "MonkeyN_2020-10-20-Run1": {
+   "units": 96,
+   "heldout_units": 0,
+   "seconds": {
+    "train": 125.599,
+    "val": 56.5,
+    "test": 119.142
+   },
+   "windows": {
+    "train": 126,
+    "val": 57,
+    "test": 120
+   },
+   "units_sha256": "3bb304b677c67fd8055544fc0ea8b709908e81ab206db1d8e3fd89deff1be16e",
+   "spikes_sha256": "24af6924a7f7970fd5786177e68f98ffab444ce9e66c891adf791e8cfd179ffc",
+   "heldout_sha256": "91d6039a01f57163ec02db197e5481ffc170187e262006fa833b26f0cc064633",
+   "splits_sha256": "9a0e379a6ecba8fd77d22a83d9dd02547d1ea26c3fc552433186bdc418cd5bf8",
+   "windows_sha256": "763c5e27983ed21cf6ce8786356e0e184b7025866d4900180ad02eed56987289",
+   "counts_sha256": "9be9873dbdd0feccb243e00046d2a370a8b1ac4df8525626925a859f116e64fc",
+   "targets": {
+    "index_vel": {
+     "windows": {
+      "train": 126,
+      "val": 57,
+      "test": 120
+     },
+     "sha256": "6df71abe7a16247a1ffaf30b7ac61acce1f125774ed37a5a6ff0ad027dd811dd"
+    },
+    "mrs_vel": {
+     "windows": {
+      "train": 126,
+      "val": 57,
+      "test": 120
+     },
+     "sha256": "29e3cb4b85a1de8236d4e23025b95e363079ef887e4c49de4d5c88ae5415ad63"
+    }
+   }
+  },
+  "MonkeyN_2020-10-20-Run2": {
+   "units": 96,
+   "heldout_units": 0,
+   "seconds": {
+    "train": 124.179,
+    "val": 56.48,
+    "test": 118.66
+   },
+   "windows": {
+    "train": 125,
+    "val": 57,
+    "test": 119
+   },
+   "units_sha256": "3bb304b677c67fd8055544fc0ea8b709908e81ab206db1d8e3fd89deff1be16e",
+   "spikes_sha256": "44c62998a05d6bf33db1869cb59a6b51cdd05535bf6bda6f842e7cc0ab59d4b9",
+   "heldout_sha256": "91d6039a01f57163ec02db197e5481ffc170187e262006fa833b26f0cc064633",
+   "splits_sha256": "51f511979a2bedf20318fee17a6889e31c2278d3ae6e00361156b552e93c4b54",
+   "windows_sha256": "24dee805370a3aba8a36c26e67203d7c1566cdd9f9be79ebe085a19cbfe8ed02",
+   "counts_sha256": "690f425ef5ccd9a4c9bddef557818abe68216b692e3137bea2fb179bd4d3d5da",
+   "targets": {
+    "index_vel": {
+     "windows": {
+      "train": 125,
+      "val": 57,
+      "test": 119
+     },
+     "sha256": "b788526ba92a6b68f8071be223fadae3a636873e2934d5a476458a80c113e34f"
+    },
+    "mrs_vel": {
+     "windows": {
+      "train": 125,
+      "val": 57,
+      "test": 119
+     },
+     "sha256": "c7bb4cf4136067062fccfac5f4858bd2e1fb036b6d3a17ce5e160bb79e335a13"
+    }
+   }
+  },
+  "MonkeyN_2020-10-27-Run1": {
+   "units": 96,
+   "heldout_units": 0,
+   "seconds": {
+    "train": 98.359,
+    "val": 43.74,
+    "test": 92.396
+   },
+   "windows": {
+    "train": 99,
+    "val": 44,
+    "test": 93
+   },
+   "units_sha256": "3bb304b677c67fd8055544fc0ea8b709908e81ab206db1d8e3fd89deff1be16e",
+   "spikes_sha256": "32a2db5c5076e36ee874adcd715eb07f9e4f1e4f7d9744d1764891bf152c6786",
+   "heldout_sha256": "91d6039a01f57163ec02db197e5481ffc170187e262006fa833b26f0cc064633",
+   "splits_sha256": "a535ed1fbe9d092c9c9452763ae73daae6f36b66d38e3008ed18a79dd82a861d",
+   "windows_sha256": "0f111dec373f3226d140e7d6c105c77cdfa4552b319fcfc9ed06581817d3d56a",
+   "counts_sha256": "2c9b5384f641b25daac73acc77efa882fb75310c1265dadaa87f90d1e0ea2a34",
+   "targets": {
+    "index_vel": {
+     "windows": {
+      "train": 99,
+      "val": 44,
+      "test": 93
+     },
+     "sha256": "55085e1ff45efb26333f442e2644a5d03a3d7144ef8621eaf827294bad265f87"
+    },
+    "mrs_vel": {
+     "windows": {
+      "train": 99,
+      "val": 44,
+      "test": 93
+     },
+     "sha256": "ab6f29b428c52df4300fd3464d7ffc6dd90bd0629fb61d2e1efa417d0e087e90"
+    }
+   }
+  },
+  "MonkeyN_2020-10-27-Run2": {
+   "units": 96,
+   "heldout_units": 0,
+   "seconds": {
+    "train": 117.939,
+    "val": 53.64,
+    "test": 111.245
+   },
+   "windows": {
+    "train": 118,
+    "val": 54,
+    "test": 112
+   },
+   "units_sha256": "3bb304b677c67fd8055544fc0ea8b709908e81ab206db1d8e3fd89deff1be16e",
+   "spikes_sha256": "e1358a7981d462a357204fe80c681ffee142109bd2cc6a033e50268b9d76f47d",
+   "heldout_sha256": "91d6039a01f57163ec02db197e5481ffc170187e262006fa833b26f0cc064633",
+   "splits_sha256": "a014be7b13bab3a15d193beb436f1d6ca9d99f6a7035e2471b029ee5254a2356",
+   "windows_sha256": "5c6fbf8f87c6169b8ec316f74a74d6061e6b610596dda331d34551886f3ac159",
+   "counts_sha256": "2dcd7a69f95089bb7e3f9e841054b774efdf8d987a1f2a075334b72ae549e116",
+   "targets": {
+    "index_vel": {
+     "windows": {
+      "train": 118,
+      "val": 54,
+      "test": 112
+     },
+     "sha256": "ad576d2d74f0fff207d9fa4bba29a2db42891a2e6b44863ac989b1cb584a6087"
+    },
+    "mrs_vel": {
+     "windows": {
+      "train": 118,
+      "val": 54,
+      "test": 112
+     },
+     "sha256": "148cb60a57e6fb136ba0494248e100231a95eee6c763bd77bb135c49c6efa7be"
+    }
+   }
+  },
+  "MonkeyN_2020-10-28-Run1": {
+   "units": 96,
+   "heldout_units": 0,
+   "seconds": {
+    "train": 142.139,
+    "val": 65.66,
+    "test": 137.014
+   },
+   "windows": {
+    "train": 143,
+    "val": 66,
+    "test": 137
+   },
+   "units_sha256": "3bb304b677c67fd8055544fc0ea8b709908e81ab206db1d8e3fd89deff1be16e",
+   "spikes_sha256": "3ec3ad0ebd1dc2bd331a8d101f9450c62add185b8d794c2921cc34c2cfc3f86f",
+   "heldout_sha256": "91d6039a01f57163ec02db197e5481ffc170187e262006fa833b26f0cc064633",
+   "splits_sha256": "5b4124a62829e9214b8100ecbe2e5ac714d8275ad4f9a84a5704ecc2dc79469b",
+   "windows_sha256": "b4b44f8f524dccd0a3efa3f00df124454ab8839727eeb75de2f81ad0eb0a70f5",
+   "counts_sha256": "f290bf8fd0a8a52586b797df032346e03b1c3f0c8f4a8dd0b9fc6361ecfb2631",
+   "targets": {
+    "index_vel": {
+     "windows": {
+      "train": 143,
+      "val": 66,
+      "test": 137
+     },
+     "sha256": "053d76b64e4583fe6b5fde405dee632d178de09ed76e5db0efc7d8eb3de831e9"
+    },
+    "mrs_vel": {
+     "windows": {
+      "train": 143,
+      "val": 66,
+      "test": 137
+     },
+     "sha256": "8a279319fc975d0607f4aeecd3894fa9289d86b4a430c13daf921bcc5a22e6ab"
+    }
+   }
+  }
+ }
+}

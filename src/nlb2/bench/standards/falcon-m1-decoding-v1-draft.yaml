@@ -1,0 +1,36 @@
+# Decode the activity of 16 muscles in FALCON M1 within each session.
+name: falcon-m1-decoding-v1-draft
+task: decoding
+dataset: falcon_m1
+sessions: held-in  # The held-out files are too short to split.
+
+# No unit filters: these are threshold crossings on channels, not sorted neurons.
+
+split:
+  rule: chronological
+  by: trials
+  fractions: {train: 0.4, val: 0.2, test: 0.4}
+  gap_s: 20
+
+windows:
+  within: evaluated  # The time that FALCON scores.
+  length_s: 1.0
+  bin_ms: 20
+
+targets:
+  APL: {signal: APL}
+  BCPs: {signal: BCPs}
+  DLTa: {signal: DLTa}
+  DLTp: {signal: DLTp}
+  ECRB: {signal: ECRB}
+  ECU: {signal: ECU}
+  EDC: {signal: EDC}
+  FCR: {signal: FCR}
+  FCU: {signal: FCU}
+  FDI: {signal: FDI}
+  FDPr: {signal: FDPr}
+  FDPu: {signal: FDPu}
+  Hypoth: {signal: Hypoth}
+  PECmaj: {signal: PECmaj}
+  TCPlat: {signal: TCPlat}
+  Thenar: {signal: Thenar}
