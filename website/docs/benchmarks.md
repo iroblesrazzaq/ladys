@@ -36,7 +36,7 @@ that train on one session need no pretraining set. Report pretrained models on t
 sessions, and compare other models with them on the same 12. To check only these sessions, copy
 the standard and set `sessions: eval`.
 
-## Run LFADS on one session
+## Run a model on one session
 
 ```bash
 nlb2 run -c configs/experiment/real/ibl_bwb/lfads/smoke.yaml
@@ -58,18 +58,39 @@ in fixed bins and no spike times. NLB2 keeps them as counts, so these runs prese
 its split, windows and neuron mask. They fit on train alone. The leaderboard combines
 train and validation for the final fit, so compare scores only within this protocol.
 
-This three-epoch CPU check downloads and converts one missing session, trains
-LFADS, selects the best validation checkpoint and scores it once on test.
+These recipes use LFADS. The three-epoch CPU check downloads and converts one missing session, trains
+the model, selects the best validation checkpoint and scores it once on test.
 For a training run, increase `trainer.epochs`. Leave `dataset.score_test`
 off while tuning. Runs with a callback always skip test evaluation.
 
-- The encoder sees the same held-in units throughout. All units are training
-  targets. Only held-out units contribute to co-smoothing.
+- The model input has the same held-in units throughout. Only held-out units contribute
+  to co-smoothing.
 - `co_bps` is validation bits per spike. `test_co_bps` is the final test score.
   Both count each eligible bin once. Prediction files store expected counts per
   bin, observed spikes and the scoring mask.
 - `dataset.seed` sets window sampling, `experiment.training_seed` sets training
   randomness and `experiment.evaluation_seed` controls evaluation sampling.
+
+### Choose a model
+
+To use another model, replace the `model` section, for example with `name: gpfa`.
+
+| Models | How they learn the held-out units |
+| --- | --- |
+| `lfads`, `ndt`, `stndt`, `langevin_flow` | They read the held-in units and are trained to predict all units |
+| `gpfa`, `bgpfa`, `kalman`, `cassm`, `smoothing` | They are fitted on the held-in units. A readout fitted on the training split then predicts the held-out units |
+
+`ilqr_vae`, `mint` and `psth` stop with an error. The iLQR-VAE encoder reads the held-out
+units during training. MINT and PSTH need trials that are aligned to a condition.
+
+- The standard sets the number of units and the bin width. Leave these fields out of the
+  recipe. A value that disagrees with the standard stops the run.
+- If the session has an odd number of units, set `embed_dim: 2` for NDT or `num_heads: 1` for STNDT.
+  Their attention heads must divide the model width.
+- `bgpfa` fits all training windows at once, so its memory grows with the session.
+- `gpfa`, `kalman` and `cassm` accept `preprocessing.observations`. Each window is processed
+  alone and only at the input. The targets and the scores always use raw counts.
+- Bins that occur in two overlapping windows count once in the fitted readouts and the scores.
 
 Set `dataset.standard` to a shipped name, a YAML path or the full standard
 mapping. The run directory includes the resolved standard in `config.json`.

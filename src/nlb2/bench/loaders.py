@@ -13,6 +13,7 @@ from torch_brain.datasets import DatasetIndex
 from torch_brain.samplers import RandomFixedWindowSampler
 
 from nlb2.data import DataModule, splits
+from nlb2.preprocessing import apply_preprocessing
 
 from . import lock
 from .connectors import CONNECTORS
@@ -25,10 +26,10 @@ class BenchmarkDataModule(DataModule):
     """Use one benchmark standard instead of a legacy dataset recipe."""
 
     def __init__(self, standard, session_id, *, cache=None, seed=42, in_memory=False,
-                 batch_size=32, num_workers=0, pin_memory=False):
+                 batch_size=32, num_workers=0, pin_memory=False, preprocessing=None):
         if isinstance(standard, (str, Path)):
             standard = load_standard(standard)
-        super().__init__(standard, batch_size, num_workers=num_workers, pin_memory=pin_memory)
+        super().__init__(standard, batch_size, preprocessing, num_workers, pin_memory)
         self.session_id, self.cache = session_id, cache
         self.seed, self.in_memory = seed, in_memory
 
@@ -105,6 +106,10 @@ class BenchmarkDataModule(DataModule):
     def _loader(self, dataset, transform, *, sampler=None, shuffle=False):
         view = copy(dataset)
         view.transform = transform
+        if self.preprocessing.observations:
+            if transform is not None:
+                raise ValueError("Use observation preprocessing or a model transform, not both")
+            view.preprocessing = self.preprocessing
         return DataLoader(
             view, batch_size=self.batch_size, num_workers=self.num_workers,
             pin_memory=self.pin_memory, collate_fn=collate, sampler=sampler,
@@ -149,7 +154,7 @@ class _Windows(Dataset):
         self.hidden = session.heldout
         self.binned = BinnedCounts(session.data, self.w)
         self.rows = np.where(keep, np.cumsum(keep) - 1, -1)
-        self.targets = self.transform = None
+        self.targets = self.transform = self.preprocessing = None
 
     def __len__(self):
         return len(self.starts)
@@ -185,6 +190,10 @@ class _Windows(Dataset):
             spikes = IrregularTimeSeries(times[take], unit_index=(np.cumsum(visible) - 1)[rows[take]], domain=domain)
             inputs = self.transform(Data(domain=domain, spikes=spikes, units=self.units, session=Data(id=self.sid)))
         result = {"spikes": inputs, "start": index.start, "score_mask": mask, "dt": self.w.dt}
+        if self.preprocessing is not None:
+            # Smooth the visible counts of this window only. All targets stay raw counts.
+            result["raw_spikes"] = inputs
+            result["spikes"] = apply_preprocessing(torch.from_numpy(inputs)[None], self.preprocessing)[0]
         if self.hidden.any():
             result["heldout_spikes"] = counts[:, self.hidden]
         if self.targets is not None:
