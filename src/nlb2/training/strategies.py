@@ -91,7 +91,7 @@ class OptimizationStrategy(ABC):
             x = _loss_forward_observations(model, batch, x)
             output = model(x)
             loss = model.loss(batch, output, epoch=epoch)
-            return StepResult.from_loss(loss, batch_size=int(x.shape[0]))
+            return StepResult.from_loss(loss, batch_size=_batch_size(batch, x))
 
 
 class GradientStrategy(OptimizationStrategy):
@@ -216,7 +216,7 @@ class GradientStrategy(OptimizationStrategy):
         if hasattr(model, "project_parameters"):
             model.project_parameters()
 
-        return StepResult.from_loss(loss, batch_size=int(x.shape[0]))
+        return StepResult.from_loss(loss, batch_size=_batch_size(batch, x))
 
     def on_epoch_end(self, model: BaseDynamicsModel, epoch: int) -> None:
         del model, epoch
@@ -655,6 +655,11 @@ def build_strategy(config: OptimizationConfig) -> OptimizationStrategy:
     if config.name == "library_fit":
         return LibraryFitStrategy(**kwargs)
     raise KeyError(f"Unknown optimization strategy '{config.name}'.")
+
+
+def _batch_size(batch, x):
+    # A tokenizer may return several padded tensors instead of a single count tensor.
+    return len(batch["start"]) if isinstance(x, Mapping) else int(x.shape[0])
 
 
 def _loss_forward_observations(

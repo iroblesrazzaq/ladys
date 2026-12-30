@@ -21,6 +21,39 @@ starts, scored = session.windows["train"]
 counts = session.counts(starts)  # (window, bin, unit)
 ```
 
+## Load one session
+
+```python
+from nlb2.bench import BenchmarkDataModule
+from nlb2.models import LFADSConfig
+
+data = BenchmarkDataModule("ibl-cosmooth-v1-draft", "f4eb56a4-8bf8-4bbc-a8f3-6e6535134bad", seed=42)
+data.setup()
+visible, hidden = data.unit_ids
+model = LFADSConfig(dt=data.config.windows.dt, readout_neurons=len(visible) + len(hidden)).build(
+    data.n_neurons, data.n_time
+)
+transform = model.input_transform()
+train = data.train_loader(transform=transform)
+valid = data.valid_loader(transform=transform)
+test = data.test_loader(transform=transform)
+```
+
+Reuse the training loader across epochs for fresh seeded offsets. Published NLB windows
+only shuffle. Validation and test keep fixed order. Apply `score_mask` when scoring
+overlapping tails. For decoding use `data.target_loader(name, split, transform=transform)`
+for each readout. It returns the aligned `target` and validity mask separately.
+
+The default `spikes` tensor contains visible counts. Co-smoothing keeps `heldout_spikes`
+separate for the loss and metrics. A model can return a callable from `input_transform()`
+to receive visible spike events in window-relative seconds with unit IDs and session ID.
+Pass its result to all loaders. The batch keeps the global `start` in seconds.
+
+IBL and Allen read spikes lazily by default. Use `in_memory=True` to preload one
+session. NLB uses its existing in-memory connector. Run `nlb2 bench check` separately
+for full verification. To compare loader speeds on cached data, run
+`python tools/benchmark_loader.py STANDARD SESSION`.
+
 ## Change a standard
 
 Copy the YAML file, edit it, and give its path to `nlb2 bench check`. A changed standard is
@@ -66,4 +99,4 @@ recording, and one error lists every broken rule.
 | Source files | Checksums in the catalog |
 | Connector | `VERSION`; increase it when the output changes |
 | Standard | Name and hash. Never edit a released standard: make a new name |
-| Splits, windows, held-out units | Lock file next to the standard, compared on every run |
+| Splits, windows, held-out units | Lock file next to the standard, verified by `nlb2 bench check` |

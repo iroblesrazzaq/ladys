@@ -63,6 +63,10 @@ class BaseDynamicsModel(nn.Module, ABC):
 
     objective: str
 
+    def input_transform(self):
+        """Optional callable on a visible neural window. None uses benchmark counts."""
+        return None
+
     @abstractmethod
     def forward(self, x: Tensor) -> ModelOutput:
         """Run model inference on observations."""
