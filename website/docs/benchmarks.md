@@ -91,6 +91,9 @@ units during training. MINT and PSTH need trials that are aligned to a condition
 - `gpfa`, `kalman` and `cassm` accept `preprocessing.observations`. Each window is processed
   alone and only at the input. The targets and the scores always use raw counts.
 - Bins that occur in two overlapping windows count once in the fitted readouts and the scores.
+  The validation loss of `lfads`, `ndt`, `stndt`, `langevin_flow` and `smoothing` also counts them
+  once. For `gpfa`, `bgpfa`, `kalman` and `cassm` the validation loss is a likelihood or bound for
+  whole windows, so it includes repeated bins. It does not select the checkpoint.
 
 Set `dataset.standard` to a shipped name, a YAML path or the full standard
 mapping. The run directory includes the resolved standard in `config.json`.

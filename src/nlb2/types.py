@@ -60,11 +60,16 @@ class LossOutput:
     total: Tensor
     named_terms: Mapping[str, Tensor | float] = field(default_factory=dict)
     objective: str = "loss"
+    # Unique bins behind a mean over bins. None: the epoch mean weights batches by windows.
+    unique_bins: int | None = None
 
 
 @dataclass
 class StepResult:
-    """Reporting contract returned by optimization strategies."""
+    """Reporting contract returned by optimization strategies.
+
+    `batch_size` is the weight of this result in the epoch mean.
+    """
 
     loss: float
     metrics: dict[str, float] = field(default_factory=dict)
@@ -82,9 +87,24 @@ class StepResult:
         return cls(
             loss=float(loss.total.detach().cpu()),
             metrics=metrics,
-            batch_size=batch_size,
+            batch_size=batch_size if loss.unique_bins is None else loss.unique_bins,
             objective=loss.objective,
         )
+
+
+def mask_repeated_bins(
+    batch: Tensor | Mapping[str, Tensor], target: Tensor
+) -> tuple[Tensor, int | None]:
+    """Set targets to NaN in bins that an earlier overlapping window already has.
+
+    Returns the target and its number of unique bins. A batch without a
+    `score_mask` has no such bins: its target is unchanged and the number is None.
+    """
+
+    if not isinstance(batch, Mapping) or "score_mask" not in batch:
+        return target, None
+    mask = batch["score_mask"].to(target.device)
+    return target.masked_fill(~mask.unsqueeze(-1), float("nan")), int(mask.sum())
 
 
 def observations_from_batch(batch: Tensor | Mapping[str, Tensor], key: str = "spikes") -> Tensor:

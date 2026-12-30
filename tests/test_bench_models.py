@@ -204,3 +204,74 @@ def test_callback_runs_never_read_test(body, run, monkeypatch):
     monkeypatch.setattr(loaders.BenchmarkDataModule, "test_loader", lambda self: pytest.fail("read test"))
     result = experiment(body(run)).run(callback=lambda report: None)
     assert "test_co_bps" not in result.metrics
+
+
+PER_BIN = ("ndt", "stndt", "langevin_flow", "smoothing")
+
+
+def _validate(exp, model, batches):
+    return exp.trainer.validate(model, _strategy(exp), batches, 0, torch.device("cpu"))
+
+
+@pytest.mark.parametrize("batch_size", [256, 7, 1])
+@pytest.mark.parametrize("run", [*PER_BIN, "stndt_ensemble"])
+def test_validation_loss_counts_each_bin_once(body, run, batch_size):
+    """The loss is one mean over the unique bins. The model still reads each full window."""
+    ensemble = run == "stndt_ensemble"
+    exp = experiment(body("stndt", ensemble=True) if ensemble else body(run))
+    model = exp.build_model().eval()
+    exp.data.batch_size = batch_size
+    batches = list(exp.data.valid_loader())
+    members = model.members if ensemble else [model]  # An ensemble loss is the mean of its members' losses.
+    nll, rows, inputs = 0.0, 0, []
+    with torch.no_grad():
+        for batch in batches:
+            target = batch["spikes"]
+            if run != "smoothing":
+                target = torch.cat([target, batch["heldout_spikes"]], -1)
+            for member in members:
+                rates = member(batch["spikes"]).rates.clamp_min(1e-9)
+                terms = (rates - target * rates.log())[batch["score_mask"]].double()
+                nll, rows = nll + terms.sum(), rows + terms.numel()
+    hook = model.register_forward_pre_hook(lambda _, args: inputs.append(args[0].clone()))
+    report = _validate(exp, model, batches)
+    hook.remove()
+    assert any(not batch["score_mask"].all() for batch in batches)
+    assert report.loss == pytest.approx(float(nll / rows), rel=1e-5)
+    assert all(torch.equal(x, batch["spikes"]) for x, batch in zip(inputs, batches, strict=True))
+
+
+def test_plateau_scheduler_reads_the_unique_bin_loss(body):
+    """Extreme counts in repeated bins must not reach ReduceLROnPlateau."""
+    recipe = next(Path("configs/experiment/real/mc_maze/langevin_flow").glob("*.yaml"))
+    optimization = yaml.safe_load(recipe.read_text())["model"]["optimization"]
+    exp = experiment(body("langevin_flow", optimization=optimization))
+    model, strategy = exp.build_model(), _strategy(exp)
+    strategy.setup(model)
+    assert isinstance(strategy.scheduler, torch.optim.lr_scheduler.ReduceLROnPlateau)
+    batches = list(exp.data.valid_loader())
+    base = exp.trainer.validate(model, strategy, batches, 0, torch.device("cpu"))
+    edited = [{**b, "heldout_spikes": b["heldout_spikes"].masked_fill(~b["score_mask"][..., None], 1_000)}
+              for b in batches]
+    result = exp.trainer.validate(model, strategy, edited, 0, torch.device("cpu"))
+    strategy.on_validation_end(model, 0, result)
+    assert result.loss == base.loss == strategy.scheduler.best
+
+
+@pytest.mark.parametrize("run", PER_BIN)
+def test_only_validation_with_repeated_bins_changes(body, run):
+    """The training loss, and the validation loss without repeated bins, keep their old values."""
+    exp = experiment(body(run))
+    model = exp.build_model()
+    batch = next(iter(exp.data.valid_loader()))
+    legacy = {key: value for key, value in batch.items() if key != "score_mask"}  # As in the older recipes.
+    full = {**batch, "score_mask": torch.ones_like(batch["score_mask"])}
+
+    def loss(training, batch):
+        model.train(training)
+        torch.manual_seed(0)
+        return model.loss(batch, model(batch["spikes"])).total
+
+    assert torch.equal(loss(True, batch), loss(True, legacy))
+    torch.testing.assert_close(loss(False, full), loss(False, legacy))
+    assert not torch.equal(loss(False, batch), loss(False, legacy))

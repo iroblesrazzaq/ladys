@@ -185,7 +185,10 @@ class EnsembleDynamicsModel(BaseDynamicsModel):
             ]
             named_terms[key] = _mean_loss_term(values, total)
         named_terms["ensemble_size"] = float(len(self.members))
-        return LossOutput(total=total, named_terms=named_terms, objective=self.objective)
+        return LossOutput(
+            total=total, named_terms=named_terms, objective=self.objective,
+            unique_bins=losses[0].unique_bins,
+        )
 
     def predict_rates(self, x: Tensor) -> Tensor:
         return torch.stack([member.predict_rates(x) for member in self.members]).mean(dim=0)
