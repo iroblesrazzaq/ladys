@@ -80,6 +80,22 @@ def test_round_robin(name):
     assert not subjects
 
 
+def test_allen_test_mice_are_fixed():
+    table = catalog("allen_vcn")
+    rows = table.sessions
+    test = {sid for sid, s in rows.items() if s.source_group == "eval"}
+    assert test == {
+        "756029989", "757970808", "760693773", "763673393", "797828357", "798911424",
+        "771160300", "771990200", "774875821", "821695405", "839557629", "847657808",
+    }
+    # The rule: the first six mice of each protocol in the order of seed 0.
+    for protocol in ("brain_observatory_1.1", "functional_connectivity"):
+        order = [sid for sid in table.ordered_ids(0) if rows[sid].protocol == protocol]
+        assert set(order[:6]) == {sid for sid in test if rows[sid].protocol == protocol}
+    assert Counter(s.source_group for s in rows.values()) == {"pretrain": 46, "eval": 12}
+    assert not {rows[sid].subject_id for sid in test} & {s.subject_id for sid, s in rows.items() if sid not in test}
+
+
 def test_bwb_preserves_published_metadata():
     table = catalog("ibl_bwb")
     assert Counter(row.source_group for row in table.sessions.values()) == {
