@@ -1,0 +1,22 @@
+# Decode finger velocity in MC_RTT with the published split, windows and lag.
+name: nlb-rtt-decoding-v1-draft
+task: decoding
+dataset: nlb
+sessions: [mc_rtt]
+
+units:
+  filters: [heldout == False]  # The test trials have no spike times for the held-out units.
+
+split:
+  rule: published
+  by: windows  # 600 ms segments.
+  gap_s: 0  # The published split mixes trials, so it has no gap.
+
+windows:
+  within: windows
+  length_s: 0.6
+  bin_ms: 5
+
+targets:  # NLB 2021 reads velocity 140 ms after each spike bin.
+  finger_vel_x: {signal: finger_vel_x, lag_s: 0.14}
+  finger_vel_y: {signal: finger_vel_y, lag_s: 0.14}

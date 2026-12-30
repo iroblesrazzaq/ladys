@@ -1,0 +1,45 @@
+{
+ "standard": "nlb-maze-decoding-v1-draft",
+ "standard_sha256": "800be9179b7da741370ef1e2ff5606ad90b017fd1d37da0086ef1bf7d6554356",
+ "connector_version": 4,
+ "sessions": {
+  "mc_maze": {
+   "units": 137,
+   "heldout_units": 0,
+   "seconds": {
+    "train": 1204.7,
+    "val": 401.8,
+    "test": 401.8
+   },
+   "windows": {
+    "train": 1721,
+    "val": 574,
+    "test": 574
+   },
+   "units_sha256": "411d95a2f6b5d4f56e81460f6c996fd878e95d8b3dd62ca2c883f4512b9e30e1",
+   "spikes_sha256": "2a7255b33d24cb86cb3c8580a96ecf71bce0049bef35fce6384d4db826852049",
+   "heldout_sha256": "91d6039a01f57163ec02db197e5481ffc170187e262006fa833b26f0cc064633",
+   "splits_sha256": "1b48800ad9bd28a8e14b0eb215c367f12b6263164ffc7cb4b19aae4986cac05b",
+   "windows_sha256": "24bc7020e149c610dafc6b3a43ad9065433b97c3be2ab00297c62738e84b59fa",
+   "counts_sha256": "260b1b1c6cbbae47a97ad393482908bca13049da90d0588dadb318cf6617cd17",
+   "targets": {
+    "hand_vel_x": {
+     "windows": {
+      "train": 1721,
+      "val": 574,
+      "test": 574
+     },
+     "sha256": "d48429aedefe63da0b63229da52b90ed86bc117d20fa56d6f8fc39aced88dc98"
+    },
+    "hand_vel_y": {
+     "windows": {
+      "train": 1721,
+      "val": 574,
+      "test": 574
+     },
+     "sha256": "0b4e7e65d27ec0e47152e58ba763db79fee99774e028b60247440327455588c7"
+    }
+   }
+  }
+ }
+}

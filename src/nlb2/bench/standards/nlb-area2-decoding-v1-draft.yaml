@@ -1,0 +1,22 @@
+# Decode hand velocity in Area2_Bump. NLB 2021 fits active and passive trials separately (windows.passive).
+name: nlb-area2-decoding-v1-draft
+task: decoding
+dataset: nlb
+sessions: [area2_bump]
+
+units:
+  filters: [heldout == False]  # The test trials have no spike times for the held-out units.
+
+split:
+  rule: published
+  by: windows  # -100 to 500 ms from movement onset.
+  gap_s: 0  # The published split mixes trials, so it has no gap.
+
+windows:
+  within: windows
+  length_s: 0.6
+  bin_ms: 5
+
+targets:  # NLB 2021 reads velocity 20 ms before each spike bin.
+  hand_vel_x: {signal: hand_vel_x, lag_s: -0.02}
+  hand_vel_y: {signal: hand_vel_y, lag_s: -0.02}

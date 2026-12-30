@@ -1,0 +1,45 @@
+{
+ "standard": "nlb-rtt-decoding-v1-draft",
+ "standard_sha256": "96d7e14e65cc9144e0af8762bba874d400f028be94c9ca22271733cfce181411",
+ "connector_version": 4,
+ "sessions": {
+  "mc_rtt": {
+   "units": 98,
+   "heldout_units": 0,
+   "seconds": {
+    "train": 486.0,
+    "val": 162.0,
+    "test": 163.2
+   },
+   "windows": {
+    "train": 810,
+    "val": 270,
+    "test": 272
+   },
+   "units_sha256": "f2a6ec656572029ff75e0bf85949636d256a97f45808726bfbaa9b365fb15269",
+   "spikes_sha256": "d88c13bd0e04b08531ed76ba1af02afbfdd34b51a1335b6aeda11a582829571f",
+   "heldout_sha256": "91d6039a01f57163ec02db197e5481ffc170187e262006fa833b26f0cc064633",
+   "splits_sha256": "2f6b8a2646eebb99b6715713914a38193d9ca6c8f96301eb942d829326a633d6",
+   "windows_sha256": "a752eca372df115e4093af794d5562ce82a867da984f6bde77e445a99d6067a5",
+   "counts_sha256": "88ea19ce63c71ea7368c974709dd2fb48a45021669440c16b1f7e7d484a65f58",
+   "targets": {
+    "finger_vel_x": {
+     "windows": {
+      "train": 810,
+      "val": 270,
+      "test": 272
+     },
+     "sha256": "b1f777eb2f0d87071645d6bf35d6ce945829c63a4d0ae8e19863a438b2713b68"
+    },
+    "finger_vel_y": {
+     "windows": {
+      "train": 810,
+      "val": 270,
+      "test": 272
+     },
+     "sha256": "9bfe43d49f3dba16a23bc7be5ab8c01f8cae388afadede24f1f6ac67846cfdaa"
+    }
+   }
+  }
+ }
+}

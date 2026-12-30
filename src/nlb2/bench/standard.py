@@ -112,6 +112,7 @@ class Target(_Strict):
     label: Optional[str] = None  # intervals.field, for example trials.choice
     align: Optional[str] = None  # intervals.field, for example trials.feedback_time
     offset_s: float = 0.0  # Window start relative to the event.
+    lag_s: Optional[float] = None  # Read the signal this long after each spike bin.
     required: bool = True  # False: skip sessions in which the signal does not exist.
 
     @model_validator(mode="after")
@@ -120,6 +121,8 @@ class Target(_Strict):
             raise ValueError("A target needs either a signal or a label")
         if self.events and self.signal is None:
             raise ValueError("events needs a signal")
+        if self.lag_s is not None and self.signal is None:
+            raise ValueError("lag_s needs a signal")
         if self.label and (not self.align or self.label.split(".")[0] != self.align.split(".")[0]):
             raise ValueError("A label and its event must come from the same intervals")
         if self.align is None and self.offset_s:

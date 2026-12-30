@@ -1,0 +1,22 @@
+# Decode hand velocity in the smaller MC_Maze sets. Their published lag differs from MC_Maze.
+name: nlb-maze-scaling-decoding-v1-draft
+task: decoding
+dataset: nlb
+sessions: [mc_maze_large, mc_maze_medium, mc_maze_small]
+
+units:
+  filters: [heldout == False]  # The test trials have no spike times for the held-out units.
+
+split:
+  rule: published
+  by: windows  # -250 to 450 ms from movement onset.
+  gap_s: 0  # The published split mixes trials, so it has no gap.
+
+windows:
+  within: windows
+  length_s: 0.7
+  bin_ms: 5
+
+targets:  # NLB 2021 reads velocity 120 ms after each spike bin.
+  hand_vel_x: {signal: hand_vel_x, lag_s: 0.12}
+  hand_vel_y: {signal: hand_vel_y, lag_s: 0.12}
