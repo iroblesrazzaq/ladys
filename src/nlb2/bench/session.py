@@ -84,27 +84,30 @@ def prepare(standard, session_id=None, *, data=None, cache=None):
     rule = standard.split
     by = _valid(data, rule.by)
     span = data.recording.start[0], data.recording.end[-1]
-    if rule.rule == "chronological":
-        splits = rules.chronological(span, by, rule.fractions, rule.gap_s)
-    elif rule.rule == "interleaved":
-        splits = rules.interleaved(span, by, rule.chunk_s, rule.gap_s, rule.pattern)
-    elif rule.rule == "blockwise":
-        splits = rules.blockwise(by, rule.fractions, rule.gap_s)
-    else:
-        table = _intervals(data, rule.by)
-        splits = rules.published(by, _field(table, "split")[table.valid])
     recording = np.column_stack([data.recording.start, data.recording.end])
-    splits = {k: rules.intersect(v, recording) for k, v in splits.items()}
-
     w = standard.windows
     within = _valid(data, w.within)
+    if rule.rule == "published":
+        table = _intervals(data, rule.by)
+        splits = rules.published(by, _field(table, "split")[table.valid])
+    elif rule.rule == "interleaved":
+        splits = rules.interleaved(
+            span, by, chunk=rule.chunk_s, gap=rule.gap_s, fractions=rule.fractions.model_dump(),
+            eligible=rules.intersect(within, recording), window_s=w.length_s,
+        )
+    elif rule.rule == "chronological":
+        splits = rules.chronological(span, by, rule.fractions.model_dump(), rule.gap_s)
+    else:
+        splits = rules.blockwise(by, rule.fractions.model_dump(), rule.gap_s)
+    splits = {k: rules.intersect(v, recording) for k, v in splits.items()}
+
     windows = {k: rules.eval_windows(rules.intersect(within, v), w.bins, w.dt) for k, v in splits.items()}
     for name, (starts, _) in windows.items():
         if not len(starts):
             raise ValueError(f"{data.source.session_id} has no {name} window")
     heldout = np.zeros(len(data.units), dtype=bool)
     if standard.heldout_fraction:
-        heldout = rules.heldout_mask(data.units.id, standard.heldout_fraction)
+        heldout = rules.heldout_mask(data.units.id, standard.heldout_fraction, seed=standard.heldout_seed)
     elif standard.heldout_field:
         heldout = _field(data.units, standard.heldout_field).astype(bool)
         if heldout.all() or not heldout.any():

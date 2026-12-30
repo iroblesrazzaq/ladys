@@ -7,22 +7,26 @@ from pathlib import Path
 from typing import Literal, Optional, Union
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    StrictFloat,
+    StrictInt,
+    field_validator,
+    model_validator,
+)
 
 from nlb2.data._catalog import catalog
 from nlb2.data.recipe import _Loader
-from nlb2.data.splits import PATTERN
+from nlb2.data.splits import ordered_fractions
 
 STANDARDS = Path(__file__).with_name("standards")
-# Settings that each split rule uses, next to ``by`` and ``gap_s``.
-USED = {
-    "chronological": {"fractions"}, "interleaved": {"pattern", "chunk_s"}, "blockwise": {"fractions"}, "published": set(),
-}
 FILTER = re.compile(r"^(\w+) (==|>=|<=|>|<) (\S+)$")
 
 
 class _Strict(BaseModel):
-    model_config = ConfigDict(extra="forbid", frozen=True)
+    model_config = ConfigDict(extra="forbid", frozen=True, allow_inf_nan=False)
 
 
 class Units(_Strict):
@@ -39,23 +43,42 @@ class Units(_Strict):
         return filters
 
 
-class Split(_Strict):
-    rule: Literal["chronological", "interleaved", "blockwise", "published"]
-    by: str  # Name of the intervals that the rule counts, cuts, or reads the published split from.
-    fractions: tuple[float, float, float] = (0.4, 0.2, 0.4)
-    pattern: tuple[Literal["train", "val", "test"], ...] = PATTERN
-    chunk_s: float = 300.0
-    gap_s: float = Field(20.0, ge=0)
+class Fractions(_Strict):
+    train: StrictFloat
+    val: StrictFloat
+    test: StrictFloat
 
     @model_validator(mode="after")
-    def _used_settings(self):
-        unused = {"fractions", "pattern", "chunk_s"} - USED[self.rule]
-        for name in sorted(unused):
-            if getattr(self, name) != type(self).model_fields[name].default:
-                raise ValueError(f"The {self.rule} rule does not use {name}")
-        if self.rule == "published" and self.gap_s:
-            raise ValueError("Set gap_s to 0 for the published rule, because it keeps the split as it is")
+    def _valid(self):
+        ordered_fractions(self.model_dump())
         return self
+
+
+class _Generated(_Strict):
+    by: str
+    fractions: Fractions = Fractions(train=0.4, val=0.2, test=0.4)
+    gap_s: StrictFloat = Field(20.0, ge=0)
+
+
+class Chronological(_Generated):
+    rule: Literal["chronological", "blockwise"]
+
+
+class Interleaved(_Generated):
+    rule: Literal["interleaved"]
+    chunk_s: StrictFloat = Field(300.0, gt=0)
+
+    @model_validator(mode="after")
+    def _room_for_data(self):
+        if self.chunk_s <= self.gap_s:
+            raise ValueError("chunk_s must exceed gap_s")
+        return self
+
+
+class Published(_Strict):
+    rule: Literal["published"]
+    by: str
+    gap_s: Literal[0] = 0
 
 
 class Windows(_Strict):
@@ -113,9 +136,10 @@ class Standard(_Strict):
     dataset: str
     sessions: Union[str, tuple[str, ...]] = "all"  # "all", a source group, or session IDs.
     units: Units = Units()
-    split: Split
+    split: Chronological | Interleaved | Published = Field(discriminator="rule")
     windows: Windows
     heldout_fraction: Optional[float] = Field(None, gt=0, lt=1)
+    heldout_seed: StrictInt | None = None
     heldout_field: Optional[str] = None  # Boolean unit field with a published mask.
     targets: dict[str, Target] = {}
 
@@ -124,6 +148,8 @@ class Standard(_Strict):
         masks = (self.heldout_fraction is not None) + (self.heldout_field is not None)
         if masks != (self.task == "co_smoothing"):
             raise ValueError("Set heldout_fraction or heldout_field for co_smoothing, and only for co_smoothing")
+        if self.heldout_seed is not None and self.heldout_fraction is None:
+            raise ValueError("heldout_seed requires heldout_fraction")
         if (self.task == "decoding") != bool(self.targets):
             raise ValueError("Set targets for decoding, and only for decoding")
         if not self.sessions:

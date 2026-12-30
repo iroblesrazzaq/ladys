@@ -240,7 +240,7 @@ def test_shipped_standards_are_locked_and_changes_are_custom():
         s = load_standard(name)
         assert s.name == name and s.is_official and s.label == name
         assert len(s.session_ids()) == len(set(s.session_ids())) > 0
-        assert lock.path(s).is_file()
+        assert lock.read(s) is not None
         changed = s.model_copy(update={"split": s.split.model_copy(update={"gap_s": 21.0})})
         assert not changed.is_official and changed.label.startswith("custom")
         assert lock.verify(copy.copy(type("S", (), {"standard": changed}))) == "custom"
@@ -272,3 +272,57 @@ def test_a_run_waits_for_another_process_with_the_same_file(monkeypatch, capsys)
     monkeypatch.setattr(connectors.time, "sleep", lambda seconds: None)
     assert connectors._download(["file"], None) == ["x"] and len(calls) == 3
     assert capsys.readouterr().err.count("Waiting") == 1
+
+
+def test_edit_and_rerun_standalone_protocol(tmp_path):
+    import yaml
+
+    default = load_standard("ibl-cosmooth-v1-draft")
+    body = default.model_dump(mode="json", exclude_none=True)
+    path = tmp_path / "custom.yaml"
+    path.write_text(yaml.safe_dump(body))
+    assert load_standard(path).is_official
+    body["split"]["fractions"] = {"test": 0.1, "train": 0.7, "val": 0.2}
+    body["heldout_seed"] = 17
+    path.write_text(yaml.safe_dump(body))
+    changed = load_standard(path)
+    assert not changed.is_official and lock.read(changed) is None
+    assert changed.split.fractions.train == 0.7
+    assert changed.heldout_seed == 17
+    assert Standard.model_validate(changed.model_dump(mode="json")) == changed
+
+
+def test_custom_mask_does_not_change_time_splits():
+    cfg = standard(task="co_smoothing", targets={}, heldout_fraction=0.2)
+    first = prepare(cfg, data=recording())
+    other = prepare(cfg.model_copy(update={"heldout_seed": 0}), data=recording())
+    assert not np.array_equal(first.heldout, other.heldout)
+    np.testing.assert_array_equal(other.heldout, prepare(other.standard, data=recording()).heldout)
+    for k in SPLITS:
+        np.testing.assert_array_equal(first.splits[k], other.splits[k])
+
+
+@pytest.mark.parametrize("fractions", [
+    {"train": 0.7, "test": 0.3},
+    {"train": 0.7, "val": 0.2, "test": 0.2},
+    {"train": 0.7, "val": 0.3, "test": 0},
+    {"train": 0.7, "val": 0.2, "test": float("nan")},
+    {"train": 0.7, "val": 0.2, "test": 0.1, "extra": 0.1},
+])
+def test_bad_fractions(fractions):
+    with pytest.raises(ValueError):
+        standard(split={"rule": "interleaved", "by": "trials", "fractions": fractions})
+
+
+@pytest.mark.parametrize("bad", [
+    {"rule": "published", "fractions": {"train": 0.4, "val": 0.2, "test": 0.4}},
+    {"rule": "interleaved", "chunk_s": True},
+    {"rule": "chronological", "gap_s": False},
+    {"rule": "interleaved", "chunk_s": 0},
+    {"rule": "interleaved", "chunk_s": 20, "gap_s": 20},
+    {"rule": "interleaved", "pattern": ["train", "test", "val"]},
+    {"rule": "chronological", "chunk_s": 300},
+])
+def test_inapplicable_or_invalid_split_settings(bad):
+    with pytest.raises(ValueError):
+        standard(split={"by": "trials", **bad})

@@ -82,8 +82,10 @@ def test_wrong_targets_and_settings(files, monkeypatch):
     monkeypatch.setattr(nlb, "TARGETS_SHA256", "0")
     with pytest.raises(ValueError, match="checksum"):
         nlb.load(files[0])
-    with pytest.raises(ValueError, match="gap_s to 0"):
-        Standard(**{**STANDARD, "split": dict(rule="published", by="windows")})
+    published = {"rule": "published", "by": "windows"}
+    assert Standard(**{**STANDARD, "split": published}).split.gap_s == 0
+    with pytest.raises(ValueError, match="gap_s"):
+        Standard(**{**STANDARD, "split": {**published, "gap_s": 20}})
     with pytest.raises(ValueError, match="only for co_smoothing"):
         Standard(**{**STANDARD, "heldout_fraction": 0.2})
 
