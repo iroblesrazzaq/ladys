@@ -275,3 +275,31 @@ def test_only_validation_with_repeated_bins_changes(body, run):
     assert torch.equal(loss(True, batch), loss(True, legacy))
     torch.testing.assert_close(loss(False, full), loss(False, legacy))
     assert not torch.equal(loss(False, batch), loss(False, legacy))
+
+
+def test_bgpfa_difference_from_older_loaders_is_random_state(body):
+    """A DataLoader without its own generator takes one global random number for each pass.
+
+    bGPFA samples from the same global state, so equal windows and seeds give another fit there.
+    """
+    from torch.utils.data import DataLoader
+
+    exp = experiment(body("bgpfa"))
+    exp.data.setup()
+    ours = exp.data.train_loader(shuffle=False)
+
+    def fit(loader):
+        torch.manual_seed(0)
+        model = exp.build_model()
+        exp.trainer.fit(model=model, strategy=_strategy(exp), train_loader=loader)
+        return torch.cat([value.flatten() for value in model.state_dict().values() if value.is_floating_point()])
+
+    def older(**kwargs):
+        return DataLoader(ours.dataset, batch_size=ours.batch_size, collate_fn=ours.collate_fn, **kwargs)
+
+    state = torch.get_rng_state()
+    list(ours)
+    assert torch.equal(torch.get_rng_state(), state)
+    base = fit(ours)
+    assert torch.equal(base, fit(older(generator=torch.Generator())))
+    assert not torch.equal(base, fit(older()))

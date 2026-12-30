@@ -87,7 +87,11 @@ units during training. MINT and PSTH need trials that are aligned to a condition
   recipe. A value that disagrees with the standard stops the run.
 - If the session has an odd number of units, set `embed_dim: 2` for NDT or `num_heads: 1` for STNDT.
   Their attention heads must divide the model width.
-- `bgpfa` fits all training windows at once, so its memory grows with the session.
+- `bgpfa` fits all training windows at once, so its memory grows with the session. It draws random
+  samples, so compare runs over several training seeds. The older `mc_maze_small` data module uses
+  the random state differently, so the same seed gives another score there. The score also depends on
+  `trainer.batch_size`: a batch with all training windows reuses the fitted latents for the readout,
+  and smaller batches infer them again.
 - `gpfa`, `kalman` and `cassm` accept `preprocessing.observations`. Each window is processed
   alone and only at the input. The targets and the scores always use raw counts.
 - Bins that occur in two overlapping windows count once in the fitted readouts and the scores.
