@@ -18,9 +18,14 @@ class LockError(ValueError):
     """The rebuilt splits differ from the locked splits."""
 
 
-def describe(session):
-    """Return hashes, and counts that help a person to find the cause of a difference."""
+def describe(session, spikes=None):
+    """Return hashes, and counts that help a person to find the cause of a difference.
+
+    ``spikes`` gives (times, unit rows) if the session data was loaded without spikes.
+    """
     data, standard = session.data, session.standard
+    if spikes is None:
+        spikes = data.spikes.timestamps, data.spikes.unit_index
     # Unit order is part of the hash, because models and masks index units by row.
     units = [str(u) for u in data.units.id]
     out = {
@@ -29,7 +34,7 @@ def describe(session):
         "seconds": {k: round(float(np.diff(session.splits[k]).sum()), 3) for k in SPLITS},
         "windows": {k: len(session.windows[k][0]) for k in SPLITS},
         "units_sha256": _hash(units),
-        "spikes_sha256": _hash(data.spikes.timestamps, data.spikes.unit_index),
+        "spikes_sha256": _hash(*spikes),
         "heldout_sha256": _hash([u for u, h in zip(units, session.heldout) if h]),
         "splits_sha256": _hash(*[session.splits[k] for k in SPLITS]),
         "windows_sha256": _hash(*[a for k in SPLITS for a in session.windows[k]]),
@@ -83,16 +88,20 @@ def read(standard):
     return lock
 
 
-def verify(session):
-    """Return "locked", or "custom" for a changed standard. Raise LockError on a difference."""
+def verify(session, found=None):
+    """Return "locked", or "custom" for a changed standard. Raise LockError on a difference.
+
+    ``found`` is the result of ``describe``, if the caller already has it.
+    """
     standard = session.standard
     lock = read(standard)
     if lock is None:
         return "custom"
     sid = session.data.source.session_id
-    expected, found = lock["sessions"].get(sid), describe(session)
+    expected = lock["sessions"].get(sid)
     if expected is None:
         raise LockError(f"{sid} is not in the lock file of {standard.name}")
+    found = describe(session) if found is None else found
     if expected != found:
         changed = sorted(k for k in expected.keys() | found.keys() if expected.get(k) != found.get(k))
         raise LockError(f"{standard.name}, session {sid}: these parts changed: {', '.join(changed)}")

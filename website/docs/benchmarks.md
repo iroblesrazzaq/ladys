@@ -58,6 +58,11 @@ off while tuning. Runs with a callback always skip test evaluation.
 
 Set `dataset.standard` to a shipped name, a YAML path or the full standard
 mapping. The run directory includes the resolved standard in `config.json`.
+Before training, `nlb2 run` compares the units, spikes, held-out mask, splits and
+windows with the lock file. It stops if a shipped standard differs. A changed standard
+runs as `custom`. `provenance.json` saves the lock result, these hashes, the code
+version, the package versions and the CPU thread count. Another thread count can give
+slightly different scores.
 Use `nlb2 run -c <run-directory>/config.json` to retrain from scratch.
 Resuming a partially trained session is unsupported.
 

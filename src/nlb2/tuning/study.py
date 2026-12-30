@@ -5,15 +5,13 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime
 import hashlib
-from importlib.metadata import PackageNotFoundError, version
 import json
 from pathlib import Path
-import platform
-import subprocess
 from typing import Any
 
 from nlb2.config import ExperimentConfig, experiment_config_from_dict, load_experiment_config
 from nlb2.experiment import _create_unique_dir, _slugify, _write_json
+from nlb2.provenance import code_provenance
 from nlb2.tuning.config import StudyConfig, canonical_config, load_study_config
 
 
@@ -134,28 +132,8 @@ def provenance(config: StudyConfig) -> dict[str, Any]:
                 collect(item)
 
     collect(config.base)
-    versions = {"python": platform.python_version()}
-    for package in ("nlb2", "torch", "numpy", "pydantic", "ray", "optuna"):
-        try:
-            versions[package] = version(package)
-        except PackageNotFoundError:
-            versions[package] = None
-    source_root = Path(__file__).resolve().parents[3]
-    source_hash = hashlib.sha256()
-    for path in sorted(source_root.rglob("*")):
-        if path.is_file() and path.suffix in {".py", ".yaml"}:
-            source_hash.update(str(path.relative_to(source_root)).encode())
-            source_hash.update(path.read_bytes())
-    try:
-        commit = subprocess.run(
-            ["git", "rev-parse", "HEAD"], cwd=source_root,
-            capture_output=True, text=True, check=True,
-        ).stdout.strip()
-    except (OSError, subprocess.CalledProcessError):
-        commit = None
     dataset_hash = hashlib.sha256(json.dumps(config.base["dataset"], sort_keys=True).encode()).hexdigest()
-    return {"files": files, "dataset_config_sha256": dataset_hash,
-            "source_sha256": source_hash.hexdigest(), "git_commit": commit, "versions": versions}
+    return {"files": files, "dataset_config_sha256": dataset_hash, **code_provenance()}
 
 
 def write_results(config: StudyConfig, directory: Path, trials: list[dict]) -> StudyResult:
