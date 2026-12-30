@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import csv
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from datetime import datetime
 import json
 import math
@@ -68,7 +68,8 @@ class Experiment:
 
     def __init__(self, config: ExperimentConfig) -> None:
         self.config = config
-        self.data = DataModule(
+        self.session = config.dataset if config.dataset.name == "ibl_bwb" else None
+        self.data = self.session.module(config) if self.session else DataModule(
             config=config.dataset,
             batch_size=config.batch_size,
             preprocessing=config.preprocessing,
@@ -89,7 +90,12 @@ class Experiment:
         if self.data.train_dataset is None:
             self.data.setup()
         build_from_data = getattr(self.config.model, "build_from_data", None)
-        if callable(build_from_data):
+        if self.session:
+            from nlb2.bench.run import build_lfads
+
+            self.model, resolved = build_lfads(self.config.model, self.data)
+            self.config = replace(self.config, model=resolved)
+        elif callable(build_from_data):
             self.model = build_from_data(self.data)
         else:
             self.model = self.config.model.build(
@@ -106,6 +112,11 @@ class Experiment:
     ) -> ExperimentResult:
         """Train the model, evaluate it, and write a self-contained run folder."""
 
+        if self.session:
+            from nlb2.bench.run import evaluate_lfads
+
+            if resume_from is not None:
+                raise ValueError("Resuming the benchmark window sampler is not supported yet")
         is_test_split = isinstance(self.config.dataset, NLBDatasetConfig) and self.config.dataset.split == "test"
         if is_test_split and (self.config.trainer.live_eval_interval > 0 or self.config.selection is not None):
             raise ValueError(
@@ -172,7 +183,7 @@ class Experiment:
 
         def evaluate() -> EvaluationResult:
             with evaluation_rng(self.config.evaluation_seed, self.config.trainer.device):
-                result = evaluate_model(
+                result = evaluate_lfads(model, valid_loader) if self.session else evaluate_model(
                     model=model, loader=valid_loader, device=self.config.trainer.device,
                     train_loader=self.data.train_loader(shuffle=False),
                 )
@@ -279,6 +290,13 @@ class Experiment:
                 selected_epoch = best_eval["epoch"]
             else:
                 evaluation = evaluate()
+            if self.session and self.session.score_test and callback is None:
+                # Never expose test results to selection, tuning or early stopping.
+                with evaluation_rng(self.config.evaluation_seed, self.config.trainer.device):
+                    test = evaluate_lfads(model, self.data.test_loader())
+                evaluation = replace(evaluation, metrics={**evaluation.metrics, "test_co_bps": test.metrics["co_bps"]})
+                if self.config.save_predictions:
+                    _write_predictions(run_dir / "test_predictions.npz", test)
             result = self._write_artifacts(run_dir, model, history, evaluation)
             result.selected_epoch = selected_epoch
             result.completed_epochs = completed_epochs
@@ -632,10 +650,15 @@ def _write_report(
     plot_paths: dict[str, Path] | None = None,
 ) -> None:
     final = history[-1] if history else None
+    dataset = config.dataset
     lines = [
         "# NLB2 Experiment Report",
         "",
-        f"- Dataset: `{config.dataset.name}`",
+        f"- Dataset: `{dataset.name}`",
+    ]
+    if dataset.name == "ibl_bwb":
+        lines.extend([f"- Session: `{dataset.session}`", f"- Standard: `{dataset.standard.label}`"])
+    lines += [
         f"- Model: `{config.model.name}`",
         f"- Epochs: `{config.trainer.epochs}`",
         f"- Batch size: `{config.batch_size}`",
