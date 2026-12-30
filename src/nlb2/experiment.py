@@ -93,9 +93,9 @@ class Experiment:
             self.data.setup()
         build_from_data = getattr(self.config.model, "build_from_data", None)
         if self.session:
-            from nlb2.bench.run import build_lfads
+            from nlb2.bench.run import build_model
 
-            self.model, resolved = build_lfads(self.config.model, self.data)
+            self.model, resolved = build_model(self.config.model, self.data)
             self.config = replace(self.config, model=resolved)
         elif callable(build_from_data):
             self.model = build_from_data(self.data)
@@ -115,7 +115,7 @@ class Experiment:
         """Train the model, evaluate it, and write a self-contained run folder."""
 
         if self.session:
-            from nlb2.bench.run import evaluate_lfads
+            from nlb2.bench.run import evaluate_session
 
             if resume_from is not None:
                 raise ValueError("Resuming the benchmark window sampler is not supported yet")
@@ -191,10 +191,13 @@ class Experiment:
 
         def evaluate() -> EvaluationResult:
             with evaluation_rng(self.config.evaluation_seed, self.config.trainer.device):
-                result = evaluate_lfads(model, valid_loader) if self.session else evaluate_model(
-                    model=model, loader=valid_loader, device=self.config.trainer.device,
-                    train_loader=self.data.train_loader(shuffle=False),
-                )
+                if self.session:
+                    result = evaluate_session(model, valid_loader, self.data, self.config.trainer.device)
+                else:
+                    result = evaluate_model(
+                        model=model, loader=valid_loader, device=self.config.trainer.device,
+                        train_loader=self.data.train_loader(shuffle=False),
+                    )
             self._selection_score(result.metrics)
             return result
 
@@ -301,7 +304,9 @@ class Experiment:
             if self.session and self.session.score_test and callback is None:
                 # Never expose test results to selection, tuning or early stopping.
                 with evaluation_rng(self.config.evaluation_seed, self.config.trainer.device):
-                    test = evaluate_lfads(model, self.data.test_loader())
+                    test = evaluate_session(
+                        model, self.data.test_loader(), self.data, self.config.trainer.device,
+                    )
                 evaluation = replace(evaluation, metrics={**evaluation.metrics, "test_co_bps": test.metrics["co_bps"]})
                 if self.config.save_predictions:
                     _write_predictions(run_dir / "test_predictions.npz", test)

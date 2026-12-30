@@ -25,7 +25,13 @@ from nlb2.metrics import (
 )
 from nlb2.models.base import BaseDynamicsModel, BaseModelConfig, OptimizationConfig
 from nlb2.preprocessing import PreprocessedDataset
-from nlb2.types import LossOutput, ModelOutput, move_batch_to_device, observations_from_batch
+from nlb2.types import (
+    LossOutput,
+    ModelOutput,
+    mask_repeated_bins,
+    move_batch_to_device,
+    observations_from_batch,
+)
 
 
 class FixupTransformerEncoderLayer(nn.TransformerEncoderLayer):
@@ -425,6 +431,9 @@ class LangevinFlow(BaseDynamicsModel):
         log_rates = output.extras["log_rates"]
         target = self._reconstruction_target(batch, log_rates)
         target = target.to(device=self.device, dtype=log_rates.dtype)
+        unique_bins = None
+        if not self.training:
+            target, unique_bins = mask_repeated_bins(batch, target)
         log_rates = log_rates[:, : target.shape[1], : target.shape[2]]
         finite = torch.isfinite(target)
         if not bool(finite.any()):
@@ -451,6 +460,7 @@ class LangevinFlow(BaseDynamicsModel):
                 "kl_weight": kl_weight,
             },
             objective=self.objective,
+            unique_bins=unique_bins,
         )
 
     @torch.no_grad()

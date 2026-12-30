@@ -1,16 +1,32 @@
-"""Single-session co-smoothing through the existing LFADS trainer."""
+"""Single-session co-smoothing through the existing build, fit and evaluation paths."""
 
+from math import isclose
 from typing import Literal
 
 import torch
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from nlb2.metrics import EvaluationResult, bits_per_spike
-from nlb2.models.lfads import LFADSConfig
+from nlb2.metrics import EvaluationResult, bits_per_spike, evaluate_model
+from nlb2.models.lfads import LFADS, LFADSConfig
+from nlb2.preprocessing import PreprocessingConfig
 
 from .connectors import nlb
 from .loaders import BenchmarkDataModule
 from .standard import Standard, load_standard
+
+# The field that holds each model's bin width, and its units per second. None: the model has no such field.
+BIN_WIDTH = {
+    "lfads": ("dt", 1), "kalman": ("dt", 1), "cassm": ("dt", 1),
+    "gpfa": ("bin_width", 1000), "bgpfa": ("binsize", 1000), "smoothing": ("bin_size_ms", 1000),
+    "ndt": None, "stndt": None, "langevin_flow": None,
+}
+# These models have continuous observations, so they can use smoothed or transformed counts.
+CONTINUOUS = ("gpfa", "kalman", "cassm")
+UNSUPPORTED = {
+    "ilqr_vae": "its encoder reads the held-out units during training, and this protocol hides them",
+    "mint": "it needs trials that are aligned to a condition",
+    "psth": "it needs trials that are aligned to a condition",
+}
 
 
 class SessionConfig(BaseModel):
@@ -52,22 +68,86 @@ class SessionConfig(BaseModel):
             raise ValueError("NLB requires its published windows, 5 ms bins and held-out units")
 
     def resolve_model(self, model):
-        if not isinstance(model, LFADSConfig):
-            raise TypeError("Standard-based experiments currently support LFADS")
-        dt = self.standard.windows.dt
-        if "dt" in model.model_fields_set and model.dt != dt:
-            raise ValueError("Model dt must match the standard's bin width")
-        return model.model_copy(update={"dt": dt})
+        """Give the model the standard's bin width. Reject models that do not fit the protocol."""
+        name = model.name
+        if name not in BIN_WIDTH:
+            reason = UNSUPPORTED.get(name, "nobody has checked it with this protocol")
+            raise ValueError(f"Standard-based co-smoothing does not support {name}: {reason}")
+        if getattr(model, "fwd_steps", 0) or getattr(model, "output_mode", None) == "heldin":
+            raise ValueError(f"{name} must predict all units and no future bins")
+        if BIN_WIDTH[name] is None:
+            return model
+        field, scale = BIN_WIDTH[name]
+        width = round(self.standard.windows.dt * scale, 9)
+        if field in model.model_fields_set and not isclose(getattr(model, field), width):
+            raise ValueError(f"Model {field} must match the standard's bin width ({width:g})")
+        return model.model_copy(update={field: width})
+
+    def resolve_preprocessing(self, preprocessing, model):
+        """Give each smoothing step the standard's bin width. Count models need raw counts."""
+        if not preprocessing.observations:
+            return preprocessing
+        if model.name not in CONTINUOUS:
+            raise ValueError(f"{model.name} co-smoothing requires unprocessed counts")
+        width = round(self.standard.windows.dt * 1000, 9)
+        steps = []
+        for step in preprocessing.observations:
+            if step.name == "smooth_firing_rate":
+                if "sampling_precision" in step.model_fields_set and not isclose(step.sampling_precision, width):
+                    raise ValueError(f"sampling_precision must match the standard's bin width ({width:g})")
+                step = step.model_copy(update={"sampling_precision": width})
+            steps.append(step)
+        return PreprocessingConfig(observations=steps)
 
     def module(self, config):
-        if config.preprocessing.observations:
-            raise ValueError("LFADS co-smoothing requires unprocessed counts")
         if config.save_training_state:
             raise ValueError("Resuming the benchmark window sampler is not supported yet")
         return BenchmarkDataModule(
             self.standard, self.session, seed=self.seed, num_workers=self.num_workers,
             batch_size=config.batch_size, pin_memory=torch.device(config.trainer.device).type == "cuda",
+            preprocessing=self.resolve_preprocessing(config.preprocessing, config.model),
         )
+
+
+def build_model(config, data):
+    """Build a registered model for the session. Return it with its resolved config."""
+    if isinstance(config, LFADSConfig):
+        return build_lfads(config, data)
+    if "output_neurons" in type(config).model_fields:
+        # These models read the visible units and are trained to predict all of them.
+        width = sum(map(len, data.unit_ids))
+        if config.output_neurons not in (None, width):
+            raise ValueError(f"{config.name} must predict all {width} units of the session")
+        config = config.model_copy(update={"output_neurons": width})
+    build_from_data = getattr(config, "build_from_data", None)
+    model = build_from_data(data) if callable(build_from_data) else config.build(data.n_neurons, data.n_time)
+    return model, config
+
+
+class _UniqueBins:
+    """Hide the held-out counts of repeated bins. Readouts and metrics skip non-finite targets."""
+
+    def __init__(self, loader):
+        self.loader = loader
+
+    def __iter__(self):
+        for batch in self.loader:
+            repeated = ~batch["score_mask"].unsqueeze(-1)
+            yield {**batch, "heldout_spikes": batch["heldout_spikes"].masked_fill(repeated, float("nan"))}
+
+
+def evaluate_session(model, loader, data, device):
+    """Score held-out units. Fit any readout on the training split only."""
+    if isinstance(model, LFADS):
+        return evaluate_lfads(model, loader)
+    result = evaluate_model(
+        model, _UniqueBins(loader), device, train_loader=_UniqueBins(data.train_loader(shuffle=False)),
+    )
+    # Save the same arrays as LFADS: expected counts, observed counts and the scoring mask.
+    result.predictions["counts"] = result.predictions.pop("rates")
+    spikes, mask = zip(*((batch["heldout_spikes"], batch["score_mask"]) for batch in loader))
+    result.targets = {"spikes": torch.cat(spikes).numpy(), "score_mask": torch.cat(mask).numpy()}
+    return result
 
 
 def build_lfads(config, data):

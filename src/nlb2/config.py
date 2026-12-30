@@ -54,12 +54,14 @@ def experiment_config_from_dict(data: dict[str, Any]) -> ExperimentConfig:
 
     dataset_name = data["dataset"].get("name")
     model = BaseModelConfig.from_dict(data["model"])
+    preprocessing = PreprocessingConfig.model_validate(data.get("preprocessing", {}))
     # Allen also supports legacy recipes. Only a standard selects the session loader.
     if "standard" in data["dataset"]:
         from nlb2.bench.run import SessionConfig
 
         dataset = SessionConfig.model_validate(data["dataset"])
         model = dataset.resolve_model(model)
+        preprocessing = dataset.resolve_preprocessing(preprocessing, model)
     else:
         dataset = build_dataset_config(dataset_name, data["dataset"])
 
@@ -72,7 +74,7 @@ def experiment_config_from_dict(data: dict[str, Any]) -> ExperimentConfig:
         dataset=dataset,
         model=model,
         trainer=TrainerConfig(**trainer_data),
-        preprocessing=PreprocessingConfig.model_validate(data.get("preprocessing", {})),
+        preprocessing=preprocessing,
         batch_size=batch_size,
         output_dir=str(experiment_data.get("output_dir", "runs")),
         run_name=experiment_data.get("run_name"),

@@ -11,7 +11,13 @@ from torch import Tensor
 import torch.nn.functional as F
 
 from nlb2.models.base import BaseDynamicsModel, BaseModelConfig, OptimizationConfig
-from nlb2.types import LossOutput, ModelOutput, move_batch_to_device, observations_from_batch
+from nlb2.types import (
+    LossOutput,
+    ModelOutput,
+    mask_repeated_bins,
+    move_batch_to_device,
+    observations_from_batch,
+)
 
 
 @BaseModelConfig.register
@@ -112,11 +118,16 @@ class Smoothing(BaseDynamicsModel):
     ) -> LossOutput:
         del epoch
         x = _training_count_observations(batch).to(device=output.rates.device, dtype=output.rates.dtype)
-        total = _poisson_nll(output.rates, x).mean()
+        unique_bins = None
+        if not self.training:
+            x, unique_bins = mask_repeated_bins(batch, x)
+        nll = _poisson_nll(output.rates, x)
+        total = (nll if unique_bins is None else nll[torch.isfinite(x)]).mean()
         return LossOutput(
             total=total,
             named_terms={"poisson_nll": total},
             objective=self.objective,
+            unique_bins=unique_bins,
         )
 
     def evaluation_adapter(self, task: str):

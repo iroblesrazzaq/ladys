@@ -18,7 +18,13 @@ from nlb2.metrics import (
 )
 from nlb2.models.base import BaseDynamicsModel, BaseModelConfig, OptimizationConfig
 from nlb2.preprocessing import PreprocessedDataset
-from nlb2.types import LossOutput, ModelOutput, move_batch_to_device, observations_from_batch
+from nlb2.types import (
+    LossOutput,
+    ModelOutput,
+    mask_repeated_bins,
+    move_batch_to_device,
+    observations_from_batch,
+)
 
 
 UNMASKED_LABEL = -100.0
@@ -406,6 +412,9 @@ class NDT(BaseDynamicsModel):
             device=self.device,
             dtype=output.rates.dtype,
         )
+        unique_bins = None
+        if not self.training:
+            target, unique_bins = mask_repeated_bins(batch, target)
         _, finite = self._pad_target_and_mask_to_rates(
             target, torch.isfinite(target), output.extras["log_rates"],
         )
@@ -446,6 +455,7 @@ class NDT(BaseDynamicsModel):
                 "mask_fraction": mask.float().mean(),
             },
             objective=self.objective,
+            unique_bins=unique_bins,
         )
 
     @torch.no_grad()
