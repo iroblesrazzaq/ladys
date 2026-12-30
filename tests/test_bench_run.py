@@ -96,14 +96,18 @@ def test_run_records_the_locked_session(locked):
     assert "Lock check: `locked`" in (recipe.parent / "first" / "report.md").read_text()
 
 
-@pytest.mark.parametrize("part", ["spikes", "windows"])
+@pytest.mark.parametrize("part", ["spikes", "windows", "counts"])
 def test_run_stops_before_training_if_the_lock_differs(locked, part, monkeypatch):
     recipe, _ = locked
     data = recording(seconds=255., trial=3.4)
     if part == "spikes":
         data.spikes.unit_index = (data.spikes.unit_index + 1) % 20
-    else:
+    elif part == "windows":
         data.intervals.trials.valid[3] = False
+    else:  # The loader bins the same spikes in a different way.
+        get = loaders._Windows.__getitem__
+        monkeypatch.setattr(loaders._Windows, "__getitem__",
+                            lambda self, i: {**get(self, i), "spikes": get(self, i)["spikes"] * 2})
     data.save(recipe.parent / "changed.h5")
     monkeypatch.setattr(loaders, "recording_path", lambda *args: recipe.parent / "changed.h5")
     with pytest.raises(lock.LockError, match=part):

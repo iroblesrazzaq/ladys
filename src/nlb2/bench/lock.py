@@ -1,10 +1,11 @@
-"""Lock files pin the units, spikes, neuron mask, splits, windows and targets of every session.
+"""Lock files pin the units, spikes, neuron mask, splits, windows, counts and targets of every session.
 
-The code builds splits again on every run. The lock proves that they did not change.
+The code builds splits and counts again on every run. The lock proves that they did not change.
 """
 
 import hashlib
 import json
+from functools import partial
 
 import numpy as np
 
@@ -15,17 +16,21 @@ from .standard import STANDARDS
 
 
 class LockError(ValueError):
-    """The rebuilt splits differ from the locked splits."""
+    """The rebuilt data differs from the locked data."""
 
 
-def describe(session, spikes=None):
+def describe(session, spikes=None, counts=None):
     """Return hashes, and counts that help a person to find the cause of a difference.
 
     ``spikes`` gives (times, unit rows) if the session data was loaded without spikes.
+    ``counts`` maps window starts to one (input, held-out) pair of count arrays per window. A
+    loader passes its own, so that the lock covers the arrays that a model receives.
     """
     data, standard = session.data, session.standard
     if spikes is None:
         spikes = data.spikes.timestamps, data.spikes.unit_index
+    if counts is None:
+        counts = partial(_counts, session)
     # Unit order is part of the hash, because models and masks index units by row.
     units = [str(u) for u in data.units.id]
     out = {
@@ -38,6 +43,7 @@ def describe(session, spikes=None):
         "heldout_sha256": _hash([u for u, h in zip(units, session.heldout) if h]),
         "splits_sha256": _hash(*[session.splits[k] for k in SPLITS]),
         "windows_sha256": _hash(*[a for k in SPLITS for a in session.windows[k]]),
+        "counts_sha256": _hash_counts(counts(session.windows[k][0]) for k in SPLITS),
     }
     if standard.targets:
         out["targets"] = {}
@@ -50,6 +56,8 @@ def describe(session, spikes=None):
             out["targets"][name] = {
                 "windows": {k: len(p.starts) for k, p in parts.items()}, "sha256": _hash(*arrays),
             }
+            if standard.targets[name].align:  # These windows are not the standard windows.
+                out["targets"][name]["counts_sha256"] = _hash_counts(counts(p.starts) for p in parts.values())
     return out
 
 
@@ -106,6 +114,24 @@ def verify(session, found=None):
         changed = sorted(k for k in expected.keys() | found.keys() if expected.get(k) != found.get(k))
         raise LockError(f"{standard.name}, session {sid}: these parts changed: {', '.join(changed)}")
     return "locked"
+
+
+def _counts(session, starts):
+    hidden = session.heldout
+    for i in range(0, len(starts), 256):  # All windows of an Allen session need about 1 GB.
+        for x in session.counts(starts[i:i + 256]):
+            yield x[:, ~hidden], x[:, hidden]
+
+
+def _hash_counts(splits):
+    digest = hashlib.sha256()
+    for split, windows in zip(SPLITS, splits, strict=True):
+        digest.update(split.encode())
+        for pair in windows:
+            for x in pair:
+                digest.update(str(x.shape).encode())
+                digest.update(np.asarray(x).astype("<u4").tobytes())
+    return digest.hexdigest()
 
 
 def _hash(*parts):

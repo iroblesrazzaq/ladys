@@ -10,7 +10,7 @@ from filelock import Timeout
 from torch_brain.data import ArrayDict, Data, Interval, IrregularTimeSeries, RegularTimeSeries
 
 from nlb2.bench import ContractError, Standard, available_standards, check, connectors, load_standard, lock, prepare
-from nlb2.bench.session import keep_units
+from nlb2.bench.session import Session, keep_units
 from nlb2.data.splits import SPLITS
 
 
@@ -222,6 +222,12 @@ def test_lock_detects_changes(tmp_path, monkeypatch):
     data.spikes.unit_index = (data.spikes.unit_index + 1) % 20
     with pytest.raises(lock.LockError, match="spikes"):
         lock.verify(prepare(standard(), data=data))
+    # The spikes and windows are the same here. Only the code that bins them is different.
+    with monkeypatch.context() as patch:
+        count = Session.counts
+        patch.setattr(Session, "counts", lambda self, starts: np.roll(count(self, starts), 1, axis=1))
+        with pytest.raises(lock.LockError, match="parts changed: counts_sha256, targets$"):
+            lock.verify(prepare(standard(), data=recording()))
     s.data.source.session_id = "other"
     with pytest.raises(lock.LockError, match="not in the lock file"):
         lock.verify(s)

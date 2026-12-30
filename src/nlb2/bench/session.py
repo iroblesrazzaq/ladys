@@ -12,6 +12,7 @@ from .standard import FILTER, Standard
 
 OPERATORS = {"==": operator.eq, ">=": operator.ge, "<=": operator.le, ">": operator.gt, "<": operator.lt}
 MAX_SAMPLE_GAP_S = 0.1  # Do not interpolate a signal across a longer gap.
+SAME_TIME_S = 1e-6
 
 
 @dataclass(frozen=True)
@@ -21,6 +22,39 @@ class TargetData:
     starts: np.ndarray  # (window,)
     values: np.ndarray  # (window, bin) for a signal, (window,) for a label
     valid: np.ndarray  # Same shape as values
+
+
+class BinnedCounts:
+    """Counts that the source gives without spike times (``data.binned`` in the contract)."""
+
+    def __init__(self, data, windows):
+        self.counts = None
+        if "binned" not in data.keys():
+            return
+        x, self.w = data.binned, windows
+        row = {str(u): i for i, u in enumerate(data.units.id)}
+        kept = np.array([str(u) in row for u in x.unit_id], dtype=bool)
+        if not kept.any():
+            return
+        self.rows = np.array([row[str(u)] for u in x.unit_id[kept]])
+        self.start, self.end, self.bin_s = x.windows.start, x.windows.end, float(x.bin_s)
+        self.counts = x.windows.counts[:, :, kept]
+
+    def fill(self, out, starts):
+        """Write the counts into ``out`` (window, bin, unit) and return it."""
+        if self.counts is None:
+            return out
+        starts = np.asarray(starts)
+        i = np.minimum(np.searchsorted(self.start, starts - SAME_TIME_S), len(self.start) - 1)
+        same = np.abs(self.start[i] - starts) < SAME_TIME_S
+        j = np.searchsorted(self.end, starts + SAME_TIME_S)
+        touch = np.r_[self.start, np.inf][j] < starts + self.w.length_s - SAME_TIME_S
+        fits = self.counts.shape[1] == self.w.bins and np.isclose(self.bin_s, self.w.dt)
+        if (touch & ~(same & fits)).any():
+            raise ValueError("Some units have only binned counts here. Use the published windows and bin width")
+        for window, k in zip(np.flatnonzero(same), i[same]):
+            out[window][:, self.rows] = self.counts[k]
+        return out
 
 
 @dataclass(frozen=True)
@@ -41,7 +75,7 @@ class Session:
         for i, (a, b) in enumerate(zip(first, last)):
             bins = np.minimum(((times[a:b] - starts[i]) / w.dt).astype(int), w.bins - 1)
             np.add.at(out[i], (bins, units[a:b]), 1)
-        return out
+        return BinnedCounts(self.data, w).fill(out, starts)
 
     def missing(self, name):
         """True if this session has no such signal and the standard allows that."""
@@ -112,6 +146,9 @@ def prepare(standard, session_id=None, *, data=None, cache=None):
         heldout = _field(data.units, standard.heldout_field).astype(bool)
         if heldout.all() or not heldout.any():
             raise ValueError(f"units.{standard.heldout_field} must hold out some units, but not all")
+    binned = BinnedCounts(data, w)
+    if binned.counts is not None and not heldout[binned.rows].all():
+        raise ValueError("Units with only binned counts have no spikes to use as input. Hold them out or filter them out")
     return Session(data, standard, splits, windows, heldout)
 
 

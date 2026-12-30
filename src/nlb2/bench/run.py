@@ -39,8 +39,7 @@ class SessionConfig(BaseModel):
         return self
 
     def _check_published_targets(self):
-        # The connector inserts the published held-out counts at bin centers.
-        # Changing the mask or reassigning trials could expose them as inputs.
+        # Held-out test units have only published counts, in these windows and bins.
         if self.session not in nlb.WINDOWS:
             raise ValueError(f"No fixed NLB windows for {self.session}")
         _, start, end = nlb.WINDOWS[self.session]
