@@ -21,11 +21,27 @@ starts, scored = session.windows["train"]
 counts = session.counts(starts)  # (window, bin, unit)
 ```
 
-## Run LFADS on one IBL session
+## Run LFADS on one session
 
 ```bash
 nlb2 run -c configs/experiment/real/ibl_bwb/lfads/smoke.yaml
 ```
+
+Choose one recipe under `configs/experiment/real/`. To switch sessions, edit
+`dataset.session` in a copy of the recipe. Keep Allen IDs quoted.
+
+| Recipe | Default session | Split |
+| --- | --- | --- |
+| `ibl_bwb/lfads/smoke.yaml` | `f4eb56a4-8bf8-4bbc-a8f3-6e6535134bad` | Interleaved, 20 ms bins |
+| `allen_vcn/lfads/smoke.yaml` | `757216464` | Within each stimulus block, 20 ms bins |
+| `nlb/lfads/maze.yaml` | `mc_maze_small` | Published 700 ms windows, 5 ms bins |
+| `nlb/lfads/reach.yaml` | `mc_rtt` | Published 600 ms windows, 5 ms bins |
+
+The Maze recipe also accepts `mc_maze`, `mc_maze_medium` and `mc_maze_large`.
+The reach recipe also accepts `area2_bump`. NLB1 supplies held-out test counts
+in fixed bins, so these runs preserve its split, windows and neuron mask.
+They fit on train alone. The leaderboard combines train and validation for
+the final fit, so compare scores only within this protocol.
 
 This three-epoch CPU check downloads and converts one missing session, trains
 LFADS, selects the best validation checkpoint and scores it once on test.

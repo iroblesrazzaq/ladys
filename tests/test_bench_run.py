@@ -119,3 +119,53 @@ def test_validation_loss_ignores_duplicate_bins(recipe):
         before = model.loss(batch, output).total
         batch["heldout_spikes"][~mask] = 1_000
         assert torch.equal(model.loss(batch, output).total, before)
+
+
+@pytest.mark.parametrize(("recipe", "session", "bins"), [
+    ("allen_vcn/lfads/smoke", "757216464", 50),
+    ("nlb/lfads/maze", "mc_maze", 140),
+    ("nlb/lfads/maze", "mc_maze_small", 140),
+    ("nlb/lfads/maze", "mc_maze_medium", 140),
+    ("nlb/lfads/maze", "mc_maze_large", 140),
+    ("nlb/lfads/reach", "mc_rtt", 120),
+    ("nlb/lfads/reach", "area2_bump", 120),
+])
+def test_session_recipes_resolve_and_roundtrip(recipe, session, bins):
+    from nlb2.config import experiment_config_from_dict
+    from nlb2.experiment import experiment_config_to_dict
+
+    body = yaml.safe_load(Path(f"configs/experiment/real/{recipe}.yaml").read_text())
+    body["dataset"]["session"] = session
+    config = experiment_config_from_dict(body)
+    data = Experiment(config).data
+    assert isinstance(data, loaders.BenchmarkDataModule)
+    assert data.config.is_official and data.session_id == session
+    assert data.n_time == bins
+    assert config.model.dt == (0.02 if bins == 50 else 0.005)
+    assert experiment_config_from_dict(experiment_config_to_dict(config)) == config
+
+
+def test_legacy_allen_group_keeps_existing_loader():
+    from nlb2.config import experiment_config_from_dict
+    from nlb2.data import DataModule
+
+    config = experiment_config_from_dict({
+        "dataset": {"name": "allen_vcn", "group": "flash_bo_top"},
+        "model": {"name": "lfads"},
+    })
+    assert type(Experiment(config).data) is DataModule
+
+
+@pytest.mark.parametrize("override", [
+    {"heldout_field": None, "heldout_fraction": 0.2},
+    {"split": {"rule": "chronological", "by": "windows"}},
+    {"windows": {"within": "windows", "length_s": 0.7, "bin_ms": 20}},
+    {"windows": {"within": "windows", "length_s": 0.6, "bin_ms": 5}},
+])
+def test_nlb_rejects_reassignment_of_published_targets(override):
+    from nlb2.bench import load_standard
+    from nlb2.bench.run import SessionConfig
+
+    standard = load_standard("nlb-maze-cosmooth-v1-draft").model_dump()
+    with pytest.raises(ValueError, match="published windows"):
+        SessionConfig(name="nlb", session="mc_maze", standard={**standard, **override})

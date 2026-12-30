@@ -54,7 +54,8 @@ def experiment_config_from_dict(data: dict[str, Any]) -> ExperimentConfig:
 
     dataset_name = data["dataset"].get("name")
     model = BaseModelConfig.from_dict(data["model"])
-    if dataset_name == "ibl_bwb":
+    # Allen also supports legacy recipes. Only a standard selects the session loader.
+    if "standard" in data["dataset"]:
         from nlb2.bench.run import SessionConfig
 
         dataset = SessionConfig.model_validate(data["dataset"])

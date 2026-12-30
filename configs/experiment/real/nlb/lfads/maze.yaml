@@ -1,0 +1,27 @@
+# Single-session integration check. Use more epochs for a benchmark run.
+dataset:
+  name: nlb
+  session: mc_maze_small
+  standard: nlb-maze-cosmooth-v1-draft
+  seed: 42  # Shuffle published train windows only
+  score_test: true  # Only after selecting on validation
+
+model:
+  name: lfads
+
+trainer:
+  device: cpu
+  batch_size: 64
+  epochs: 3
+  live_eval_interval: 1
+
+selection:
+  metric: co_bps
+  mode: max
+  checkpoint: best
+
+experiment:
+  training_seed: 17
+  evaluation_seed: 23
+  save_plots: false
+  save_predictions: true
