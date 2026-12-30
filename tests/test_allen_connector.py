@@ -57,6 +57,7 @@ def path(tmp_path):
         f["processing/running/running_speed_end_times/timestamps"] = t + 0.02
         pupil = f.create_group("processing/filtered_gaze_mapping/pupil_area")
         pupil["timestamps"], pupil["data"] = t, np.where(t < 500, np.nan, 0.01)
+        pupil["data"].attrs["unit"] = "Pixels ^ 2"
     return tmp_path / "session.nwb", spikes
 
 
@@ -90,6 +91,7 @@ def test_load(path):
     assert (~running.valid).sum() == 1
     pupil = data.signals.pupil_area
     np.testing.assert_array_equal(pupil.valid, pupil.timestamps >= 500)
+    assert dict(zip(data.signal_info.name, data.signal_info.unit))["pupil_area"] == "Pixels ^ 2"  # As in the file.
 
 
 def test_failed_probe_and_missing_eye_tracking(path):

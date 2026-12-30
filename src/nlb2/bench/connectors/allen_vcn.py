@@ -4,7 +4,7 @@ import h5py
 import numpy as np
 from torch_brain.data import ArrayDict, Data, Interval, IrregularTimeSeries
 
-VERSION = 2
+VERSION = 3
 
 BLOCK_GAP_S = 20.0  # A longer pause between presentations starts a new block.
 MAX_RUNNING_CM_S = 200.0  # Faster samples are wheel artifacts.
@@ -181,7 +181,7 @@ def _signals(f, domain):
         signals["pupil_area"] = IrregularTimeSeries(
             group["timestamps"][:], value=area, valid=np.isfinite(area), domain=domain,
         )
-        # The file says "Pixels ^ 2", but values near 0.01 fit a mouse pupil in cm^2.
-        info.append(("pupil_area", "cm^2", "instant"))
+        # Keep the label of the file, "Pixels ^ 2". Treat it as uncertain: typical values are near 0.002.
+        info.append(("pupil_area", str(group["data"].attrs["unit"]), "instant"))
     names, units, stamps = map(np.array, zip(*info))
     return signals, ArrayDict(name=names, unit=units, timestamp=stamps)

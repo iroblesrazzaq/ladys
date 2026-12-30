@@ -1,7 +1,7 @@
 {
  "standard": "nlb-reach-cosmooth-v1-draft",
  "standard_sha256": "5dec8459cdf3289f59e4e5bf78752470567c301fe8708528687fd19684fc5c1e",
- "connector_version": 2,
+ "connector_version": 3,
  "sessions": {
   "area2_bump": {
    "units": 65,
@@ -17,10 +17,11 @@
     "test": 98
    },
    "units_sha256": "682fb8f1d3e332895e61ba5a4c26c083629ea79005c3b576080c14eb12e88eed",
-   "spikes_sha256": "27b06b896be15a6e5745f50a5210331743d12e1ba7a2d6376397a7ca23255aba",
+   "spikes_sha256": "57558a521838a13ac50d227549ef4e1e64ef3e2d2c1054967f6460ba4a27b840",
    "heldout_sha256": "552f5fb61de6bbd828110f62cad20e92b1cd64886ea89ab79286f31fda13894e",
    "splits_sha256": "9613d6be5e07e313338ac657c353f4f2d1cf14c3afd33ee88009c5774de39596",
-   "windows_sha256": "aaf9a7c3fd1a9ccf1934ebc8dce088c8896ebb0ca48085d90039f5e0db4f1f18"
+   "windows_sha256": "aaf9a7c3fd1a9ccf1934ebc8dce088c8896ebb0ca48085d90039f5e0db4f1f18",
+   "counts_sha256": "b0db2e34075956ecef3fc7e8f35d60b412600deb45f71df60c3e583ea7628567"
   },
   "mc_rtt": {
    "units": 130,
@@ -36,10 +37,11 @@
     "test": 272
    },
    "units_sha256": "83e44caf385a58cc929376b9533eb4db44e72534a5fce76f49e485e6e99832e3",
-   "spikes_sha256": "fd63740b222e1aa60379efcb07a9ccb071b0faab216b58231017d6748738a024",
+   "spikes_sha256": "2d5ef950ddc8b2fd858f65fd0e11cb7ed7a7f6cb17c54235f4307232a85e4287",
    "heldout_sha256": "e989fd821856e51421a3d4847a36ceed071b9b5cd3261722eb1c13258b362c91",
    "splits_sha256": "2f6b8a2646eebb99b6715713914a38193d9ca6c8f96301eb942d829326a633d6",
-   "windows_sha256": "a752eca372df115e4093af794d5562ce82a867da984f6bde77e445a99d6067a5"
+   "windows_sha256": "a752eca372df115e4093af794d5562ce82a867da984f6bde77e445a99d6067a5",
+   "counts_sha256": "ba8777887eb84fc441ace32dc095502f5f0d149f9665c4093b71e114951f2165"
   }
  }
 }

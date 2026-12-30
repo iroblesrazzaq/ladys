@@ -17,6 +17,9 @@ seconds on one session clock.
 ``signal_info`` ArrayDict: name, unit, timestamp. ``timestamp`` says if a sample is an
                 ``instant``, or a bin labeled by its ``start`` or ``end``. Only a regular
                 time series can hold bins.
+``binned``      Optional Data, for units whose source gives counts but no spike times in some
+                windows: unit_id, bin_s and windows (an Interval with ``counts``, shaped
+                window, bin, unit). ``spikes`` has no event for these units in these windows.
 """
 
 import numpy as np
@@ -97,6 +100,10 @@ def check(data, *, unfiltered=False):
             share = ((ratio > 0.5) & (ratio < 2)).mean()
             need(share > 0.75, "spikes: do not agree with units.firing_rate. Check unit_index")
 
+    if "binned" in data.keys():
+        for message in _binned_errors(data, t, index):
+            need(False, f"binned: {message}")
+
     for name in data.intervals.keys():
         x = getattr(data.intervals, name)
         if not isinstance(x, Interval):
@@ -130,6 +137,28 @@ def check(data, *, unfiltered=False):
     if errors:
         raise ContractError(f"{data.source.dataset} {data.source.session_id}\n" + "\n".join(errors))
     return data
+
+
+def _binned_errors(data, times, index):
+    x = data.binned
+    if not isinstance(x, Data) or not {"windows", "unit_id", "bin_s"} <= set(x.keys()):
+        return ["needs windows, unit_id and bin_s"]
+    w = x.windows
+    if not isinstance(w, Interval) or "counts" not in w.keys() or not len(w):
+        return ["windows must be an Interval with counts"]
+    if w.counts.ndim != 3 or w.counts.shape[2] != len(x.unit_id) or len(set(_text(x.unit_id))) != len(x.unit_id):
+        return ["counts must have the shape (window, bin, unit), with one unique unit_id for each unit"]
+    if not np.issubdtype(w.counts.dtype, np.integer) or w.counts.min() < 0:
+        return ["counts must be integers and not negative"]
+    if not (w.start[1:] >= w.end[:-1]).all():
+        return ["windows must be sorted and must not overlap"]
+    if not np.allclose(w.end - w.start, w.counts.shape[1] * x.bin_s, rtol=0, atol=1e-6):
+        return ["the bins must fill each window"]
+    # A spike here would be an invented time, or would count twice.
+    event = times[np.isin(np.asarray(_text(data.units.id))[index], _text(x.unit_id))]
+    if (np.searchsorted(event, w.end - 1e-6) > np.searchsorted(event, w.start + 1e-6)).any():
+        return ["a unit has both spike times and binned counts in a window"]
+    return []
 
 
 def _text(values):

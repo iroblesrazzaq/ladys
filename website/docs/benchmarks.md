@@ -39,9 +39,9 @@ Choose one recipe under `configs/experiment/real/`. To switch sessions, edit
 
 The Maze recipe also accepts `mc_maze`, `mc_maze_medium` and `mc_maze_large`.
 The reach recipe also accepts `area2_bump`. NLB1 supplies held-out test counts
-in fixed bins, so these runs preserve its split, windows and neuron mask.
-They fit on train alone. The leaderboard combines train and validation for
-the final fit, so compare scores only within this protocol.
+in fixed bins and no spike times. NLB2 keeps them as counts, so these runs preserve
+its split, windows and neuron mask. They fit on train alone. The leaderboard combines
+train and validation for the final fit, so compare scores only within this protocol.
 
 This three-epoch CPU check downloads and converts one missing session, trains
 LFADS, selects the best validation checkpoint and scores it once on test.
@@ -58,8 +58,8 @@ off while tuning. Runs with a callback always skip test evaluation.
 
 Set `dataset.standard` to a shipped name, a YAML path or the full standard
 mapping. The run directory includes the resolved standard in `config.json`.
-Before training, `nlb2 run` compares the units, spikes, held-out mask, splits and
-windows with the lock file. It stops if a shipped standard differs. A changed standard
+Before training, `nlb2 run` compares the units, spikes, held-out mask, splits,
+windows and binned counts with the lock file. It stops if a shipped standard differs. A changed standard
 runs as `custom`. `provenance.json` saves the lock result, these hashes, the code
 version, the package versions and the CPU thread count. Another thread count can give
 slightly different scores.
@@ -158,7 +158,8 @@ set an integer to change only the mask. Published masks use `heldout_field`.
 3. Write a YAML standard that names its intervals and signals.
 
 `nlb2.bench.contract` lists the required fields. NLB2 checks them each time it loads a
-recording, and one error lists every broken rule.
+recording, and one error lists every broken rule. If a source gives only counts for some units, put them
+in `binned`. Do not invent spike times.
 
 ## What has a version
 
@@ -167,4 +168,4 @@ recording, and one error lists every broken rule.
 | Source files | Checksums in the catalog |
 | Connector | `VERSION`; increase it when the output changes |
 | Standard | Name and hash. Never edit a released standard: make a new name |
-| Splits, windows, held-out units | Lock file next to the standard, verified by `nlb2 bench check` |
+| Splits, windows, held-out units, binned counts | Lock file next to the standard, verified by `nlb2 bench check` |

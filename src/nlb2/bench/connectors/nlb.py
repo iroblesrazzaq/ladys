@@ -2,7 +2,7 @@
 
 A dataset has a training file and a test file with separate clocks. Here the test file starts
 ``PAUSE_S`` after the training file. The test file has no held-out units. NLB publishes them
-as counts in 5 ms bins, so each of those spikes is placed at the center of its bin.
+only as counts in 5 ms bins, so they stay counts (``data.binned``) and get no spike times.
 """
 
 import hashlib
@@ -16,7 +16,7 @@ from torch_brain.data import ArrayDict, Data, Interval, IrregularTimeSeries
 
 from nlb2.data._catalog import catalog
 
-VERSION = 2
+VERSION = 3
 
 TARGETS_URL = "https://media.githubusercontent.com/media/neurallatents/nlb_tools/main/data/eval_data_test.h5"
 TARGETS_SHA256 = "f2f434d30193251b58e6a693381fdd185c8fbc0e47d38f8810e65295bc42c865"
@@ -62,13 +62,15 @@ def load(paths, keep=None):
         if not np.array_equal(b["units/id"][:].astype(str), units.id[heldin]):
             raise ValueError(f"{name}: the test file has other held-in units than the training file")
     start, end, split, onset = map(np.concatenate, (start, end, split, onset))
-    extra, unit = _heldout_test_spikes(name, train.parents[2], onset[split == "test"], np.flatnonzero(units.heldout))
+    counts = _heldout_test_counts(name, train.parents[2], int((split == "test").sum()), int(units.heldout.sum()))
 
     # A spike on a bin edge belongs to the later bin. nlb_tools rounds times to 1 ns for this.
     used = split != "none"  # Unused trials can have no event time.
     first = onset[used] - 5e-10
     recording = Interval(observed[:, 0] - 1e-6, observed[:, 1] + 1e-6)
     domain = Interval(recording.start[0], recording.end[-1])
+    windows = Interval(first, _close(first, first + (after - before)), valid=np.isfinite(first), split=split[used])
+    test_window = windows.split == "test"
     data = Data(
         domain=domain,
         source=Data(
@@ -82,13 +84,17 @@ def load(paths, keep=None):
         intervals=Data(
             domain=domain,
             trials=Interval(start, _close(start, end), valid=used, split=split),
-            windows=Interval(first, _close(first, first + (after - before)), valid=np.isfinite(first), split=split[used]),
+            windows=windows,
         ),
         signals=Data(domain=domain),
         signal_info=ArrayDict(name=np.empty(0, dtype=str), unit=np.empty(0, dtype=str), timestamp=np.empty(0, dtype=str)),
+        binned=Data(
+            domain=domain, unit_id=units.id[units.heldout], bin_s=BIN_S,
+            windows=Interval(windows.start[test_window], windows.end[test_window], counts=counts),
+        ),
     )
-    times = np.concatenate([times, more + shift, extra])
-    index = np.concatenate([index, heldin[row], unit])
+    times = np.concatenate([times, more + shift])
+    index = np.concatenate([index, heldin[row]])
     if keep is not None:
         mask = keep(data)
         data.units = units.select_by_mask(mask)
@@ -134,15 +140,14 @@ def _spikes(f):
     return f["units/spike_times"][:], np.repeat(np.arange(len(counts)), counts)
 
 
-def _heldout_test_spikes(name, folder, starts, units):
-    """Return times and unit rows of the held-out spikes of the test trials."""
+def _heldout_test_counts(name, folder, trials, units):
+    """Return the counts of the held-out units in the test trials, as (trial, bin, unit)."""
     with h5py.File(_targets(folder)) as f:
-        counts = f[name]["eval_spikes_heldout"][:].astype(int)
-    if (len(counts), counts.shape[2]) != (len(starts), len(units)):
+        published = f[name]["eval_spikes_heldout"][:]
+    counts = published.astype(np.int64)
+    if (len(counts), counts.shape[2]) != (trials, units) or not np.array_equal(counts, published):
         raise ValueError(f"{name}: the published test counts do not fit the test trials")
-    trial, step, unit = np.nonzero(counts)
-    repeat = counts[trial, step, unit]
-    return np.repeat(starts[trial] + (step + 0.5) * BIN_S, repeat), np.repeat(units[unit], repeat)
+    return counts
 
 
 def _targets(folder):

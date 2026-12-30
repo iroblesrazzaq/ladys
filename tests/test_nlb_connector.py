@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 
 pytest.importorskip("torch_brain")
-from nlb2.bench import Standard, prepare
+from nlb2.bench import BenchmarkDataModule, ContractError, Standard, connectors, prepare
 from nlb2.bench.connectors import nlb
 from nlb2.bench.contract import check
 
@@ -76,6 +76,57 @@ def test_published_split_mask_and_counts(files):
 
     # The published counts of the held-out units come back without a change.
     np.testing.assert_array_equal(session.counts(session.windows["test"][0])[..., session.heldout], counts)
+
+
+def test_heldout_test_counts_stay_counts(files, monkeypatch):
+    paths, _, counts = files
+    data = check(nlb.load(paths))
+    session = prepare(Standard(**STANDARD), data=data)
+    starts = session.windows["test"][0]
+
+    # No spike times are invented for the held-out units.
+    hidden = data.spikes.timestamps[session.heldout[data.spikes.unit_index]]
+    assert not (hidden >= starts[0]).any()
+
+    # The counts belong to one grid of windows and bins. Another grid would need spike times.
+    for wrong in (starts + 0.005, starts - 0.1):
+        with pytest.raises(ValueError, match="published windows"):
+            session.counts(wrong)
+    with pytest.raises(ValueError, match="published windows"):
+        coarse = Standard(**{**STANDARD, "windows": dict(within="windows", length_s=0.7, bin_ms=10)})
+        prepare(coarse, data=data).counts(starts)
+
+    # These units cannot be an input.
+    data.units.heldout = np.array([True, False, False, False])
+    with pytest.raises(ValueError, match="Hold them out"):
+        prepare(Standard(**STANDARD), data=data)
+
+    # The training loader gives the same counts.
+    monkeypatch.setattr(connectors, "_download", lambda *args: paths)
+    module = BenchmarkDataModule(Standard(**STANDARD), "mc_maze_small", batch_size=2)
+    module.setup()
+    found = np.concatenate([batch["heldout_spikes"] for batch in module.test_loader()])
+    np.testing.assert_array_equal(found, counts)
+
+
+def test_contract_checks_binned_counts(files):
+    def broken(change):
+        data = nlb.load(files[0])
+        change(data)
+        with pytest.raises(ContractError) as error:
+            check(data)
+        return str(error.value)
+
+    def late_window(data):  # Move one window over training time, where these units have spike times.
+        w = data.binned.windows
+        w.start[0], w.end[0] = 2.0, 2.7
+
+    def negative(data):
+        data.binned.windows.counts = data.binned.windows.counts.astype(int) - 1
+
+    assert "both spike times and binned counts" in broken(late_window)
+    assert "not negative" in broken(negative)
+    assert "fill each window" in broken(lambda data: setattr(data.binned, "bin_s", 0.01))
 
 
 def test_wrong_targets_and_settings(files, monkeypatch):

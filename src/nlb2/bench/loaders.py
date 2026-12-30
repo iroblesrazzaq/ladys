@@ -17,7 +17,7 @@ from nlb2.data import DataModule, splits
 from . import lock
 from .connectors import CONNECTORS
 from .recordings import PERSISTED, recording_path
-from .session import _valid, keep_units, prepare
+from .session import BinnedCounts, _valid, keep_units, prepare
 from .standard import load_standard
 
 
@@ -60,7 +60,7 @@ class BenchmarkDataModule(DataModule):
     def check_lock(self):
         """Compare the session with the lock file. Return a record of what the run uses.
 
-        Raise LockError if a shipped standard gives other units, spikes, masks, splits or windows.
+        Raise LockError if a shipped standard gives other units, spikes, masks, splits, windows or counts.
         """
         session, standard = self._session, self.config
         events, rows = self.train_dataset.events, self.train_dataset.rows
@@ -69,7 +69,16 @@ class BenchmarkDataModule(DataModule):
                 events = data.spikes.materialize()
         rows = rows[events.unit_index]
         used = rows >= 0
-        found = lock.describe(session, (events.timestamps[used], rows[used]))
+        view = copy(self.train_dataset)
+        view.events = events
+
+        def counts(starts):
+            view.starts, view.masks = starts, np.ones((len(starts), 1), dtype=bool)
+            for i in range(len(starts)):
+                item = view[i]
+                yield item["spikes"], item.get("heldout_spikes", item["spikes"][:, :0])
+
+        found = lock.describe(session, (events.timestamps[used], rows[used]), counts)
         return {
             "standard": standard.label,
             "standard_sha256": standard.digest,
@@ -138,6 +147,7 @@ class _Windows(Dataset):
         self.starts, self.masks = session.windows[split]
         self.units = ArrayDict(id=session.data.units.id[~session.heldout])
         self.hidden = session.heldout
+        self.binned = BinnedCounts(session.data, self.w)
         self.rows = np.where(keep, np.cumsum(keep) - 1, -1)
         self.targets = self.transform = None
 
@@ -164,6 +174,7 @@ class _Windows(Dataset):
         width = len(self.hidden)
         flat = np.bincount(bins * width + rows, minlength=self.w.bins * width)
         counts = flat.reshape(self.w.bins, width).astype(np.float32)
+        self.binned.fill(counts[None], [index.start])
         visible = ~self.hidden
         if self.transform is None:
             inputs = counts[:, visible]
