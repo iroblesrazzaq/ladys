@@ -112,10 +112,11 @@ def test_a_bad_download_does_not_stay(files, tmp_path, monkeypatch):
 
 def test_lfads_scores_the_published_counts(files, monkeypatch, tmp_path):
     from nlb2 import Experiment, load_experiment_config
-    from nlb2.bench import connectors
+    from nlb2.bench import connectors, lock
 
     paths, _, counts = files
     monkeypatch.setattr(connectors, "_download", lambda *args: paths)
+    monkeypatch.setattr(lock, "read", lambda standard: None)  # Synthetic files cannot match the shipped lock.
     config = load_experiment_config("configs/experiment/real/nlb/lfads/maze.yaml")
     config.output_dir = str(tmp_path)
     config.trainer.epochs = 1

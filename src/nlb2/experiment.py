@@ -23,6 +23,7 @@ from nlb2.datasets.nlb import NLBDatasetConfig
 from nlb2.metrics import EvaluationResult, evaluate_model
 from nlb2.models.base import BaseDynamicsModel
 from nlb2.nlb_eval import evaluate_model_nlb_submission
+from nlb2.provenance import code_provenance
 from nlb2.training import EpochReport, Trainer
 from nlb2.training.strategies import build_strategy
 from nlb2.training.checkpoint import (
@@ -77,6 +78,7 @@ class Experiment:
         self.model: BaseDynamicsModel | None = None
         self.trainer = Trainer(config.trainer)
         self.result: ExperimentResult | None = None
+        self.provenance: dict[str, Any] = {}
 
     @classmethod
     def from_config_path(cls, path: str | Path) -> "Experiment":
@@ -141,6 +143,11 @@ class Experiment:
         self._set_seeds()
         self.trainer.history = []
         self.data.setup()
+        # The CPU thread count can change the last digits of a sum, and then the scores.
+        self.provenance = {"code": code_provenance(), "cpu_threads": torch.get_num_threads()}
+        if self.session:
+            # Stop before training if the data or splits differ from the locked standard.
+            self.provenance["data"] = self.data.check_lock()
         model = self.build_model()
         if saved is not None:
             model.load_state_dict(saved["model"])
@@ -159,6 +166,7 @@ class Experiment:
         best_metrics_path = run_dir / "best_metrics.json"
         checkpoint_path = run_dir / "training_state.pt"
         _write_json(config_path, experiment_config_to_dict(self.config))
+        _write_json(run_dir / "provenance.json", self.provenance)
         _write_json(
             status_path,
             {
@@ -394,7 +402,7 @@ class Experiment:
         if predictions_path is not None:
             _write_predictions(predictions_path, evaluation)
         plot_paths = _write_history_plots(run_dir, history) if self.config.save_plots else {}
-        _write_report(report_path, self.config, history, metrics, plot_paths)
+        _write_report(report_path, self.config, history, metrics, plot_paths, self.provenance)
 
         return ExperimentResult(
             run_dir=run_dir,
@@ -648,6 +656,7 @@ def _write_report(
     history: list[EpochReport],
     metrics: dict[str, float],
     plot_paths: dict[str, Path] | None = None,
+    provenance: dict[str, Any] | None = None,
 ) -> None:
     final = history[-1] if history else None
     dataset = config.dataset
@@ -658,6 +667,8 @@ def _write_report(
     ]
     if hasattr(dataset, "standard"):
         lines.extend([f"- Session: `{dataset.session}`", f"- Standard: `{dataset.standard.label}`"])
+    if provenance and "data" in provenance:
+        lines.append(f"- Lock check: `{provenance['data']['lock']}`")
     lines += [
         f"- Model: `{config.model.name}`",
         f"- Epochs: `{config.trainer.epochs}`",

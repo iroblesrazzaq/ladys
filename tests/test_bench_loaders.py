@@ -5,7 +5,8 @@ import pytest
 import torch
 from torch_brain.batching import pad
 
-from nlb2.bench import BenchmarkDataModule, Standard, loaders, prepare
+from nlb2.bench import BenchmarkDataModule, Standard, loaders, lock, prepare
+from nlb2.bench.session import keep_units
 from nlb2.models.lfads import LFADSConfig
 from nlb2.training.strategies import GradientStrategy
 from tests.test_bench import recording, standard
@@ -29,6 +30,24 @@ def module(tmp_path, monkeypatch):
         return data
 
     return build
+
+
+@pytest.mark.parametrize("in_memory", [False, True])
+def test_lock_check_hashes_the_filtered_units_and_stays_lazy(module, in_memory):
+    config = standard(task="co_smoothing", targets={}, heldout_fraction=0.2,
+                      units={"filters": ["probe_id == p0"]})
+    data = module(config, in_memory=in_memory)
+    raw = recording(seconds=255., trial=3.4)
+    raw.intervals.trials.split = np.resize(["train", "val", "test"], len(raw.intervals.trials))
+    keep = keep_units(raw, config)
+    assert 0 < keep.sum() < len(keep)
+    raw.units = raw.units.select_by_mask(keep)
+    raw.spikes = raw.spikes.select_by_mask(keep[raw.spikes.unit_index])
+    raw.spikes.unit_index = (np.cumsum(keep) - 1)[raw.spikes.unit_index]
+    record = data.check_lock()
+    assert record["lock"] == "custom"
+    assert record["session"] == {"id": "s", **lock.describe(prepare(config, data=raw))}
+    assert (data.train_dataset.events is None) == (not in_memory)
 
 
 def test_epochs_are_seeded_and_lazy_matches_memory(module):

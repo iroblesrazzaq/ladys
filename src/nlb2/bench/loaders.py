@@ -14,6 +14,8 @@ from torch_brain.samplers import RandomFixedWindowSampler
 
 from nlb2.data import DataModule, splits
 
+from . import lock
+from .connectors import CONNECTORS
 from .recordings import PERSISTED, recording_path
 from .session import _valid, keep_units, prepare
 from .standard import load_standard
@@ -54,6 +56,27 @@ class BenchmarkDataModule(DataModule):
         self.train_dataset = _Windows(session, "train", path, events, keep)
         self.valid_dataset = _Windows(session, "val", path, events, keep)
         self.test_dataset = _Windows(session, "test", path, events, keep)
+
+    def check_lock(self):
+        """Compare the session with the lock file. Return a record of what the run uses.
+
+        Raise LockError if a shipped standard gives other units, spikes, masks, splits or windows.
+        """
+        session, standard = self._session, self.config
+        events, rows = self.train_dataset.events, self.train_dataset.rows
+        if events is None:  # Read all spikes once for the hash. The loaders stay lazy.
+            with Data.load(self.train_dataset.path) as data:
+                events = data.spikes.materialize()
+        rows = rows[events.unit_index]
+        used = rows >= 0
+        found = lock.describe(session, (events.timestamps[used], rows[used]))
+        return {
+            "standard": standard.label,
+            "standard_sha256": standard.digest,
+            "connector_version": CONNECTORS[standard.dataset].VERSION,
+            "lock": lock.verify(session, found),
+            "session": {"id": self.session_id, **found},
+        }
 
     @property
     def n_neurons(self):

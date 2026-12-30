@@ -2,6 +2,7 @@
 
 import csv
 import json
+from importlib.metadata import version
 from pathlib import Path
 
 import numpy as np
@@ -10,10 +11,11 @@ import torch
 import yaml
 
 from nlb2 import Experiment, load_experiment_config
-from nlb2.bench import Standard, loaders
+from nlb2.bench import Standard, loaders, lock, prepare
 from nlb2.bench.run import evaluate_lfads
 from nlb2.cli import main
 from nlb2.metrics import bits_per_spike
+from nlb2.provenance import code_provenance
 from tests.test_bench import recording, standard
 
 RECIPE = Path("configs/experiment/real/ibl_bwb/lfads/smoke.yaml")
@@ -43,6 +45,11 @@ def test_run_and_replay_saved_config(recipe):
     assert saved["model"]["readout_neurons"] == 20
     assert saved["model"]["dt"] == 0.1
     assert "custom (test)" in (a / "report.md").read_text()
+    record = json.loads((a / "provenance.json").read_text())
+    assert record["data"]["lock"] == "custom" and record["data"]["standard"] == "custom (test)"
+    assert record["cpu_threads"] == torch.get_num_threads()
+    assert record["code"]["versions"]["torch"] == version("torch")
+    assert record["code"]["source_sha256"] == code_provenance()["source_sha256"]
     assert main(["run", "-c", str(a / "config.json"), "--run-name", "second"]) == 0
 
     def state(folder):
@@ -67,6 +74,41 @@ def test_run_and_replay_saved_config(recipe):
             assert not x["target_score_mask"].all()
             for key in x.files:
                 np.testing.assert_array_equal(x[key], y[key])
+
+
+@pytest.fixture
+def locked(recipe, tmp_path, monkeypatch):
+    """Ship the synthetic standard with a lock file that ``nlb2 bench lock`` would write."""
+    monkeypatch.setattr(lock, "STANDARDS", tmp_path)
+    monkeypatch.setattr(Standard, "is_official", property(lambda self: True))
+    config = load_experiment_config(str(recipe)).dataset.standard
+    expected = lock.describe(prepare(config, data=recording(seconds=255., trial=3.4)))
+    lock.write(config, {"s": expected})
+    return recipe, expected
+
+
+def test_run_records_the_locked_session(locked):
+    recipe, expected = locked
+    assert main(["run", "-c", str(recipe)]) == 0
+    record = json.loads((recipe.parent / "first" / "provenance.json").read_text())["data"]
+    assert record["lock"] == "locked"
+    assert record["session"] == {"id": "s", **expected}
+    assert "Lock check: `locked`" in (recipe.parent / "first" / "report.md").read_text()
+
+
+@pytest.mark.parametrize("part", ["spikes", "windows"])
+def test_run_stops_before_training_if_the_lock_differs(locked, part, monkeypatch):
+    recipe, _ = locked
+    data = recording(seconds=255., trial=3.4)
+    if part == "spikes":
+        data.spikes.unit_index = (data.spikes.unit_index + 1) % 20
+    else:
+        data.intervals.trials.valid[3] = False
+    data.save(recipe.parent / "changed.h5")
+    monkeypatch.setattr(loaders, "recording_path", lambda *args: recipe.parent / "changed.h5")
+    with pytest.raises(lock.LockError, match=part):
+        Experiment.from_config_path(recipe).run()
+    assert not (recipe.parent / "first").exists()
 
 
 def test_selection_callback_cannot_access_test(recipe, monkeypatch):
